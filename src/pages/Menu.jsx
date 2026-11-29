@@ -24,6 +24,7 @@ import { toast } from '@/lib/toast'
 import { useMeta } from '@/lib/useMeta'
 import { hasQrMenuAccess } from '@/lib/qrMenuAccess'
 import { useMenuPass } from '@/lib/useMenuPass'
+import { rememberSignupMenuSlug } from '@/lib/signupMenu.js'
 import MenuOfferNotice from '@/components/MenuOfferNotice'
 import MenuRedesignView from '@/components/MenuRedesign/MenuRedesignView'
 import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
@@ -219,6 +220,10 @@ export default function Menu({
     const query = next.toString()
     navigate(`${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`, { replace: true })
   }, [navigate])
+  // Ресторан регистрации: последнее открытое меню уходит на сервер при регистрации (lib/signupMenu.js)
+  useEffect(() => {
+    if (!previewMode) rememberSignupMenuSlug(slug)
+  }, [previewMode, slug])
   const [isOutdatedOpen, setIsOutdatedOpen] = useState(false)
   const [restaurantPoint, setRestaurantPoint] = useState(null)
 
