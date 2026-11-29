@@ -15,6 +15,7 @@ const spaRoutes = [
   'privacy/versions/2026-11-14',
   'privacy/versions/2026-11-16',
   'privacy/versions/2026-11-19',
+  'privacy/versions/2026-11-29',
   'legal',
   'legal/versions/2025-11-20',
   'legal/app-analytics-consent',
