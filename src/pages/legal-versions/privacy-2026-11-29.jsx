@@ -1,9 +1,9 @@
 import React from 'react'
 
-// Current privacy policy as published on 2026-11-27.
+// Current privacy policy as published on 2026-11-29.
 // When this policy is superseded, keep this file unchanged as a frozen snapshot
 // and register the next dated version in ./registry.js.
-export default function PrivacyVersion20261127() {
+export default function PrivacyVersion20261129() {
   return (
     <main className="legal-page">
       <div className="container legal-container">
@@ -11,7 +11,7 @@ export default function PrivacyVersion20261127() {
           <p className="legal-eyebrow">Политика конфиденциальности</p>
           <h1 className="legal-title">ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ</h1>
           <p className="legal-updated">(политика в отношении обработки персональных данных RestaurantSecret и AnyEat)</p>
-          <p className="legal-updated">Редакция от «27» ноября 2026 г.</p>
+          <p className="legal-updated">Редакция от «29» ноября 2026 г.</p>
         </header>
 
         <article className="legal-content">
@@ -105,6 +105,7 @@ export default function PrivacyVersion20261127() {
               <li>выбранные настройки и отметки;</li>
               <li>иные записи и показатели, вручную добавленные Пользователем при использовании функций Сервиса.</li>
             </ul>
+            <p>При подключении Apple Health и предоставлении доступа к соответствующим данным AnyEat получает количество шагов и сведения о тренировках, включая активные калории, относящиеся к тренировкам. Количество шагов и активные калории тренировок сохраняются на сервере Оператора в учётной записи Пользователя для ведения истории активности и отображения её в Сервисе.</p>
             <p><strong>4.1.6. Технические данные:</strong></p>
             <ul className="legal-list">
               <li>IP-адрес;</li>
@@ -120,6 +121,7 @@ export default function PrivacyVersion20261127() {
               <li>случайный идентификатор аналитики, идентификаторы сессии и события, внутренний идентификатор учётной записи после авторизации, технические сведения о программной среде, сведения о фактах и результатах использования экранов и функций приложения, технические коды состояний и ошибок;</li>
               <li>сведения о предоставлении и отзыве согласия: принятое решение, версия согласия, дата и время решения, платформа и версия приложения, криптографический хеш IP-адреса.</li>
             </ul>
+            <p>При наличии отдельного согласия Пользователя значения шагов и активных калорий тренировок, полученные из Apple Health, передаются в продуктовую аналитику для оценки и улучшения функций учёта активности.</p>
             <p><strong>4.1.8. Данные обращений:</strong></p>
             <ul className="legal-list">
               <li>сведения, содержащиеся в запросах и обращениях Пользователя в службу поддержки, а также вложенные файлы.</li>
@@ -195,6 +197,7 @@ export default function PrivacyVersion20261127() {
             <p><strong>9.2.</strong> Для реализации своих прав Пользователь может направить обращение Оператору по адресу электронной почты: <a href="mailto:legal@restaurantsecret.ru">legal@restaurantsecret.ru</a>.</p>
             <p><strong>9.3.</strong> Согласие на продуктовую аналитику можно отозвать в AnyEat по пути «Профиль → Настройки → Приватность → Аналитика приложения» либо направив обращение на адрес электронной почты: <a href="mailto:legal@restaurantsecret.ru">legal@restaurantsecret.ru</a>.</p>
             <p><strong>9.4.</strong> После отзыва прекращаются сбор и передача новых событий, очищается локальная очередь, а ранее собранные данные уничтожаются в срок не более 30 дней, если отсутствует иное законное основание для их обработки.</p>
+            <p><strong>9.5.</strong> Пользователь может отозвать разрешение AnyEat на доступ к данным Apple Health в настройках устройства. Отзыв разрешения прекращает получение новых данных из Apple Health, но сам по себе не удаляет данные, ранее сохранённые в учётной записи. Для удаления этих данных Пользователь может удалить учётную запись в приложении или направить запрос на <a href="mailto:legal@restaurantsecret.ru">legal@restaurantsecret.ru</a>.</p>
           </section>
 
           <section>
