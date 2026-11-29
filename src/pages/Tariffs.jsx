@@ -9,6 +9,8 @@ import { readIsReturningUser, useAuth } from '@/store/auth'
 import { useSubscriptionStore } from '@/store/subscription'
 import { useMeta } from '@/lib/useMeta'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
+import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
+import { FALLBACK_ANNUAL_PRICE_RUB, formatRub } from '@/lib/subscriptionPrices'
 
 const freeFeatures = [
   {
@@ -35,6 +37,8 @@ export default function Tariffs() {
     canonical: 'https://restaurantsecret.ru/tariffs/',
   })
 
+  const prices = useSubscriptionPrices()
+  const annualPrice = prices?.annual ?? FALLBACK_ANNUAL_PRICE_RUB
   const location = useLocation()
   const accessToken = useAuth((state) => state.accessToken)
   const { showAccountAction, isSubscriptionStatusLoaded } = useSubscriptionStore((state) => ({
@@ -143,23 +147,27 @@ export default function Tariffs() {
                 <p className="tariff-card__desc">Полный доступ к RestSecret</p>
 
                 <div className="tariff-card__price-option tariff-card__price-option--month">
-                  <div>
-                    <span className="tariff-card__price">199 ₽</span>
-                    <span className="tariff-card__period">/мес<sup className="tariff-card__asterisk">*</sup></span>
-                  </div>
-                  <span className="tariff-card__note">дешевле стаканчика кофе</span>
+                  {prices ? (
+                    <div>
+                      <span className="tariff-card__price">{formatRub(prices.monthly)}</span>
+                      <span className="tariff-card__period">/мес<sup className="tariff-card__asterisk">*</sup></span>
+                    </div>
+                  ) : (
+                    <span className="tariff-card__note">Месячная цена показывается при оформлении<sup className="tariff-card__asterisk">*</sup></span>
+                  )}
+                  {prices && <span className="tariff-card__note">дешевле стаканчика кофе</span>}
                 </div>
 
                 <div className="tariff-card__price-option tariff-card__price-option--year">
                   <span className="tariff-card__best-badge">★ Самый выгодный</span>
                   <div className="tariff-card__annual-price">
-                    <span className="tariff-card__price">1 490 ₽</span>
+                    <span className="tariff-card__price">{formatRub(annualPrice)}</span>
                     <span className="tariff-card__period">/год<sup className="tariff-card__asterisk">*</sup></span>
                   </div>
                   <div className="tariff-card__monthly-equivalent">
-                    <strong>124 ₽</strong>
+                    <strong>{formatRub(annualPrice / 12)}</strong>
                     <span>/мес</span>
-                    <s>199 ₽/мес</s>
+                    {prices && <s>{formatRub(prices.monthly)}/мес</s>}
                   </div>
                 </div>
 

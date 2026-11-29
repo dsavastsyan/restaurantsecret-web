@@ -12,6 +12,8 @@ import { toast } from '@/lib/toast'
 import { readIsReturningUser, useAuth } from '@/store/auth'
 import { useSubscriptionStore } from '@/store/subscription'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
+import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
+import { FALLBACK_ANNUAL_PRICE_RUB, formatPerDay, formatRub, monthlyLabel } from '@/lib/subscriptionPrices'
 
 // ─────────────────────────────────────────────
 // Данные
@@ -66,7 +68,7 @@ const STEPS = [
 ]
 
 // Anchoring: сначала дорогие, потом мы. Годовые цены — контрастный аргумент.
-const COMPARISON = [
+const buildComparison = (prices) => [
   {
     option: 'Консультация нутрициолога',
     costMonth: '2 000–5 000 ₽/сессия',
@@ -90,16 +92,16 @@ const COMPARISON = [
   },
   {
     option: 'RestaurantSecret',
-    costMonth: '199 ₽/мес',
-    costYear: '1 490 ₽/год',
+    costMonth: monthlyLabel(prices, 'Цена при оформлении'),
+    costYear: `${formatRub(prices?.annual ?? FALLBACK_ANNUAL_PRICE_RUB)}/год`,
     what: 'КБЖУ по реальным меню с быстрым поиском и фильтрами',
     verdict: 'good',
     highlight: true,
-    note: '≈ 6,6 ₽ в день',
+    note: prices ? `≈ ${formatPerDay(prices)} в день` : undefined,
   },
 ]
 
-const FAQ = [
+const buildFaq = (prices) => [
   {
     q: 'Мой ресторан есть в базе?',
     a: 'База включает сотни московских ресторанов и пополняется каждую неделю. Проверить конкретное место можно бесплатно — без подписки',
@@ -111,7 +113,7 @@ const FAQ = [
   },
   {
     q: 'Как работает пробный период?',
-    a: 'Первые 7 дней — полный доступ ко всем ресторанам и функциям. После пробного периода подписка автоматически продолжается за 199 ₽/мес. Отменить можно в любой момент в личном кабинете',
+    a: `Первые 7 дней — полный доступ ко всем ресторанам и функциям. После пробного периода подписка автоматически продолжается ${prices ? `за ${monthlyLabel(prices)}` : 'по цене тарифа, она указана при оформлении'}. Отменить можно в любой момент в личном кабинете`,
   },
   {
     q: 'Зачем нужна карта для пробного периода?',
@@ -144,6 +146,9 @@ export default function HowItWorks() {
   const showTrialAction = !accessToken || (isSubscriptionStatusLoaded && !showAccountAction)
   const subscriptionCheckoutLink = getSubscriptionCheckoutLink(accessToken, location.pathname + location.search)
   const accessTokenOrUndefined = accessToken || undefined
+  const prices = useSubscriptionPrices()
+  const comparison = buildComparison(prices)
+  const faq = buildFaq(prices)
   const [openFaq, setOpenFaq] = useState(null)
   const [isCookieModalOpen, setIsCookieModalOpen] = useState(false)
   const [suggestOpen, setSuggestOpen] = useState(false)
@@ -361,7 +366,7 @@ export default function HowItWorks() {
               </tr>
             </thead>
             <tbody>
-              {COMPARISON.map((row) => (
+              {comparison.map((row) => (
                 <tr
                   key={row.option}
                   className={`hiw__compare-row ${row.highlight ? 'hiw__compare-row--highlight' : ''} hiw__compare-row--${row.verdict}`}
@@ -401,7 +406,7 @@ export default function HowItWorks() {
           <h2 id="faq-title">Частые вопросы</h2>
         </div>
         <div className="hiw__faq-list" role="list">
-          {FAQ.map((item, idx) => {
+          {faq.map((item, idx) => {
             const isOpen = openFaq === idx
             return (
               <div key={idx} className={`hiw__faq-item ${isOpen ? 'is-open' : ''}`} role="listitem">
@@ -451,7 +456,7 @@ export default function HowItWorks() {
               </Link>
             </div>
             <p className="hiw__cta-fine">
-              <LockIcon /> Потом 199 ₽/мес · Отмена в любой момент
+              <LockIcon /> {prices ? `Потом ${monthlyLabel(prices)} · ` : ''}Отмена в любой момент
             </p>
           </section>
         )}
