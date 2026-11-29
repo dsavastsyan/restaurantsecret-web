@@ -3,6 +3,7 @@
 import argparse
 from html import escape
 from pathlib import Path
+import re
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -15,12 +16,17 @@ from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer, 
 
 
 def render(source, destination, font, bold_font):
+    source_text = source.read_text(encoding="utf-8")
+    date_match = re.search(r"^Редакция от (.+)$", source_text, re.MULTILINE)
+    if not date_match:
+        raise ValueError("Source must contain a 'Редакция от ...' line")
+    edition_date = date_match.group(1)
     pdfmetrics.registerFont(TTFont("Consent", str(font)))
     pdfmetrics.registerFont(TTFont("ConsentBold", str(bold_font)))
     pdfmetrics.registerFontFamily("Consent", normal="Consent", bold="ConsentBold")
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle("ConsentBody", fontName="Consent", fontSize=10,
-                              leading=13.5, spaceAfter=6, splitLongWords=True))
+                              leading=13.5, spaceAfter=4, splitLongWords=True))
     styles.add(ParagraphStyle("ConsentTitle", parent=styles["ConsentBody"],
                               fontName="ConsentBold", fontSize=17, leading=21,
                               alignment=TA_CENTER, spaceAfter=9, keepWithNext=True))
@@ -28,7 +34,7 @@ def render(source, destination, font, bold_font):
                               fontSize=12, leading=17))
     styles.add(ParagraphStyle("ConsentHeading", parent=styles["ConsentBody"],
                               fontName="ConsentBold", fontSize=11, leading=16,
-                              spaceBefore=10, keepWithNext=True))
+                              spaceBefore=8, keepWithNext=True))
     styles.add(ParagraphStyle("ConsentCell", parent=styles["ConsentBody"],
                               fontSize=9, leading=12, spaceAfter=0))
 
@@ -55,7 +61,7 @@ def render(source, destination, font, bold_font):
         story.extend([table, Spacer(1, 9)])
         table_rows.clear()
 
-    for line in source.read_text(encoding="utf-8").splitlines():
+    for line in source_text.splitlines():
         if line.startswith("| "):
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             if not all(set(cell) <= {"-", ":", " "} for cell in cells):
@@ -77,15 +83,15 @@ def render(source, destination, font, bold_font):
     def footer(canvas, document):
         canvas.setFont("Consent", 8)
         canvas.setFillColor(colors.HexColor("#58636F"))
-        canvas.drawString(18 * mm, 12 * mm, "RestaurantSecret / AnyEat | 24.10.2026")
+        canvas.drawString(18 * mm, 12 * mm, f"RestaurantSecret / AnyEat | {edition_date}")
         canvas.drawRightString(192 * mm, 12 * mm, str(document.page))
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     document = SimpleDocTemplate(
         str(destination), pagesize=A4, rightMargin=18 * mm, leftMargin=18 * mm,
         topMargin=17 * mm, bottomMargin=20 * mm,
-        title="Согласие на обработку персональных данных RestaurantSecret и AnyEat - 24.10.2026",
-        author="Савастьян Дарья", subject="Редакция от 24 октября 2026 года",
+        title=f"Согласие на обработку персональных данных RestaurantSecret и AnyEat - {edition_date}",
+        author="Савастьян Дарья", subject=f"Редакция от {edition_date}",
     )
     document.build(story, onFirstPage=footer, onLaterPages=footer)
 

@@ -20,6 +20,7 @@ export default function Privacy() {
         <p>Согласие на обработку персональных данных RestaurantSecret и AnyEat:</p>
         <ul className="legal-list">
           <li><a href="/legal/pdn-consent.pdf">Актуальная редакция (PDF)</a></li>
+          <li><a href="/legal/versions/pdn-consent-2026-11-29.pdf">Редакция от 29 ноября 2026 года (PDF)</a></li>
           <li><a href="/legal/versions/pdn-consent-2026-10-24.pdf">Редакция от 24 октября 2026 года (PDF)</a></li>
           <li><a href="/legal/archive/pdn-consent-before-2026-10-24.pdf">Предыдущая редакция, действовавшая до 24 октября 2026 года (PDF)</a></li>
         </ul>
