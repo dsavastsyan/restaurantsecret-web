@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import "./SubscriptionPlans.css";
 import { PromoQuote } from "@/lib/api";
+import { useSubscriptionPrices } from "@/hooks/useSubscriptionPrices";
+import { FALLBACK_ANNUAL_PRICE_RUB } from "@/lib/subscriptionPrices";
 
 type SubscriptionPlansProps = {
     selectedPlan: "month" | "year" | null;
@@ -55,8 +57,11 @@ export default function SubscriptionPlans({
     const isFreeDaysTrial = promoQuote?.type === 'free_days' && promoQuote.requires_subscribing;
 
     // Prices
-    const baseMonthPrice = 199;
-    const baseYearPrice = 1490;
+    // Месяц берём из GET /api/subscriptions/prices. Пока цены нет (грузится или ручка не ответила),
+    // число месяца не показываем: настоящую сумму всё равно считает сервер при оплате.
+    const prices = useSubscriptionPrices();
+    const baseMonthPrice: number | null = prices?.monthly ?? null;
+    const baseYearPrice = prices?.annual ?? FALLBACK_ANNUAL_PRICE_RUB;
 
     // Plan availability/auto-selection logic
     useEffect(() => {
@@ -74,7 +79,8 @@ export default function SubscriptionPlans({
     // Actually the requirement says for RS10PERCFREE (annual only) month is disabled. 
     // And for RS50PERCFREE/RS20RUB (monthly only) year is disabled.
 
-    const getPrice = (type: 'month' | 'year', base: number) => {
+    const getPrice = (type: 'month' | 'year', base: number | null) => {
+        if (base === null) return { old: null, new: null };
         if (!promoQuote) return { old: null, new: base };
         // If free days trial, the price AFTER trial is the base price.
         if (isFreeDaysTrial) return { old: null, new: base, isTrial: true };
@@ -113,16 +119,27 @@ export default function SubscriptionPlans({
         if (isFreeDaysTrial && selectedPlan) {
             const priceObj = selectedPlan === 'month' ? monthPrice : yearPrice;
             const period = selectedPlan === 'month' ? 'в месяц' : 'в год';
+            if (priceObj.new === null) return "0 ₽ сейчас";
             return `0\u00A0₽ сейчас, затем ${priceObj.new}\u00A0₽ ${period}`;
         }
 
         const priceObj = selectedPlan === 'month' ? monthPrice : yearPrice;
         const planName = selectedPlan === 'month' ? "месяц" : "год";
 
+        if (priceObj.new === null) return `Оформить ${planName}`;
+
         return `Оформить ${planName} за ${priceObj.new}\u00A0₽`;
     };
 
     const renderPrice = (priceObj: any, period: string) => {
+        if (priceObj.new === null) {
+            return (
+                <div className="rsPlanPrice">
+                    <span className="rsPlanPriceSmall">Цена указана при оплате</span>
+                </div>
+            );
+        }
+
         if (showTrialPricing && !promoQuote) {
             return (
                 <div className="rsPlanPriceTrial rsPlanPriceTrial--intro">
@@ -229,7 +246,7 @@ export default function SubscriptionPlans({
                                 <div className="rsPlanEquivalent">
                                     <strong>{Math.round(yearPrice.new / 12)} ₽</strong>
                                     <span>/мес</span>
-                                    <s>{baseMonthPrice} ₽/мес</s>
+                                    {baseMonthPrice !== null && <s>{baseMonthPrice} ₽/мес</s>}
                                 </div>
                             </div>
                         </div>
