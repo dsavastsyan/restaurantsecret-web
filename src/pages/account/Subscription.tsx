@@ -10,7 +10,8 @@ import {
 } from "@/store/subscription";
 import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 import { analytics } from "@/services/analytics";
-import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess } from "@/lib/subscriptionFeedback";
+import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialStarted } from "@/lib/subscriptionFeedback";
+import { trialChargeInfo } from "@/lib/trialCharge";
 import ServiceUnavailable from "@/components/ServiceUnavailable.jsx";
 import { isServiceUnavailableError } from "@/lib/serviceUnavailable.js";
 import {
@@ -247,6 +248,7 @@ export default function AccountSubscription() {
   const resumingRef = useRef(false);
   const pollTrialActivationRef = useRef<((options?: { maxAttempts?: number; showPending?: boolean }) => Promise<boolean>) | null>(null);
   const pendingPollStartedRef = useRef<string | null>(null);
+  const latestStatusRef = useRef<SubscriptionStatusResponse | null>(null);
 
   const fetchStatus = useCallback(async () => {
     if (!accessToken) {
@@ -306,6 +308,7 @@ export default function AccountSubscription() {
             : response?.payment_method ?? null,
       } satisfies SubscriptionStatusResponse;
 
+      latestStatusRef.current = normalized;
       setStatusData(normalized);
       setHasActiveSub(normalized.status === "active");
       setHasSubscriptionHistory(Boolean(normalized.status && normalized.status !== "none"));
@@ -341,11 +344,27 @@ export default function AccountSubscription() {
     const returnTo = readSubscriptionReturnTo();
     if (returnTo) forgetSubscriptionReturnTo();
 
-    showSubscriptionSuccess({
-      onContinue: () => {
-        if (returnTo) navigate(returnTo, { replace: true });
-      },
+    const latest = latestStatusRef.current;
+    const trial = trialChargeInfo({
+      isTrial: Boolean(latest?.is_trial && latest?.auto_renewal_enabled),
+      chargeAt: latest?.next_charge_at,
+      amountRub: latest?.price_rub,
     });
+
+    if (trial) {
+      // Пробный с картой: дата и сумма первого списания и отмена, а не просто «доступ открыт».
+      showTrialStarted({
+        ...trial,
+        onCancel: () => navigate("/account/subscription?cancel=1"),
+        onContinue: returnTo ? () => navigate(returnTo, { replace: true }) : undefined,
+      });
+    } else {
+      showSubscriptionSuccess({
+        onContinue: () => {
+          if (returnTo) navigate(returnTo, { replace: true });
+        },
+      });
+    }
 
     if (returnTo) navigate(returnTo, { replace: true });
   }, [navigate]);
@@ -860,6 +879,14 @@ export default function AccountSubscription() {
       source_page: "subscription_management",
     });
   }, [accessToken, canceling, statusData?.plan]);
+
+  // Ссылка «Отменить автосписание» из уведомления после оплаты открывает окно отмены.
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).get("cancel")) return;
+    if (!statusData?.can_cancel) return;
+    navigate("/account/subscription", { replace: true });
+    handleOpenCancelReason();
+  }, [location.search, statusData?.can_cancel, handleOpenCancelReason, navigate]);
 
   const handleCloseCancelReason = useCallback(() => {
     if (canceling) return;
