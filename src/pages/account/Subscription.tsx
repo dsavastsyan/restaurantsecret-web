@@ -21,6 +21,7 @@ import {
 } from "@/lib/subscriptionCta";
 
 import { LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
+import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, storeExpiresLabel, storeSubscriptionSource } from "@/lib/subscribeFlow.js";
 import subscriptionExpiredPng from "@/assets/subscription/subscription-expired.png";
 
 type SubscriptionStatusResponse = {
@@ -40,6 +41,7 @@ type SubscriptionStatusResponse = {
   auto_renewal_enabled?: boolean;
   price_rub?: number | null;
   payment_retry_scheduled?: boolean;
+  entitlement?: { active?: boolean; subscription_source?: string | null; expires_at?: string | null } | null;
   error?: string | null;
 };
 
@@ -1111,6 +1113,34 @@ export default function AccountSubscription() {
       </div>
     );
   }, [canceling, handleOpenCancelReason, handleResume, isCancellationScheduled, isTrialAutopay, resuming, statusData?.can_cancel]);
+
+  // Подписка куплена в App Store или Google Play: только статус и подсказка, без оплаты и управления.
+  const storeSource = loading ? null : storeSubscriptionSource(statusData);
+  if (storeSource) {
+    const store = STORE_SUBSCRIPTIONS[storeSource as keyof typeof STORE_SUBSCRIPTIONS];
+    const storeExpires = formatDate(statusData?.entitlement?.expires_at);
+    return (
+      <section className="account-panel-v2 account-subscription-panel is-active-subscription" aria-labelledby="account-subscription-heading">
+        <header className="account-panel-v2__header">
+          <h2 id="account-subscription-heading" className="account-panel-v2__title">
+            {store.title}
+          </h2>
+          <p className="account-panel-v2__subtitle">
+            {STORE_STATUS_LABEL}
+            {storeExpires ? `. ${storeExpiresLabel(storeExpires)}` : ""}
+          </p>
+        </header>
+        <div className="account-subscription-v2">
+          <p>{store.hint}</p>
+          <p>
+            <a href={store.linkUrl} target="_blank" rel="noopener noreferrer">
+              {store.linkLabel}
+            </a>
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={`account-panel-v2 account-subscription-panel${isActive ? " is-active-subscription" : ""}${showAnnualOffer ? " is-annual-upgrade" : ""}`} aria-labelledby="account-subscription-heading">
