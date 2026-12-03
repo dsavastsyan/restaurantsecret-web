@@ -1,0 +1,49 @@
+/* Предупреждение о смене цены: зелёная мягкая плашка, в последний день тёплый оранжевый. Без красного и мигания. */
+.rs-price-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 52px 8px 20px;
+  background: #e8ecd9;
+  border-bottom: 1px solid #d3dabb;
+  color: #2c2923;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.rs-price-strip.is-last { background: #f8e6d3; border-bottom-color: #ecd0b3; }
+.rs-price-strip__link { color: #5f7048; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+.rs-price-strip__close {
+  position: absolute; right: 12px; top: 50%; margin-top: -14px;
+  width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: transparent; color: #766d5e; font-size: 18px; line-height: 28px; cursor: pointer;
+}
+
+.rs-price-timer { display: inline-flex; gap: 6px; align-items: stretch; }
+.rs-price-timer__cell {
+  min-width: 46px; padding: 4px 8px; text-align: center;
+  background: #fff; border: 1px solid #dfd3be; border-radius: 10px;
+  font-size: 16px; font-weight: 700; line-height: 1.1; color: #2c2923;
+}
+.rs-price-timer__cell small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; color: #766d5e; }
+.rs-price-timer--lg .rs-price-timer__cell { min-width: 62px; padding: 8px 10px; font-size: 24px; }
+.rs-price-timer--lg .rs-price-timer__cell small { font-size: 11px; }
+
+.rs-price-deal { margin: 14px 0; padding: 14px; background: #e8ecd9; border-radius: 14px; color: #2c2923; }
+.rs-price-deal.is-last { background: #f8e6d3; }
+.rs-price-deal__title { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.rs-price-deal__text { margin: 10px 0 0; font-size: 13px; line-height: 1.4; }
+
+.rs-price-line {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 0 0 14px; padding: 10px 12px;
+  background: #e8ecd9; border-radius: 12px; font-size: 13.5px; line-height: 1.4; color: #2c2923;
+}
+.rs-price-line.is-last { background: #f8e6d3; }
+.rs-price-line b { flex: none; color: #5f7048; }
+
+@media (max-width: 640px) {
+  .rs-price-strip { justify-content: flex-start; padding-left: 16px; }
+}

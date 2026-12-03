@@ -10,6 +10,7 @@ import { useSubscriptionStore } from '@/store/subscription'
 import { useMeta } from '@/lib/useMeta'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
+import { PriceDeadlineBlock } from '@/components/PriceDeadline'
 import { FALLBACK_ANNUAL_PRICE_RUB, formatRub } from '@/lib/subscriptionPrices'
 
 const freeFeatures = [
@@ -157,6 +158,8 @@ export default function Tariffs() {
                   )}
                   {prices && <span className="tariff-card__note">дешевле стаканчика кофе</span>}
                 </div>
+
+                <PriceDeadlineBlock />
 
                 <div className="tariff-card__price-option tariff-card__price-option--year">
                   <span className="tariff-card__best-badge">★ Самый выгодный</span>
