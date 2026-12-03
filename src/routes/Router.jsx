@@ -18,6 +18,8 @@ const Search = lazy(() => import('../pages/Search.jsx'))
 const PaySuccess = lazy(() => import('../pages/PaySuccess.jsx'))
 const PaymentResult = lazy(() => import('../pages/PaymentResult.jsx'))
 const Login = lazy(() => import('../pages/Login.tsx'))
+const Subscribe = lazy(() => import('../pages/Subscribe.tsx'))
+const SubscribeModalHost = lazy(() => import('../pages/Subscribe.tsx').then((module) => ({ default: module.SubscribeModalHost })))
 const AuthHandoff = lazy(() => import('../pages/AuthHandoff.tsx'))
 const Contact = lazy(() => import('../pages/Contact.jsx'))
 const Legal = lazy(() => import('../pages/Legal.jsx'))
@@ -76,9 +78,23 @@ const UnsubscribeLink = lazy(() => import('../pages/UnsubscribeLink.tsx'))
 // Defines the route tree shared between BrowserRouter and HashRouter. Keeping
 // this as a separate component makes it easier to unit test in isolation.
 function AppRoutes({ onReady }) {
+  const location = useLocation()
+  // Окно «Вход и подписка» открывается поверх страницы. Кнопка ведёт на /subscribe с backgroundLocation; пока идёт возврат
+  // на адрес исходной страницы, под окном рисуется она же, чтобы страница не мигала.
+  const backgroundLocation = location.state?.backgroundLocation
+  const redirectingFromSubscribe = Boolean(backgroundLocation) && location.pathname === '/subscribe'
+  const showSubscribeModal = Boolean(location.state?.subscribeModal)
   return (
     <Suspense fallback={null}>
-      <Routes>
+      {redirectingFromSubscribe && (
+        <Navigate
+          replace
+          to={{ pathname: backgroundLocation.pathname, search: backgroundLocation.search, hash: backgroundLocation.hash }}
+          state={{ subscribeModal: { returnTo: location.state?.returnTo || null } }}
+        />
+      )}
+      {showSubscribeModal && <SubscribeModalHost />}
+      <Routes location={backgroundLocation || location}>
         <Route path="subscription/checkout" element={<EmailSubscriptionCheckout />} />
         <Route path="pay/done" element={<EmailSubscriptionDone />} />
         <Route
@@ -97,6 +113,7 @@ function AppRoutes({ onReady }) {
           {/* Публичные страницы */}
           <Route index element={<Landing />} />
           <Route path="login" element={<Login />} />
+          <Route path="subscribe" element={<Subscribe />} />
           <Route path="legal" element={<Legal />} />
           <Route path="legal/versions/:date" element={<LegalVersionRoute />} />
           <Route path="legal/app-analytics-consent" element={<AppAnalyticsConsent />} />

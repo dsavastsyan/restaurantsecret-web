@@ -243,6 +243,8 @@ export default function AccountSubscription() {
   const [canceling, setCanceling] = useState(false);
   const [resuming, setResuming] = useState(false);
   const [isCancelReasonOpen, setIsCancelReasonOpen] = useState(false);
+  // Отмена в два шага: сначала причина, потом подтверждение с датой, до которой доступ сохранится.
+  const [cancelStep, setCancelStep] = useState<"reason" | "confirm">("reason");
   const [cancelReason, setCancelReason] = useState<CancellationReason | null>(null);
   const [cancelReasonDetails, setCancelReasonDetails] = useState("");
   const resumingRef = useRef(false);
@@ -343,6 +345,10 @@ export default function AccountSubscription() {
   const showSuccessAndReturn = useCallback(() => {
     const returnTo = readSubscriptionReturnTo();
     if (returnTo) forgetSubscriptionReturnTo();
+
+    // Последний шаг метрики окна «Вход и подписка»: оплата прошла (пробный с картой тоже считается).
+    analytics.track("subscribe_payment_succeeded", { source_page: "subscription_management" });
+    analytics.reachGoal("subscribe_payment_succeeded");
 
     const latest = latestStatusRef.current;
     const trial = trialChargeInfo({
@@ -873,6 +879,7 @@ export default function AccountSubscription() {
     if (!accessToken || canceling) return;
     setCancelReason(null);
     setCancelReasonDetails("");
+    setCancelStep("reason");
     setIsCancelReasonOpen(true);
     analytics.track("subscription_cancel_reason_opened", {
       plan: statusData?.plan || "unknown",
@@ -1077,6 +1084,11 @@ export default function AccountSubscription() {
 
     return (
       <div className={`account-subscription-v2__active-actions account-subscription-v2__active-actions--${modifier}`}>
+        {!isCancellationScheduled && (
+          <Link className="account-subscription-v2__btn-card-inline" to="/account/payment-methods">
+            Сменить карту
+          </Link>
+        )}
         {isCancellationScheduled ? (
           <button
             className="account-subscription-v2__btn-resume-inline"
@@ -1533,6 +1545,14 @@ export default function AccountSubscription() {
               </label>
             )}
 
+            {cancelStep === "confirm" && (
+              <p className="subscription-cancel-modal__confirm" role="status">
+                {expiresLabel
+                  ? `Доступ сохранится до ${expiresLabel}. Дальше подписка не продлится и деньги больше не спишутся.`
+                  : "Доступ сохранится до конца оплаченного периода. Дальше подписка не продлится и деньги больше не спишутся."}
+              </p>
+            )}
+
             <div className="subscription-cancel-modal__actions">
               <button
                 className="subscription-cancel-modal__secondary"
@@ -1542,14 +1562,25 @@ export default function AccountSubscription() {
               >
                 Оставить подписку
               </button>
-              <button
-                className="subscription-cancel-modal__primary"
-                type="button"
-                onClick={handleCancel}
-                disabled={!cancelReason || canceling}
-              >
-                {canceling ? "Отмена..." : "Отменить подписку"}
-              </button>
+              {cancelStep === "reason" ? (
+                <button
+                  className="subscription-cancel-modal__primary"
+                  type="button"
+                  onClick={() => setCancelStep("confirm")}
+                  disabled={!cancelReason}
+                >
+                  Продолжить
+                </button>
+              ) : (
+                <button
+                  className="subscription-cancel-modal__primary"
+                  type="button"
+                  onClick={handleCancel}
+                  disabled={!cancelReason || canceling}
+                >
+                  {canceling ? "Отмена..." : isTrialAutopay ? "Отменить автосписание" : "Отменить подписку"}
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -9190,6 +9190,33 @@ body:has(.account--sheet-open) {
   cursor: default;
 }
 
+.account-subscription-v2__btn-card-inline {
+  border: 1px solid #dfd3be;
+  background: rgba(255, 255, 255, 0.78);
+  color: #2c2923;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.account-subscription-v2__btn-card-inline:hover {
+  background: #fbf6eb;
+}
+
+.subscription-cancel-modal__confirm {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbf6eb;
+  color: #2c2923;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 .subscription-cancel-modal {
   position: fixed;
   inset: 0;
