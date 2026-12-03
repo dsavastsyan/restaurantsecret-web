@@ -40,10 +40,7 @@ export function PriceDeadlineStrip() {
   }
   return (
     <div className={`rs-price-strip${state.phase === 'last' ? ' is-last' : ''}`} role="note">
-      <span className="rs-price-strip__text">
-        <b>{copy.title}</b> {copy.stripText}
-      </span>
-      <PriceTimer state={state} />
+      <span className="rs-price-strip__text">{copy.strip}</span>
       <Link className="rs-price-strip__link" to="/tariffs">Выбрать тариф</Link>
       <button type="button" className="rs-price-strip__close" onClick={handleClose} aria-label="Закрыть">×</button>
     </div>
