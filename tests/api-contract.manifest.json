@@ -17,6 +17,7 @@
   { "backend": "pd", "method": "POST", "path": "/api/email/unsubscribe/{param}", "live": true },
   { "backend": "pd", "method": "GET", "path": "/api/subscriptions/status", "live": true },
   { "backend": "pd", "method": "GET", "path": "/api/subscriptions/prices", "live": true },
+  { "backend": "pd", "method": "POST", "path": "/api/pay-link/status", "live": false },
   { "backend": "pd", "method": "GET", "path": "/api/menu-pass/{param}", "live": false, "optionalFallback": true },
   { "backend": "pd", "method": "GET", "path": "/api/subscriptions/list", "live": true },
   { "backend": "pd", "method": "POST", "path": "/api/payment-methods/attach", "live": true },

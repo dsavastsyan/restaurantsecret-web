@@ -18,6 +18,33 @@ export function showSubscriptionSuccess({ onContinue }: SubscriptionFeedbackHand
   });
 }
 
+// Пробный с картой: сразу после оплаты говорим, когда и сколько спишется, и даём отменить автосписание.
+export function showTrialStarted({
+  date,
+  amount,
+  onCancel,
+  onContinue,
+}: {
+  date: string;
+  amount?: string;
+  onCancel: () => void;
+  onContinue?: () => void;
+}) {
+  const actions: ToastAction[] = [{ label: "Отменить автосписание", onClick: onCancel }];
+  if (onContinue) actions.push({ label: "Продолжить просмотр", onClick: onContinue });
+  toast.success(
+    amount
+      ? `Первое списание — ${date}, сумма — ${amount}. Его можно отменить до этой даты`
+      : `Первое списание — ${date}. Его можно отменить до этой даты`,
+    {
+      title: "Бесплатный пробный период начался",
+      icon: "party",
+      actions,
+      duration: 15000,
+    },
+  );
+}
+
 export function showSubscriptionPending(onCheck: () => void) {
   toast.info("Обычно это занимает несколько секунд\nДоступ откроется автоматически", {
     title: "Платёж получен — проверяем доступ",
