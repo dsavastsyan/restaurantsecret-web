@@ -3,7 +3,7 @@ import "./SubscriptionPlans.css";
 import { PriceDeadlineLine } from "@/components/PriceDeadline";
 import { PromoQuote } from "@/lib/api";
 import { useSubscriptionPrices } from "@/hooks/useSubscriptionPrices";
-import { FALLBACK_ANNUAL_PRICE_RUB } from "@/lib/subscriptionPrices";
+import { FALLBACK_ANNUAL_PRICE_RUB, trialFreeLabel } from "@/lib/subscriptionPrices";
 
 type SubscriptionPlansProps = {
     selectedPlan: "month" | "year" | null;
@@ -18,7 +18,6 @@ type SubscriptionPlansProps = {
     disabledPlan?: "month" | "year" | null;
     disabledPlanHint?: string | null;
     showTrialPricing?: boolean;
-    trialDays?: number;
 };
 
 const benefits = [
@@ -40,7 +39,6 @@ export default function SubscriptionPlans({
     disabledPlan = null,
     disabledPlanHint,
     showTrialPricing = false,
-    trialDays = 7,
 }: SubscriptionPlansProps) {
     const [promo, setPromo] = useState("");
     const [isPromoOpen, setIsPromoOpen] = useState(false);
@@ -115,7 +113,7 @@ export default function SubscriptionPlans({
         if (isFreeAccessNoCard) return "Активировать доступ";
         if (loading) return "Загрузка...";
         if (!selectedPlan) return "Выберите тариф";
-        if (showTrialPricing && !promoQuote) return `${trialDays} дней бесплатно`;
+        if (showTrialPricing && !promoQuote) return trialFreeLabel(prices, "Бесплатный пробный период");
 
         if (isFreeDaysTrial && selectedPlan) {
             const priceObj = selectedPlan === 'month' ? monthPrice : yearPrice;
@@ -144,7 +142,7 @@ export default function SubscriptionPlans({
         if (showTrialPricing && !promoQuote) {
             return (
                 <div className="rsPlanPriceTrial rsPlanPriceTrial--intro">
-                    <span className="rsTrialBig">{trialDays} дней бесплатно</span>
+                    <span className="rsTrialBig">{trialFreeLabel(prices, "Бесплатный пробный период")}</span>
                     <div className="rsTrialSmall">потом {priceObj.new} ₽ {period.replace("*", "")}</div>
                 </div>
             );

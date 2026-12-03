@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PD_API_BASE } from '@/config/api'
+import { trialDaysLabel } from '@/lib/subscriptionPrices'
 import logo from '@/assets/anyeat/email-header.png'
 import './EmailSubscriptionCheckout.css'
 
@@ -139,7 +140,11 @@ export default function EmailSubscriptionCheckout() {
                     <li>Полный поиск по меню без ограничений</li>
                   </ul>
                 </section>
-                {trial && <p className="email-checkout__trial">Первые 7 дней бесплатно</p>}
+                {trial && (
+                  <p className="email-checkout__trial">
+                    {info.trial_days ? `Первые ${trialDaysLabel({ trialDays: Number(info.trial_days) })} бесплатно` : 'Пробный период бесплатно'}
+                  </p>
+                )}
                 <div className="email-checkout__plans" aria-label="Варианты подписки">
                   {plans.map((plan) => (
                     <button
