@@ -19,6 +19,7 @@ import {
   rememberSubscriptionReturnTo,
 } from "@/lib/subscriptionCta";
 
+import { LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
 import subscriptionExpiredPng from "@/assets/subscription/subscription-expired.png";
 
 type SubscriptionStatusResponse = {
@@ -36,6 +37,7 @@ type SubscriptionStatusResponse = {
   is_trial?: boolean;
   promo_requires_subscribing?: boolean | null;
   auto_renewal_enabled?: boolean;
+  price_rub?: number | null;
   payment_retry_scheduled?: boolean;
   error?: string | null;
 };
@@ -61,7 +63,6 @@ const PLAN_LABELS: Record<string, string> = {
 };
 
 const PLAN_PRICE_BADGES: Record<string, string> = {
-  monthly: "199 РУБ / МЕСЯЦ",
   annual: "1 490 РУБ / ГОД",
   mock: "ПРОБНЫЙ ПЕРИОД",
 };
@@ -451,7 +452,13 @@ export default function AccountSubscription() {
   const currentPlanKey = typeof statusData?.plan === "string" ? statusData.plan.trim().toLowerCase() : "";
   const currentUiPlan: UiPlan | null = currentPlanKey === "monthly" ? "month" : currentPlanKey === "annual" ? "year" : null;
   const planTitle = PLAN_LABELS[currentPlanKey] || "Тариф";
-  const planPriceBadge = PLAN_PRICE_BADGES[currentPlanKey] || "ТЕКУЩИЙ ТАРИФ";
+  // Действующий месячный тариф стоит столько, на сколько оформлен (price_rub из /status),
+  // а не столько, сколько платят новые. Ответ без поля описывает старые подписки: 199 ₽.
+  const statusPrice = Number(statusData?.price_rub);
+  const currentMonthlyPriceRub = Number.isFinite(statusPrice) && statusPrice > 0 ? statusPrice : LEGACY_MONTHLY_PRICE_RUB;
+  const planPriceBadge = currentPlanKey === "monthly"
+    ? `${currentMonthlyPriceRub} РУБ / МЕСЯЦ`
+    : PLAN_PRICE_BADGES[currentPlanKey] || "ТЕКУЩИЙ ТАРИФ";
   const expiredTitle = isPaymentRetryScheduled ? "Оплата не прошла" : "Подписка истекла";
   const expiredDescription = isPaymentRetryScheduled
     ? statusData?.next_charge_at
@@ -464,7 +471,7 @@ export default function AccountSubscription() {
     statusData?.source?.startsWith("promo:") && statusData?.promo_requires_subscribing === false;
   const isAutoRenewalEnabled = Boolean(statusData?.auto_renewal_enabled);
   const activePlanTitle = isNonRenewingPromoAccess ? "Промодоступ" : currentPlanKey === "annual" ? "Год" : currentPlanKey === "monthly" ? "Месяц" : currentPlanKey === "mock" ? "Промодоступ" : planTitle;
-  const activePlanPrice = isNonRenewingPromoAccess ? "0 ₽" : currentPlanKey === "annual" ? "1 490 ₽" : currentPlanKey === "monthly" ? "199 ₽" : currentPlanKey === "mock" ? "0 ₽" : planPriceBadge;
+  const activePlanPrice = isNonRenewingPromoAccess ? "0 ₽" : currentPlanKey === "annual" ? "1 490 ₽" : currentPlanKey === "monthly" ? formatRub(currentMonthlyPriceRub) : currentPlanKey === "mock" ? "0 ₽" : planPriceBadge;
   const activePlanPeriod = isNonRenewingPromoAccess ? "" : currentPlanKey === "annual" ? "/год" : currentPlanKey === "monthly" ? "/мес" : "";
   const activeRenewalLabel = isCancellationScheduled
     ? "Автопродление отключено"
@@ -1080,7 +1087,7 @@ export default function AccountSubscription() {
           </p>
         )}
         {showAnnualOffer && (
-          <p className="account-panel-v2__subtitle">Сейчас у тебя месячный план — 199 ₽/мес</p>
+          <p className="account-panel-v2__subtitle">Сейчас у тебя месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
         )}
       </header>
 
@@ -1125,7 +1132,7 @@ export default function AccountSubscription() {
                   </div>
                   <div className="account-subscription-v2__annual-month">
                     <b>124 ₽/мес</b>
-                    <s>199 ₽/мес</s>
+                    <s>{formatRub(currentMonthlyPriceRub)}/мес</s>
                   </div>
                   <div className="account-subscription-v2__annual-saving">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -1133,7 +1140,7 @@ export default function AccountSubscription() {
                       <path d="M22 7H2v5h20V7ZM12 22V7" strokeLinecap="round" strokeLinejoin="round" />
                       <path d="M12 7H7.5A2.5 2.5 0 1 1 12 4.5V7Zm0 0h4.5A2.5 2.5 0 1 0 12 4.5V7Z" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    Экономия 898 ₽ в год
+                    Экономия {formatRub(Math.max(0, currentMonthlyPriceRub * 12 - 1490))} в год
                   </div>
                 </div>
 

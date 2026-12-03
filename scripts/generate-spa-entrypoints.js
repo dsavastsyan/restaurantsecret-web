@@ -5,6 +5,8 @@ const distDir = resolve('dist')
 const source = resolve(distDir, 'index.html')
 const spaRoutes = [
   'auth/handoff',
+  'subscription/checkout',
+  'pay/done',
   'privacy',
   'privacy/versions/2025-11-25',
   'privacy/versions/2026-09-03',
@@ -13,6 +15,7 @@ const spaRoutes = [
   'privacy/versions/2026-11-14',
   'privacy/versions/2026-11-16',
   'privacy/versions/2026-11-19',
+  'privacy/versions/2026-11-29',
   'legal',
   'legal/versions/2025-11-20',
   'legal/app-analytics-consent',

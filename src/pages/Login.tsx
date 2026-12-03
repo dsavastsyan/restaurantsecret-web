@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, apiPost } from "@/lib/api";
 import { resetImmersiveViewport, useImmersiveViewport } from "@/hooks/useImmersiveViewport";
 import { rememberSubscriptionReturnTo, SUBSCRIPTION_CHECKOUT_PATH } from "@/lib/subscriptionCta";
+import { buildVerifyOtpBody } from "@/lib/signupMenu.js";
 import { useAuth, selectSetToken } from "@/store/auth"; // <— меняем импорт
 import { useSubscriptionStore, selectFetchStatus } from "@/store/subscription";
 import { analytics } from "@/services/analytics";
@@ -176,7 +177,7 @@ export default function LoginPage() {
     }
     setLoading(true);
     try {
-      const res = await apiPost("/auth/verify-otp", { email, code });
+      const res = await apiPost("/auth/verify-otp", buildVerifyOtpBody(email, code));
       if (res?.ok && res?.access_token) {
         const nextPath = await resolvePostLoginRedirect(res.access_token);
 
