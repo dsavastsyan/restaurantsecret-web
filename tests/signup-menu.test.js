@@ -88,7 +88,8 @@ test('a broken storage never throws', () => {
 
 test('menu page remembers the slug and login page sends it', async () => {
   const menu = await readFile(new URL('../src/pages/Menu.jsx', import.meta.url), 'utf8')
-  const login = await readFile(new URL('../src/pages/Login.tsx', import.meta.url), 'utf8')
+  // Проверка кода вынесена в общий хук: им пользуются страница входа и окно «Вход и подписка».
+  const auth = await readFile(new URL('../src/hooks/useEmailCodeAuth.ts', import.meta.url), 'utf8')
   assert.match(menu, /rememberSignupMenuSlug\(slug\)/)
-  assert.match(login, /apiPost\("\/auth\/verify-otp", buildVerifyOtpBody\(email, code\)\)/)
+  assert.match(auth, /apiPost<[\s\S]*?>\("\/auth\/verify-otp", buildVerifyOtpBody\(email\.trim\(\), code\)\)/)
 })
