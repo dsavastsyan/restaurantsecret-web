@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "./SubscriptionPlans.css";
+import { PriceDeadlineLine } from "@/components/PriceDeadline";
 import { PromoQuote } from "@/lib/api";
 import { useSubscriptionPrices } from "@/hooks/useSubscriptionPrices";
 import { FALLBACK_ANNUAL_PRICE_RUB } from "@/lib/subscriptionPrices";
@@ -321,6 +322,7 @@ export default function SubscriptionPlans({
             </div>
 
             <div className="rsCheckoutActions">
+                <PriceDeadlineLine />
                 {/* Main CTA */}
                 <button
                     className={`rsMainCta ${isFreeAccessNoCard ? 'rsMainCta--free' : ''}`}
