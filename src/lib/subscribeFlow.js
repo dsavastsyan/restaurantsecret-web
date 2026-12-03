@@ -44,14 +44,16 @@ export function isFlowPath(path) {
   return pathname === '/login' || pathname === SUBSCRIBE_PATH || pathname === '/account/subscription'
 }
 
-// Тело запроса согласий. Галочка 1 (обработка ПДн) обязательна для входа и отдельно не сохраняется:
-// сервер хранит только два необязательных выбора. Реклама идёт одной галочкой 2.
+// Тело запроса согласий. Галочка 1 (обработка ПДн) обязательна для входа: сервер записывает факт, время и версию текста.
+// Реклама идёт отдельной галочкой 2.
 export function buildConsentBody(marketingChecked) {
   const checked = marketingChecked === true
   return {
     personal_data_advertising: checked,
     marketing_communications: checked,
     consent_version: COMMUNICATION_CONSENT_VERSION,
+    pdn_consent: true,
+    pdn_consent_version: COMMUNICATION_CONSENT_VERSION,
   }
 }
 
@@ -95,8 +97,36 @@ export function paymentConditions({ plan, trial, prices, now = new Date() }) {
   }
 }
 
+// Тексты для подписки, купленной в магазине приложений (тексты Codex, 2026-12-04).
+export const STORE_SUBSCRIPTIONS = {
+  app_store: {
+    title: 'Подписка через App Store',
+    hint: 'Управлять подпиской, отменить её или сменить тариф можно на iPhone или iPad: Настройки → ваше имя → Подписки',
+    linkLabel: 'Управлять в App Store',
+    linkUrl: 'https://apps.apple.com/account/subscriptions',
+  },
+  google_play: {
+    title: 'Подписка через Google Play',
+    hint: 'Управлять подпиской, отменить её или сменить тариф можно в Google Play: профиль → Платежи и подписки → Подписки',
+    linkLabel: 'Управлять в Google Play',
+    linkUrl: 'https://play.google.com/store/account/subscriptions',
+  },
+}
+export const STORE_STATUS_LABEL = 'Подписка действует'
+export const storeExpiresLabel = (date) => `Действует до ${date}`
+
+// Магазинная подписка: сервер говорит, что доступ действует и пришёл из App Store или Google Play.
+// Если у человека есть и подписка сайта, сервер отдаёт источник «сайт», и всё работает как обычно.
+export function storeSubscriptionSource(status) {
+  const entitlement = status?.entitlement
+  if (entitlement?.active !== true) return null
+  const source = entitlement.subscription_source
+  return source === 'app_store' || source === 'google_play' ? source : null
+}
+
 // Что показать на шаге оплаты по ответу /api/subscriptions/status.
 export function resolvePayMode(status) {
+  if (storeSubscriptionSource(status)) return 'store'
   const value = typeof status?.status === 'string' ? status.status.trim().toLowerCase() : 'none'
   const expiresAt = status?.expires_at ? new Date(status.expires_at) : null
   const expired = expiresAt && !Number.isNaN(expiresAt.getTime()) && expiresAt < new Date()

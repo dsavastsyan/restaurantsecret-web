@@ -15,7 +15,7 @@ import "./auth-ui.css";
 
 type Prices = { monthly: number; annual: number; trialDays: number | null } | null;
 type Variant = "modal" | "page";
-type Mode = "loading" | "active" | "trial" | "paid";
+type Mode = "loading" | "active" | "store" | "trial" | "paid";
 
 const BENEFITS = ["Все рестораны и блюда", "Дневник питания и цели по КБЖУ", "Избранные рестораны и блюда"];
 
@@ -111,7 +111,11 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
     let cancelled = false;
     setStatusFailed(false);
     setMode("loading");
-    apiGet<{ status?: string | null; expires_at?: string | null }>("/api/subscriptions/status", token)
+    apiGet<{
+      status?: string | null;
+      expires_at?: string | null;
+      entitlement?: { active?: boolean; subscription_source?: string | null } | null;
+    }>("/api/subscriptions/status", token)
       .then((res) => {
         if (!cancelled) setMode(resolvePayMode(res));
       })
@@ -209,6 +213,21 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
           Загружаем…
         </h2>
         <div className="rsa-skeleton" aria-hidden="true" />
+      </>
+    );
+  } else if (mode === "store") {
+    body = (
+      <>
+        <h2 className="rsa-title" id="rsa-flow-title">
+          Подписка уже действует
+        </h2>
+        <p className="rsa-note">Оплачивать подписку на сайте не нужно. Один и тот же аккаунт работает в приложении и на сайте</p>
+        <button type="button" className="rsa-button" onClick={onClose}>
+          Вернуться
+        </button>
+        <Link className="rsa-link rsa-link--block" to="/account/subscription" replace>
+          Открыть кабинет
+        </Link>
       </>
     );
   } else if (mode === "active") {

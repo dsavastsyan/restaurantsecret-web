@@ -7,6 +7,8 @@ import {
   isFlowPath,
   paymentConditions,
   resolvePayMode,
+  storeSubscriptionSource,
+  STORE_SUBSCRIPTIONS,
   COMMUNICATION_CONSENT_VERSION
 } from '../src/lib/subscribeFlow.js'
 
@@ -37,7 +39,9 @@ test('согласия: реклама одной галочкой, версия
   assert.deepEqual(buildConsentBody(true), {
     personal_data_advertising: true,
     marketing_communications: true,
-    consent_version: COMMUNICATION_CONSENT_VERSION
+    consent_version: COMMUNICATION_CONSENT_VERSION,
+    pdn_consent: true,
+    pdn_consent_version: COMMUNICATION_CONSENT_VERSION
   })
   assert.equal(buildConsentBody(false).marketing_communications, false)
   assert.equal(buildConsentBody(undefined).personal_data_advertising, false)
@@ -85,4 +89,18 @@ test('режим шага оплаты по статусу подписки', ()
   assert.equal(resolvePayMode({ status: 'canceled', expires_at: '2999-01-01T00:00:00Z' }), 'active')
   assert.equal(resolvePayMode({ status: 'active', expires_at: '2001-01-01T00:00:00Z' }), 'paid')
   assert.equal(resolvePayMode({ status: 'expired' }), 'paid')
+})
+
+test('подписка из магазина: оплату не предлагаем, подсказка по источнику', () => {
+  const apple = { status: 'none', entitlement: { active: true, subscription_source: 'app_store' } }
+  assert.equal(resolvePayMode(apple), 'store')
+  assert.equal(storeSubscriptionSource(apple), 'app_store')
+  assert.equal(storeSubscriptionSource({ entitlement: { active: true, subscription_source: 'google_play' } }), 'google_play')
+  // подписка сайта, истёкшая или без источника: обычный путь
+  assert.equal(storeSubscriptionSource({ entitlement: { active: true, subscription_source: 'website' } }), null)
+  assert.equal(storeSubscriptionSource({ entitlement: { active: false, subscription_source: 'app_store' } }), null)
+  assert.equal(storeSubscriptionSource({ status: 'none' }), null)
+  assert.equal(resolvePayMode({ status: 'none', entitlement: { active: true, subscription_source: 'website' } }), 'trial')
+  assert.match(STORE_SUBSCRIPTIONS.app_store.hint, /Настройки/)
+  assert.match(STORE_SUBSCRIPTIONS.google_play.hint, /Google Play/)
 })
