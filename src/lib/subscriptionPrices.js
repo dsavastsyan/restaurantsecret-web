@@ -15,10 +15,29 @@ export function normalizePrices(payload) {
   const monthly = Number(payload?.monthly)
   if (!payload || payload.ok === false || !isPrice(monthly)) return null
   const annual = Number(payload.annual)
+  const trial = Math.round(Number(payload.trial_days))
   return {
     monthly: Math.round(monthly),
-    annual: isPrice(annual) ? Math.round(annual) : FALLBACK_ANNUAL_PRICE_RUB
+    annual: isPrice(annual) ? Math.round(annual) : FALLBACK_ANNUAL_PRICE_RUB,
+    // Длина пробного с сервера. Нет поля (старый сервер): числа не показываем.
+    trialDays: Number.isFinite(trial) && trial > 0 && trial <= 30 ? trial : null
   }
+}
+
+// «3 дня», «7 дней», «21 день». Без числа с сервера возвращает fallback.
+export function trialDaysLabel(prices, fallback = '') {
+  const n = prices?.trialDays
+  if (!n) return fallback
+  const mod10 = n % 10
+  const mod100 = n % 100
+  const word = mod10 === 1 && mod100 !== 11 ? 'день' : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'дня' : 'дней'
+  return `${n} ${word}`
+}
+
+// «3 дня бесплатно» или нейтральная фраза, пока число не пришло.
+export function trialFreeLabel(prices, neutral = 'Пробный период бесплатно') {
+  const days = trialDaysLabel(prices)
+  return days ? `${days} бесплатно` : neutral
 }
 
 export function formatRub(value) {

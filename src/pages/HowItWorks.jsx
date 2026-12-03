@@ -13,7 +13,7 @@ import { readIsReturningUser, useAuth } from '@/store/auth'
 import { useSubscriptionStore } from '@/store/subscription'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
-import { FALLBACK_ANNUAL_PRICE_RUB, formatPerDay, formatRub, monthlyLabel } from '@/lib/subscriptionPrices'
+import { FALLBACK_ANNUAL_PRICE_RUB, formatPerDay, formatRub, monthlyLabel, trialDaysLabel, trialFreeLabel } from '@/lib/subscriptionPrices'
 
 // ─────────────────────────────────────────────
 // Данные
@@ -113,11 +113,11 @@ const buildFaq = (prices) => [
   },
   {
     q: 'Как работает пробный период?',
-    a: `Первые 7 дней — полный доступ ко всем ресторанам и функциям. После пробного периода подписка автоматически продолжается ${prices ? `за ${monthlyLabel(prices)}` : 'по цене тарифа, она указана при оформлении'}. Отменить можно в любой момент в личном кабинете`,
+    a: `${prices?.trialDays ? `Первые ${trialDaysLabel(prices)}` : 'В пробный период'} — полный доступ ко всем ресторанам и функциям. После пробного периода подписка автоматически продолжается ${prices ? `за ${monthlyLabel(prices)}` : 'по цене тарифа, она указана при оформлении'}. Отменить можно в любой момент в личном кабинете`,
   },
   {
     q: 'Зачем нужна карта для пробного периода?',
-    a: 'Привязка карты нужна для автоматического продления после 7 дней. Вы ничего не платите сейчас — списание произойдёт только на 8-й день, если вы не отмените подписку',
+    a: `Привязка карты нужна для автоматического продления после ${prices?.trialDays ? trialDaysLabel(prices) : 'пробного периода'}. Вы ничего не платите сейчас — списание произойдёт только после окончания пробного периода, если вы не отмените подписку`,
   },
   {
     q: 'Как отменить подписку?',
@@ -452,7 +452,7 @@ export default function HowItWorks() {
                 state={subscriptionCheckoutLink.state}
                 className="hiw__hero-btn-primary"
               >
-                Попробовать 7 дней бесплатно
+                {prices?.trialDays ? `Попробовать ${trialFreeLabel(prices)}` : 'Попробовать бесплатно'}
               </Link>
             </div>
             <p className="hiw__cta-fine">
