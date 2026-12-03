@@ -470,6 +470,8 @@ export default function AccountSubscription() {
   const isNonRenewingPromoAccess =
     statusData?.source?.startsWith("promo:") && statusData?.promo_requires_subscribing === false;
   const isAutoRenewalEnabled = Boolean(statusData?.auto_renewal_enabled);
+  // Пробный с картой: до первого списания кнопка называется «Отменить автосписание».
+  const isTrialAutopay = Boolean(statusData?.is_trial && isAutoRenewalEnabled && statusData?.next_charge_at);
   const activePlanTitle = isNonRenewingPromoAccess ? "Промодоступ" : currentPlanKey === "annual" ? "Год" : currentPlanKey === "monthly" ? "Месяц" : currentPlanKey === "mock" ? "Промодоступ" : planTitle;
   const activePlanPrice = isNonRenewingPromoAccess ? "0 ₽" : currentPlanKey === "annual" ? "1 490 ₽" : currentPlanKey === "monthly" ? formatRub(currentMonthlyPriceRub) : currentPlanKey === "mock" ? "0 ₽" : planPriceBadge;
   const activePlanPeriod = isNonRenewingPromoAccess ? "" : currentPlanKey === "annual" ? "/год" : currentPlanKey === "monthly" ? "/мес" : "";
@@ -483,7 +485,9 @@ export default function AccountSubscription() {
     : !isAutoRenewalEnabled
       ? `${statusData?.is_trial || isNonRenewingPromoAccess ? "Доступ по промокоду" : "Подписка"} действует до: ${expiresLabel ?? "—"}`
     : statusData?.next_charge_at
-      ? `Следующее списание: ${formatDate(statusData.next_charge_at) ?? "—"}`
+      ? statusData?.is_trial
+        ? `Первое списание: ${formatDate(statusData.next_charge_at) ?? "—"}${statusPrice > 0 ? `, ${formatRub(statusPrice)}` : ""}`
+        : `Следующее списание: ${formatDate(statusData.next_charge_at) ?? "—"}`
       : statusData?.is_trial
         ? `Окончание пробного периода: ${expiresLabel ?? "—"}`
         : `Следующее списание: ${expiresLabel ?? "—"}`;
@@ -1062,12 +1066,12 @@ export default function AccountSubscription() {
             onClick={handleOpenCancelReason}
             disabled={canceling}
           >
-            {canceling ? "Отмена..." : "Отменить подписку"}
+            {canceling ? "Отмена..." : isTrialAutopay ? "Отменить автосписание" : "Отменить подписку"}
           </button>
         )}
       </div>
     );
-  }, [canceling, handleOpenCancelReason, handleResume, isCancellationScheduled, resuming, statusData?.can_cancel]);
+  }, [canceling, handleOpenCancelReason, handleResume, isCancellationScheduled, isTrialAutopay, resuming, statusData?.can_cancel]);
 
   return (
     <section className={`account-panel-v2 account-subscription-panel${isActive ? " is-active-subscription" : ""}${showAnnualOffer ? " is-annual-upgrade" : ""}`} aria-labelledby="account-subscription-heading">
@@ -1386,7 +1390,6 @@ export default function AccountSubscription() {
                 promoError={promoErrorLabel}
                 promoQuote={promoQuote}
                 showTrialPricing
-                trialDays={7}
               />
             </div>
           )}

@@ -9,6 +9,8 @@ import PublicAccountLink from '@/components/PublicAccountLink'
 import TelegramFooterLink from '@/components/TelegramFooterLink'
 import { getLandingStats, getRestaurants, postSuggest } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
+import { trialDaysLabel } from '@/lib/subscriptionPrices'
 import { readIsReturningUser, useAuth } from '@/store/auth'
 import { useSubscriptionStore } from '@/store/subscription'
 import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal'
@@ -118,6 +120,7 @@ function formatDishesLabel(value) {
 }
 
 export default function Landing() {
+  const trialPrices = useSubscriptionPrices()
   useMeta({
     title: 'Меню ресторанов с КБЖУ',
     description: 'Меню ресторанов Москвы с удобными фильтрами по составу и КБЖУ блюд',
@@ -864,7 +867,7 @@ export default function Landing() {
             <h2>
               Попробуйте <em>бесплатно</em>.
             </h2>
-            <p>Первые 7 дней - доступ ко всей базе ресторанов</p>
+            <p>{trialPrices?.trialDays ? `Первые ${trialDaysLabel(trialPrices)}` : 'В пробный период'} - доступ ко всей базе ресторанов</p>
             <div className="landing-warm__cta-actions">
               <Link
                 to={subscriptionCheckoutLink.to}

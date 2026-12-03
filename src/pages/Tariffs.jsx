@@ -34,7 +34,7 @@ const proFeatures = [
 export default function Tariffs() {
   useMeta({
     title: 'Подписка и тарифы — RestaurantSecret',
-    description: 'Бесплатный и премиум доступ к КБЖУ всех ресторанов Москвы. Пробный период 7 дней бесплатно.',
+    description: 'Бесплатный и премиум доступ к КБЖУ всех ресторанов Москвы. Есть бесплатный пробный период.',
     canonical: 'https://restaurantsecret.ru/tariffs/',
   })
 

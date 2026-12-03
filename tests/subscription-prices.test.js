@@ -8,14 +8,29 @@ import {
   formatRub,
   monthlyLabel,
   normalizePrices,
-  resetSubscriptionPricesCache
+  resetSubscriptionPricesCache,
+  trialDaysLabel,
+  trialFreeLabel
 } from '../src/lib/subscriptionPrices.js'
 
 const ok = (body) => async () => ({ ok: true, json: async () => body })
 
 test('normalizePrices принимает ответ ручки', () => {
-  assert.deepEqual(normalizePrices({ ok: true, monthly: 299, annual: 1490 }), { monthly: 299, annual: 1490 })
-  assert.deepEqual(normalizePrices({ ok: true, monthly: 199, annual: 1490 }), { monthly: 199, annual: 1490 })
+  assert.deepEqual(normalizePrices({ ok: true, monthly: 299, annual: 1490 }), { monthly: 299, annual: 1490, trialDays: null })
+  assert.deepEqual(normalizePrices({ ok: true, monthly: 199, annual: 1490, trial_days: 7 }), { monthly: 199, annual: 1490, trialDays: 7 })
+})
+
+test('длина пробного берётся с сервера и склоняется', () => {
+  assert.equal(normalizePrices({ monthly: 299, trial_days: 3 }).trialDays, 3)
+  assert.equal(normalizePrices({ monthly: 299, trial_days: 0 }).trialDays, null)
+  assert.equal(normalizePrices({ monthly: 299, trial_days: 'x' }).trialDays, null)
+  assert.equal(trialDaysLabel({ trialDays: 3 }), '3 дня')
+  assert.equal(trialDaysLabel({ trialDays: 7 }), '7 дней')
+  assert.equal(trialDaysLabel({ trialDays: 1 }), '1 день')
+  assert.equal(trialDaysLabel({ trialDays: 21 }), '21 день')
+  assert.equal(trialDaysLabel(null, 'x'), 'x')
+  assert.equal(trialFreeLabel({ trialDays: 3 }), '3 дня бесплатно')
+  assert.equal(trialFreeLabel(null), 'Пробный период бесплатно')
 })
 
 test('normalizePrices без месячной цены даёт null, без годовой берёт запасную', () => {
@@ -24,7 +39,7 @@ test('normalizePrices без месячной цены даёт null, без г�
   assert.equal(normalizePrices({ ok: true, monthly: 'abc' }), null)
   assert.equal(normalizePrices({ ok: true, monthly: 0 }), null)
   assert.equal(normalizePrices({ ok: false, monthly: 299 }), null)
-  assert.deepEqual(normalizePrices({ monthly: 299 }), { monthly: 299, annual: 1490 })
+  assert.deepEqual(normalizePrices({ monthly: 299 }), { monthly: 299, annual: 1490, trialDays: null })
 })
 
 test('подписи строятся из цены', () => {
@@ -48,8 +63,8 @@ test('fetchSubscriptionPrices берёт цены, кэширует и не па
     assert.match(url, /\/api\/subscriptions\/prices$/)
     return { ok: true, json: async () => ({ ok: true, monthly: 299, annual: 1490 }) }
   }
-  assert.deepEqual(await fetchSubscriptionPrices('https://pd.test', impl), { monthly: 299, annual: 1490 })
-  assert.deepEqual(await fetchSubscriptionPrices('https://pd.test', impl), { monthly: 299, annual: 1490 })
+  assert.deepEqual(await fetchSubscriptionPrices('https://pd.test', impl), { monthly: 299, annual: 1490, trialDays: null })
+  assert.deepEqual(await fetchSubscriptionPrices('https://pd.test', impl), { monthly: 299, annual: 1490, trialDays: null })
   assert.equal(calls, 1)
 
   resetSubscriptionPricesCache()
