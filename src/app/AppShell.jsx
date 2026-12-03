@@ -17,6 +17,7 @@ const DishCardModal = lazy(() => import('@/components/DishCardModal'))
 const Footer = lazy(() => import('@/components/Footer.jsx'))
 const AnyEatLaunchModal = lazy(() => import('@/components/AnyEatLaunchModal.jsx'))
 const AnyEatLaunchBanner = lazy(() => import('@/components/AnyEatLaunchBanner.jsx'))
+const PriceDeadlineStrip = lazy(() => import('@/components/PriceDeadline.jsx').then((m) => ({ default: m.PriceDeadlineStrip })))
 
 // Default shape for the subscription/access status persisted in localStorage.
 const defaultAccess = { ok: false, isActive: false, expiresAt: null, event: null }
@@ -345,6 +346,8 @@ export default function AppShell() {
   return (
     <div className={`min-h-screen flex flex-col app-theme app-theme--day${isSearchPage ? ' app-theme--search' : ''}`}>
       <Suspense fallback={null}><AnyEatLaunchBanner eligible={isAnyEatBannerEligible} /></Suspense>
+      {/* Страница тарифов показывает то же крупнее блоком в карточке месяца, полоса там не нужна. */}
+      {isAnyEatBannerEligible && <Suspense fallback={null}><PriceDeadlineStrip /></Suspense>}
       <Suspense fallback={null}><AnyEatLaunchModal /></Suspense>
       <Suspense fallback={null}>
         {!isMarketingPage && !isImmersivePage && <NavBar forceGuest={isFeedbackPage} />}
