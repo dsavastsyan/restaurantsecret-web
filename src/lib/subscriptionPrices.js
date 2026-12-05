@@ -42,7 +42,8 @@ export function trialFreeLabel(prices, neutral = 'Пробный период б
 
 export function formatRub(value) {
   if (!Number.isFinite(value)) return ''
-  return `${new Intl.NumberFormat('ru-RU').format(Math.round(value))} ₽`
+  // Неразрывный пробел перед ₽: число и знак рубля не должны разъезжаться по строкам.
+  return `${new Intl.NumberFormat('ru-RU').format(Math.round(value))}\u00a0₽`
 }
 
 // «299 ₽/мес» или запасная фраза без числа.

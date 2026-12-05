@@ -54,18 +54,22 @@ test('дата первого списания считается от длин�
   assert.equal(firstChargeDate(0, NOW), null)
 })
 
-test('условия пробного: цена, длина и дата берутся из ответа сервера', () => {
+test('условия пробного: цена, периодичность и дата берутся из ответа сервера', () => {
   const prices = { monthly: 299, annual: 1490, trialDays: 3 }
   const c = paymentConditions({ plan: 'annual', trial: true, prices, now: NOW })
-  assert.match(c.text, /3 дня бесплатно/)
-  assert.match(c.text, /1 490 ₽/)
-  assert.match(c.text, /13 декабря/)
-  assert.match(c.text, /автоматически каждый год/)
+  assert.match(c.text, /спишем и вернём 1 ₽/)
+  assert.match(c.text, /13 декабря: спишем 1\s490\s₽/)
+  assert.match(c.text, /Автоплатёж раз в год/)
+  assert.match(c.text, /Отмена до даты списания: личный кабинет/)
+  assert.equal(c.button, 'Оформить пробный период')
+  // «3 дня бесплатно» уже стоит над текстом, внутри не повторяем
+  assert.doesNotMatch(c.text, /бесплатно/)
   const monthly = paymentConditions({ plan: 'monthly', trial: true, prices, now: NOW })
-  assert.match(monthly.text, /299 ₽/)
+  assert.match(monthly.text, /спишем 299\s₽/)
+  assert.match(monthly.text, /Автоплатёж раз в месяц/)
   const week = paymentConditions({ plan: 'monthly', trial: true, prices: { ...prices, trialDays: 7 }, now: NOW })
-  assert.match(week.text, /7 дней бесплатно/)
-  assert.match(week.text, /17 декабря/)
+  assert.match(week.text, /17 декабря: спишем 299\s₽/)
+  assert.ok(c.text.length <= 140, 'условия должны помещаться в 2-3 строки')
 })
 
 test('без цены или длины пробного с сервера условий нет и оплата закрыта', () => {
@@ -78,7 +82,7 @@ test('без цены или длины пробного с сервера ус�
 
 test('условия без пробного: сразу списание и автопродление', () => {
   const c = paymentConditions({ plan: 'monthly', trial: false, prices: { monthly: 199, annual: 1490, trialDays: 7 }, now: NOW })
-  assert.match(c.text, /Сегодня спишем 199 ₽/)
+  assert.match(c.text, /Сегодня спишем 199\s₽/)
   assert.match(c.text, /каждый месяц/)
 })
 

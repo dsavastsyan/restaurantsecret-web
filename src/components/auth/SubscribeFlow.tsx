@@ -254,7 +254,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
           </div>
         )}
         <h2 className="rsa-title" id="rsa-flow-title">
-          {isTrial ? "Остался один шаг" : "Оформление подписки"}
+          {isTrial ? (wasGuest.current ? "Остался один шаг" : "Начните пробный период") : "Оформление подписки"}
         </h2>
         <PlanPicker plan={plan} onChange={setPlan} prices={prices} showTrial={showPlanTrial} />
         {conditions ? (
@@ -277,7 +277,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
               disabled={payment.busy}
               onClick={() => void payment.pay(plan, isTrial)}
             >
-              {payment.busy ? "Переходим к оплате…" : "Перейти к оплате"}
+              {payment.busy ? "Переходим к оплате…" : conditions.button}
             </button>
             <p className="rsa-hint">Оплата на защищённой странице ЮKassa.</p>
           </>

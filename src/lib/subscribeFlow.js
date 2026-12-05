@@ -91,32 +91,31 @@ export function paymentConditions({ plan, trial, prices, now = new Date() }) {
   const trialLabel = trialDaysLabel(prices)
   const chargeDate = formatDayMonth(firstChargeDate(prices.trialDays, now))
   if (!trialLabel || !chargeDate) return null
+  // Что обязательно до привязки карты: проверка 1 ₽, дата и сумма первого списания, периодичность, где отменить.
+  // «3 дня бесплатно» здесь не повторяем: оно уже стоит над текстом.
   return {
-    text: `Сейчас спишем 1 ₽ и сразу вернём — это проверка карты. Пробный период ${trialLabel} бесплатно. Первое списание ${priceLabel} — ${chargeDate}, затем подписка продлевается автоматически каждый ${periodWord}. Отменить можно в личном кабинете в любой момент до списания.`,
-    button: 'Начать пробный период',
+    text: `Проверка карты: спишем и вернём 1 ₽. ${chargeDate}: спишем ${priceLabel}. Автоплатёж раз в ${periodWord}. Отмена до даты списания: личный кабинет.`,
+    button: 'Оформить пробный период',
   }
 }
 
-// Тексты для подписки, купленной в магазине приложений (тексты Codex, 2026-12-04).
+// Подписка из магазина приложений: на сайте только статус и подсказка, где ею управлять. Тексты вычитал Codex.
 export const STORE_SUBSCRIPTIONS = {
   app_store: {
-    title: 'Подписка через App Store',
-    hint: 'Управлять подпиской, отменить её или сменить тариф можно на iPhone или iPad: Настройки → ваше имя → Подписки',
-    linkLabel: 'Управлять в App Store',
+    title: 'Подписка в App Store',
+    hint: 'Управляйте подпиской на iPhone или iPad: Настройки → ваше имя → Подписки',
+    linkLabel: 'Открыть подписки',
     linkUrl: 'https://apps.apple.com/account/subscriptions',
   },
   google_play: {
-    title: 'Подписка через Google Play',
-    hint: 'Управлять подпиской, отменить её или сменить тариф можно в Google Play: профиль → Платежи и подписки → Подписки',
-    linkLabel: 'Управлять в Google Play',
+    title: 'Подписка в Google Play',
+    hint: 'Управляйте подпиской в Google Play: профиль → Платежи и подписки → Подписки',
+    linkLabel: 'Открыть подписки',
     linkUrl: 'https://play.google.com/store/account/subscriptions',
   },
 }
-export const STORE_STATUS_LABEL = 'Подписка действует'
-export const storeExpiresLabel = (date) => `Действует до ${date}`
+export const STORE_STATUS_LABEL = 'Активна'
 
-// Магазинная подписка: сервер говорит, что доступ действует и пришёл из App Store или Google Play.
-// Если у человека есть и подписка сайта, сервер отдаёт источник «сайт», и всё работает как обычно.
 export function storeSubscriptionSource(status) {
   const entitlement = status?.entitlement
   if (entitlement?.active !== true) return null

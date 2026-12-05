@@ -21,7 +21,7 @@ import {
 } from "@/lib/subscriptionCta";
 
 import { LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
-import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, storeExpiresLabel, storeSubscriptionSource } from "@/lib/subscribeFlow.js";
+import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, storeSubscriptionSource } from "@/lib/subscribeFlow.js";
 import subscriptionExpiredPng from "@/assets/subscription/subscription-expired.png";
 
 type SubscriptionStatusResponse = {
@@ -507,17 +507,27 @@ export default function AccountSubscription() {
     : isAutoRenewalEnabled
       ? "Автопродление включено"
       : "Автопродление не подключено";
-  const activeBillingLabel = isCancellationScheduled
-    ? `Подписка действует до: ${expiresLabel ?? "—"}`
+  // Главная дата карточки: подпись, сама дата крупно и строка про автопродление (для пробного ещё сумма первого списания).
+  const nextChargeLabel = formatDate(statusData?.next_charge_at);
+  const activeDate = isCancellationScheduled
+    ? { label: "Доступ до", value: expiresLabel ?? "—", note: activeRenewalLabel }
     : !isAutoRenewalEnabled
-      ? `${statusData?.is_trial || isNonRenewingPromoAccess ? "Доступ по промокоду" : "Подписка"} действует до: ${expiresLabel ?? "—"}`
-    : statusData?.next_charge_at
-      ? statusData?.is_trial
-        ? `Первое списание: ${formatDate(statusData.next_charge_at) ?? "—"}${statusPrice > 0 ? `, ${formatRub(statusPrice)}` : ""}`
-        : `Следующее списание: ${formatDate(statusData.next_charge_at) ?? "—"}`
-      : statusData?.is_trial
-        ? `Окончание пробного периода: ${expiresLabel ?? "—"}`
-        : `Следующее списание: ${expiresLabel ?? "—"}`;
+      ? {
+          label: statusData?.is_trial || isNonRenewingPromoAccess ? "Доступ по промокоду до" : "Подписка действует до",
+          value: expiresLabel ?? "—",
+          note: activeRenewalLabel,
+        }
+      : statusData?.next_charge_at
+        ? statusData?.is_trial
+          ? {
+              label: "Первое списание",
+              value: nextChargeLabel ?? "—",
+              note: statusPrice > 0 ? `${formatRub(statusPrice)} · ${activeRenewalLabel.toLowerCase()}` : activeRenewalLabel,
+            }
+          : { label: "Следующее списание", value: nextChargeLabel ?? "—", note: activeRenewalLabel }
+        : statusData?.is_trial
+          ? { label: "Окончание пробного периода", value: expiresLabel ?? "—", note: activeRenewalLabel }
+          : { label: "Следующее списание", value: expiresLabel ?? "—", note: activeRenewalLabel };
 
   const showHistory = (isActive || isCanceled || isExpired) && !loading;
   const isNeverSubscribed = status === "none" && !showHistory;
@@ -1123,20 +1133,29 @@ export default function AccountSubscription() {
       <section className="account-panel-v2 account-subscription-panel is-active-subscription" aria-labelledby="account-subscription-heading">
         <header className="account-panel-v2__header">
           <h2 id="account-subscription-heading" className="account-panel-v2__title">
-            {store.title}
+            Моя подписка
           </h2>
-          <p className="account-panel-v2__subtitle">
-            {STORE_STATUS_LABEL}
-            {storeExpires ? `. ${storeExpiresLabel(storeExpires)}` : ""}
-          </p>
         </header>
         <div className="account-subscription-v2">
-          <p>{store.hint}</p>
-          <p>
-            <a href={store.linkUrl} target="_blank" rel="noopener noreferrer">
+          <div className="account-subscription-v2__store-card">
+            <span className="account-subscription-v2__status-pill">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.7a1 1 0 0 0-1.4-1.4L9 10.2 7.7 8.9a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4Z" clipRule="evenodd" />
+              </svg>
+              {STORE_STATUS_LABEL}
+            </span>
+            <h3 className="account-subscription-v2__store-title">{store.title}</h3>
+            {storeExpires && (
+              <div className="account-subscription-v2__date">
+                <span className="account-subscription-v2__date-label">Действует до</span>
+                <strong className="account-subscription-v2__date-value">{storeExpires}</strong>
+              </div>
+            )}
+            <p className="account-subscription-v2__store-hint">{store.hint}</p>
+            <a className="account-subscription-v2__btn-card-inline account-subscription-v2__store-link" href={store.linkUrl} target="_blank" rel="noopener noreferrer">
               {store.linkLabel}
             </a>
-          </p>
+          </div>
         </div>
       </section>
     );
@@ -1292,7 +1311,6 @@ export default function AccountSubscription() {
                             </svg>
                             Активна
                           </span>
-                          <span className="account-subscription-v2__current-pill">Текущий план</span>
                         </div>
 
                         <div className="account-subscription-v2__active-plan-row">
@@ -1305,23 +1323,10 @@ export default function AccountSubscription() {
                           </div>
                         </div>
 
-                        <div className="account-subscription-v2__active-meta">
-                          <p>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-                              <path d="M17 2l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M3 11V9a3 3 0 0 1 3-3h15" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M7 22l-4-4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M21 13v2a3 3 0 0 1-3 3H3" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                            {activeRenewalLabel}
-                          </p>
-                          <p>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-                              <path d="M7 3v4M17 3v4M4 9h16" strokeLinecap="round" strokeLinejoin="round" />
-                              <rect x="4" y="5" width="16" height="16" rx="3" />
-                            </svg>
-                            {activeBillingLabel}
-                          </p>
+                        <div className="account-subscription-v2__date">
+                          <span className="account-subscription-v2__date-label">{activeDate.label}</span>
+                          <strong className="account-subscription-v2__date-value">{activeDate.value}</strong>
+                          <span className="account-subscription-v2__date-note">{activeDate.note}</span>
                         </div>
 
                         {renderActiveSubscriptionAction("desktop")}

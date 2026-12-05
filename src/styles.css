@@ -28408,3 +28408,132 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
     align-items: center;
   }
 }
+
+/* Кабинет: подписка. Главная дата карточки и страница подписки из магазина приложений (05.12.2026).
+   Утверждённый макет: статус шапкой, цена справа, дата списания крупно, без тега «Текущий план». */
+.account-subscription-v2__date {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 440px);
+  margin: 18px 0 6px;
+  padding: 16px 20px;
+  border: 1px solid rgba(117, 132, 90, 0.24);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(232, 236, 217, 0.62), rgba(232, 236, 217, 0.32));
+}
+
+.account-subscription-v2__date-label {
+  color: #766d5e;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.account-subscription-v2__date-value {
+  color: #2c2923;
+  font-family: 'DM Serif Display', 'Fraunces', Georgia, serif;
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.account-subscription-v2__date-note {
+  color: #5f7048;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.account-subscription-v2__store-card {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 560px;
+  padding: 24px;
+  border: 1px solid #ded2bd;
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.92);
+  box-shadow: 0 18px 44px rgba(63, 53, 36, 0.08);
+}
+
+.account-subscription-v2__store-title {
+  margin: 0;
+  color: #2c2923;
+  font-family: 'DM Serif Display', 'Fraunces', Georgia, serif;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.account-subscription-v2__store-card .account-subscription-v2__date {
+  margin: 4px 0 0;
+}
+
+.account-subscription-v2__store-hint {
+  margin: 0;
+  color: #766d5e;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.account-subscription-v2__store-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 20px;
+  border: 1.5px solid #75845a;
+  border-radius: 12px;
+  background: transparent;
+  color: #5f7048;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.account-subscription-v2__store-link:hover {
+  background: rgba(232, 236, 217, 0.6);
+}
+
+@media (max-width: 899px) {
+  .account-subscription-v2__date {
+    width: 100%;
+    padding: 14px 16px;
+  }
+
+  .account-subscription-v2__store-card {
+    max-width: none;
+    padding: 18px;
+  }
+
+  .account-subscription-v2__store-link {
+    width: 100%;
+  }
+}
+
+/* Кнопки карточки подписки в один ряд, одной высоты (только десктоп: на телефоне работает мобильный набор). */
+@media (min-width: 900px) {
+  .account-subscription-panel.is-active-subscription .account-subscription-v2__active-actions--desktop {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    margin-top: 14px !important;
+  }
+
+  .account-subscription-panel.is-active-subscription .account-subscription-v2__active-actions--desktop > * {
+    width: auto !important;
+    min-height: 44px !important;
+    padding-inline: 20px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+  }
+}
+
+.account-subscription-v2__store-card {
+  margin-top: 8px;
+}
