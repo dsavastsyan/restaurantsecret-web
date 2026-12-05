@@ -294,15 +294,23 @@ export default function Router({ children, onReady, onRouteStart }) {
   )
 }
 
+// Окно «Вход и подписка» открывается поверх страницы через переход на /subscribe и обратно. Страница под окном
+// та же, поэтому заставку на этих переходах (открытие, возврат на адрес страницы, закрытие) не показываем.
+const isSubscribeModalState = (state) => Boolean(state?.subscribeModal || state?.backgroundLocation)
+
 function RouteSplashController({ onRouteStart }) {
   const location = useLocation()
   const previousKeyRef = React.useRef(location.key)
+  const previousStateRef = React.useRef(location.state)
 
   React.useEffect(() => {
     if (previousKeyRef.current === location.key) return
+    const previousState = previousStateRef.current
     previousKeyRef.current = location.key
+    previousStateRef.current = location.state
+    if (isSubscribeModalState(location.state) || isSubscribeModalState(previousState)) return
     onRouteStart?.()
-  }, [location.key, onRouteStart])
+  }, [location.key, location.state, onRouteStart])
 
   return null
 }
