@@ -263,7 +263,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
             <p className="rsa-conditions">
               {conditions.text}{" "}
               <a href="https://restaurantsecret.ru/legal" target="_blank" rel="noopener noreferrer">
-                Условия, раздел 6
+                Пользовательское соглашение
               </a>
             </p>
             {payment.error && (
