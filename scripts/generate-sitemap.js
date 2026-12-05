@@ -586,7 +586,7 @@ function restaurantFallback(restaurant, dishes, seo = null) {
   <p>${escapeHtml(description)}</p>
   ${seo?.introText ? `<p>${escapeHtml(seo.introText)}</p>` : ''}
   ${details.length ? `<ul>${details.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
-  <p>Точные калории, белки, жиры и углеводы каждого блюда — в приложении RestaurantSecret (первые 7 дней бесплатно).</p>
+  <p>Точные калории, белки, жиры и углеводы каждого блюда доступны в приложении RestaurantSecret. Начните с бесплатного пробного периода.</p>
   ${menuListHtml(dishes)}
   <p><a href="/restaurants/${escapeHtml(slug)}/menu/">Открыть меню ресторана</a></p>
   <p><a href="/catalog/">Вернуться в каталог ресторанов</a></p>
@@ -651,11 +651,11 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
     {
       path: '/tariffs',
       title: 'Подписка и тарифы — RestaurantSecret',
-      description: 'Бесплатный и премиум доступ к КБЖУ всех ресторанов Москвы. Пробный период 7 дней бесплатно.',
+      description: 'Бесплатный и премиум-доступ к КБЖУ блюд ресторанов Москвы. Попробуйте премиум бесплатно.',
       canonical: `${BASE_URL}/tariffs/`,
       fallbackHtml: fallbackPage({
         title: 'Подписка и тарифы',
-        description: 'Бесплатный и премиум доступ к КБЖУ всех ресторанов Москвы. Пробный период 7 дней бесплатно.',
+        description: 'Бесплатный и премиум-доступ к КБЖУ блюд ресторанов Москвы. Попробуйте премиум бесплатно.',
       }),
     },
     {
