@@ -10,7 +10,8 @@ import {
 } from "@/store/subscription";
 import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 import { analytics } from "@/services/analytics";
-import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess } from "@/lib/subscriptionFeedback";
+import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialStarted } from "@/lib/subscriptionFeedback";
+import { trialChargeInfo } from "@/lib/trialCharge";
 import ServiceUnavailable from "@/components/ServiceUnavailable.jsx";
 import { isServiceUnavailableError } from "@/lib/serviceUnavailable.js";
 import {
@@ -247,6 +248,7 @@ export default function AccountSubscription() {
   const resumingRef = useRef(false);
   const pollTrialActivationRef = useRef<((options?: { maxAttempts?: number; showPending?: boolean }) => Promise<boolean>) | null>(null);
   const pendingPollStartedRef = useRef<string | null>(null);
+  const latestStatusRef = useRef<SubscriptionStatusResponse | null>(null);
 
   const fetchStatus = useCallback(async () => {
     if (!accessToken) {
@@ -306,6 +308,7 @@ export default function AccountSubscription() {
             : response?.payment_method ?? null,
       } satisfies SubscriptionStatusResponse;
 
+      latestStatusRef.current = normalized;
       setStatusData(normalized);
       setHasActiveSub(normalized.status === "active");
       setHasSubscriptionHistory(Boolean(normalized.status && normalized.status !== "none"));
@@ -341,11 +344,27 @@ export default function AccountSubscription() {
     const returnTo = readSubscriptionReturnTo();
     if (returnTo) forgetSubscriptionReturnTo();
 
-    showSubscriptionSuccess({
-      onContinue: () => {
-        if (returnTo) navigate(returnTo, { replace: true });
-      },
+    const latest = latestStatusRef.current;
+    const trial = trialChargeInfo({
+      isTrial: Boolean(latest?.is_trial && latest?.auto_renewal_enabled),
+      chargeAt: latest?.next_charge_at,
+      amountRub: latest?.price_rub,
     });
+
+    if (trial) {
+      // Пробный с картой: дата и сумма первого списания и отмена, а не просто «доступ открыт».
+      showTrialStarted({
+        ...trial,
+        onCancel: () => navigate("/account/subscription?cancel=1"),
+        onContinue: returnTo ? () => navigate(returnTo, { replace: true }) : undefined,
+      });
+    } else {
+      showSubscriptionSuccess({
+        onContinue: () => {
+          if (returnTo) navigate(returnTo, { replace: true });
+        },
+      });
+    }
 
     if (returnTo) navigate(returnTo, { replace: true });
   }, [navigate]);
@@ -470,6 +489,8 @@ export default function AccountSubscription() {
   const isNonRenewingPromoAccess =
     statusData?.source?.startsWith("promo:") && statusData?.promo_requires_subscribing === false;
   const isAutoRenewalEnabled = Boolean(statusData?.auto_renewal_enabled);
+  // Пробный с картой: до первого списания кнопка называется «Отменить автосписание».
+  const isTrialAutopay = Boolean(statusData?.is_trial && isAutoRenewalEnabled && statusData?.next_charge_at);
   const activePlanTitle = isNonRenewingPromoAccess ? "Промодоступ" : currentPlanKey === "annual" ? "Год" : currentPlanKey === "monthly" ? "Месяц" : currentPlanKey === "mock" ? "Промодоступ" : planTitle;
   const activePlanPrice = isNonRenewingPromoAccess ? "0 ₽" : currentPlanKey === "annual" ? "1 490 ₽" : currentPlanKey === "monthly" ? formatRub(currentMonthlyPriceRub) : currentPlanKey === "mock" ? "0 ₽" : planPriceBadge;
   const activePlanPeriod = isNonRenewingPromoAccess ? "" : currentPlanKey === "annual" ? "/год" : currentPlanKey === "monthly" ? "/мес" : "";
@@ -483,7 +504,9 @@ export default function AccountSubscription() {
     : !isAutoRenewalEnabled
       ? `${statusData?.is_trial || isNonRenewingPromoAccess ? "Доступ по промокоду" : "Подписка"} действует до: ${expiresLabel ?? "—"}`
     : statusData?.next_charge_at
-      ? `Следующее списание: ${formatDate(statusData.next_charge_at) ?? "—"}`
+      ? statusData?.is_trial
+        ? `Первое списание: ${formatDate(statusData.next_charge_at) ?? "—"}${statusPrice > 0 ? `, ${formatRub(statusPrice)}` : ""}`
+        : `Следующее списание: ${formatDate(statusData.next_charge_at) ?? "—"}`
       : statusData?.is_trial
         ? `Окончание пробного периода: ${expiresLabel ?? "—"}`
         : `Следующее списание: ${expiresLabel ?? "—"}`;
@@ -857,6 +880,14 @@ export default function AccountSubscription() {
     });
   }, [accessToken, canceling, statusData?.plan]);
 
+  // Ссылка «Отменить автосписание» из уведомления после оплаты открывает окно отмены.
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).get("cancel")) return;
+    if (!statusData?.can_cancel) return;
+    navigate("/account/subscription", { replace: true });
+    handleOpenCancelReason();
+  }, [location.search, statusData?.can_cancel, handleOpenCancelReason, navigate]);
+
   const handleCloseCancelReason = useCallback(() => {
     if (canceling) return;
     setIsCancelReasonOpen(false);
@@ -1062,12 +1093,12 @@ export default function AccountSubscription() {
             onClick={handleOpenCancelReason}
             disabled={canceling}
           >
-            {canceling ? "Отмена..." : "Отменить подписку"}
+            {canceling ? "Отмена..." : isTrialAutopay ? "Отменить автосписание" : "Отменить подписку"}
           </button>
         )}
       </div>
     );
-  }, [canceling, handleOpenCancelReason, handleResume, isCancellationScheduled, resuming, statusData?.can_cancel]);
+  }, [canceling, handleOpenCancelReason, handleResume, isCancellationScheduled, isTrialAutopay, resuming, statusData?.can_cancel]);
 
   return (
     <section className={`account-panel-v2 account-subscription-panel${isActive ? " is-active-subscription" : ""}${showAnnualOffer ? " is-annual-upgrade" : ""}`} aria-labelledby="account-subscription-heading">
@@ -1386,7 +1417,6 @@ export default function AccountSubscription() {
                 promoError={promoErrorLabel}
                 promoQuote={promoQuote}
                 showTrialPricing
-                trialDays={7}
               />
             </div>
           )}
