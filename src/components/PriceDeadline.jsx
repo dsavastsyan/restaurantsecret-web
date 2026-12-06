@@ -61,15 +61,10 @@ export function PriceDeadlineBlock() {
   )
 }
 
-// Строка без таймера в окне оформления и на экране оплаты.
-export function PriceDeadlineLine() {
+// Мелкая зелёная подпись под ценой месяца в карточке тарифа.
+export function PriceDeadlineHint() {
   const state = usePriceDeadline()
   if (!state.visible) return null
   const copy = PRICE_COPY[state.phase]
-  return (
-    <div className={`rs-price-line${state.phase === 'last' ? ' is-last' : ''}`}>
-      <b>199 ₽</b>
-      <span>{copy.line}</span>
-    </div>
-  )
+  return <div className="rs-price-hint">{copy.hint}</div>
 }

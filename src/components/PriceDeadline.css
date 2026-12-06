@@ -36,13 +36,7 @@
 .rs-price-deal__title { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
 .rs-price-deal__text { margin: 10px 0 0; font-size: 13px; line-height: 1.4; }
 
-.rs-price-line {
-  display: flex; align-items: flex-start; gap: 10px;
-  margin: 0 0 14px; padding: 10px 12px;
-  background: #e8ecd9; border-radius: 12px; font-size: 13.5px; line-height: 1.4; color: #2c2923;
-}
-.rs-price-line.is-last { background: #f8e6d3; }
-.rs-price-line b { flex: none; color: #5f7048; }
+.rs-price-hint { margin: 8px 0 0; font-size: 12px; font-weight: 600; line-height: 1.35; color: #5f7048; }
 
 @media (max-width: 640px) {
   .rs-price-strip { justify-content: flex-start; padding-left: 16px; }
