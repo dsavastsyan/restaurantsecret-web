@@ -44,7 +44,7 @@ test('normalizePrices без месячной цены даёт null, без г�
 
 test('подписи строятся из цены', () => {
   const prices = { monthly: 299, annual: 1490 }
-  assert.equal(monthlyLabel(prices), '299 ₽/мес')
+  assert.equal(monthlyLabel(prices), '299\u00a0₽/мес')
   assert.equal(monthlyLabel(null, 'Цена при оформлении'), 'Цена при оформлении')
   assert.equal(annualSavingRub(prices), 2098)
   assert.equal(annualSavingRub({ monthly: 199, annual: 1490 }), 898)

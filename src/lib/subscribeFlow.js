@@ -1,0 +1,135 @@
+// Окно «Вход и подписка» и страница входа: общие правила без React, чтобы их можно было проверить тестами.
+import { formatRub, trialDaysLabel } from './subscriptionPrices.js'
+
+export const SUBSCRIBE_PATH = '/subscribe'
+// Куда вернуть после оплаты: хранится на время одной вкладки, пока человек на странице ЮKassa.
+export const SUBSCRIBE_RETURN_KEY = 'rs_subscribe_return_to'
+
+// Версия текста согласий. Меняется при любой правке формулировок галочек.
+// 2026-12-03: галочка 1 только про обработку персональных данных (без рекламы), реклама отдельно.
+export const COMMUNICATION_CONSENT_VERSION = 'restaurantsecret-communications-2026-12-03'
+
+export const OTP_RESEND_SECONDS = 60
+// Те же значения, что на странице кабинета (pages/account/Subscription.tsx).
+export const TRIAL_PROMO_CODE = 'RS7FREE'
+export const PENDING_TRIAL_PAYMENT_KEY = 'rs_pending_intro_trial_payment_id'
+
+// Ссылка на окно подписки: окно открывается поверх страницы, с которой нажали кнопку.
+export function buildSubscribeLink(sourcePath) {
+  const returnTo = normalizeAppPath(sourcePath)
+  if (!returnTo || isFlowPath(returnTo)) return { to: SUBSCRIBE_PATH, state: undefined }
+  const url = new URL(returnTo, 'https://rs.local')
+  return {
+    to: SUBSCRIBE_PATH,
+    state: {
+      from: returnTo,
+      returnTo,
+      backgroundLocation: { pathname: url.pathname, search: url.search, hash: url.hash, state: null, key: 'subscribe-bg' }
+    }
+  }
+}
+
+const HOUR_MS = 60 * 60 * 1000
+
+export function normalizeAppPath(value) {
+  if (typeof value !== 'string') return null
+  if (!value.startsWith('/') || value.startsWith('//')) return null
+  return value
+}
+
+// Путь, на который нельзя возвращать после входа: сам вход, окно подписки и кабинет подписки.
+export function isFlowPath(path) {
+  if (!path) return true
+  const pathname = path.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
+  return pathname === '/login' || pathname === SUBSCRIBE_PATH || pathname === '/account/subscription'
+}
+
+// Тело запроса согласий. Галочка 1 (обработка ПДн) обязательна для входа: сервер записывает факт, время и версию текста.
+// Реклама идёт отдельной галочкой 2.
+export function buildConsentBody(marketingChecked) {
+  const checked = marketingChecked === true
+  return {
+    personal_data_advertising: checked,
+    marketing_communications: checked,
+    consent_version: COMMUNICATION_CONSENT_VERSION,
+    pdn_consent: true,
+    pdn_consent_version: COMMUNICATION_CONSENT_VERSION,
+  }
+}
+
+// Дата первого списания после пробного периода. trialDays с сервера.
+export function firstChargeDate(trialDays, now = new Date()) {
+  const days = Number(trialDays)
+  if (!Number.isFinite(days) || days <= 0) return null
+  return new Date(now.getTime() + days * 24 * HOUR_MS)
+}
+
+export function formatDayMonth(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(date)
+}
+
+const PERIOD_WORD = { monthly: 'месяц', annual: 'год' }
+
+// Строка условий перед оплатой (тексты Codex, 2026-12-03). Без числа пробного или цены с сервера возвращает null:
+// такую строку не показываем, кнопка оплаты тоже закрыта.
+export function paymentConditions({ plan, trial, prices, now = new Date() }) {
+  if (!prices) return null
+  const periodWord = PERIOD_WORD[plan]
+  if (!periodWord) return null
+  const price = plan === 'annual' ? prices.annual : prices.monthly
+  if (!Number.isFinite(price) || price <= 0) return null
+  const priceLabel = formatRub(price)
+
+  if (!trial) {
+    return {
+      text: `Сегодня спишем ${priceLabel}. Затем подписка продлевается автоматически каждый ${periodWord}. Отменить можно в личном кабинете в любой момент до следующего списания.`,
+      button: `Оплатить ${priceLabel}`,
+    }
+  }
+
+  const trialLabel = trialDaysLabel(prices)
+  const chargeDate = formatDayMonth(firstChargeDate(prices.trialDays, now))
+  if (!trialLabel || !chargeDate) return null
+  // Что обязательно до привязки карты: проверка 1 ₽, дата и сумма первого списания, периодичность, где отменить.
+  // «3 дня бесплатно» здесь не повторяем: оно уже стоит над текстом.
+  return {
+    text: `Проверка карты: спишем и вернём 1 ₽. ${chargeDate}: спишем ${priceLabel}. Автоплатёж раз в ${periodWord}. Отмена до даты списания: личный кабинет.`,
+    button: 'Оформить пробный период',
+  }
+}
+
+// Подписка из магазина приложений: на сайте только статус и подсказка, где ею управлять. Тексты вычитал Codex.
+export const STORE_SUBSCRIPTIONS = {
+  app_store: {
+    title: 'Подписка в App Store',
+    hint: 'Управляйте подпиской на iPhone или iPad: Настройки → ваше имя → Подписки',
+    linkLabel: 'Открыть подписки',
+    linkUrl: 'https://apps.apple.com/account/subscriptions',
+  },
+  google_play: {
+    title: 'Подписка в Google Play',
+    hint: 'Управляйте подпиской в Google Play: профиль → Платежи и подписки → Подписки',
+    linkLabel: 'Открыть подписки',
+    linkUrl: 'https://play.google.com/store/account/subscriptions',
+  },
+}
+export const STORE_STATUS_LABEL = 'Активна'
+
+export function storeSubscriptionSource(status) {
+  const entitlement = status?.entitlement
+  if (entitlement?.active !== true) return null
+  const source = entitlement.subscription_source
+  return source === 'app_store' || source === 'google_play' ? source : null
+}
+
+// Что показать на шаге оплаты по ответу /api/subscriptions/status.
+export function resolvePayMode(status) {
+  if (storeSubscriptionSource(status)) return 'store'
+  const value = typeof status?.status === 'string' ? status.status.trim().toLowerCase() : 'none'
+  const expiresAt = status?.expires_at ? new Date(status.expires_at) : null
+  const expired = expiresAt && !Number.isNaN(expiresAt.getTime()) && expiresAt < new Date()
+  if ((value === 'active' || value === 'canceled') && !expired) return 'active'
+  if (value === 'none' || !value) return 'trial'
+  return 'paid'
+}
