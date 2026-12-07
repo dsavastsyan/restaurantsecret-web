@@ -390,11 +390,15 @@ export default function MenuRedesignView({
                   <span className="rsm2-hero__stat-value">{plain.counts.total}</span>
                   <span className="rsm2-hero__stat-label">позиций в меню</span>
                 </div>
-                <div className="rsm2-hero__rule" />
-                <div className="rsm2-hero__stat">
-                  <span className="rsm2-hero__stat-value">{plain.counts.estimated}</span>
-                  <span className="rsm2-hero__stat-label">с КБЖУ по составу</span>
-                </div>
+                {plain.counts.estimated > 0 && (
+                  <>
+                    <div className="rsm2-hero__rule" />
+                    <div className="rsm2-hero__stat">
+                      <span className="rsm2-hero__stat-value">{plain.counts.estimated}</span>
+                      <span className="rsm2-hero__stat-label">с КБЖУ по составу</span>
+                    </div>
+                  </>
+                )}
                 {!!capturedAt && (
                   <>
                     <div className="rsm2-hero__rule" />
@@ -424,7 +428,11 @@ export default function MenuRedesignView({
             )}
           </div>
           <div className="rsm2-hero__actions">
-            {isPlainOnly && <span className="rsm2-est-hero-chip">КБЖУ по составу</span>}
+            {isPlainOnly && (
+              plain.counts.pending > 0
+                ? <span className="rsm2-est-hero-chip rsm2-est-hero-chip--soon">КБЖУ скоро появятся</span>
+                : <span className="rsm2-est-hero-chip">КБЖУ по составу</span>
+            )}
             {!readOnly && (
               <button
                 type="button"
@@ -464,7 +472,7 @@ export default function MenuRedesignView({
       {(plain?.tabs || plain?.mode === 'estimated') && (
         <div className="rsm2-plain-head">
           <KbjuTabs tabs={plain.tabs} onChange={plain.onTabChange} />
-          {plain.mode === 'estimated' && <PlainMenuBanner variant={plain.tabs ? 'tab' : 'menu'} />}
+          {plain.mode === 'estimated' && <PlainMenuBanner variant={plain.tabs ? 'tab' : 'menu'} counts={plain.counts} />}
         </div>
       )}
 

@@ -4,6 +4,8 @@
 // напитки — только калории, позиции без КБЖУ — серым блоком в самом конце.
 import { useMemo, useState } from 'react';
 import { computeMacroGeometry, formatNumeric, formatPriceRub } from '@/lib/nutrition';
+import { plainMenuNotice } from '@/lib/plainMenu';
+import { Clock } from 'lucide-react';
 import { useSubscriptionStore } from '@/store/subscription';
 import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -28,16 +30,14 @@ export function EstimateBadge({ className = '' }) {
   return <span className={`rsm2-est-badge ${className}`}>≈ примерно</span>;
 }
 
-const BANNER_TEXT = {
-  menu: 'Ресторан не поделился КБЖУ. Мы посчитали его по составу и весу из меню, поэтому цифры примерные',
-  tab: 'Этих блюд нет в КБЖУ-меню ресторана. Мы посчитали их примерно, по составу и весу из обычного меню',
-};
+const TAB_BANNER_TEXT = 'Этих блюд нет в КБЖУ-меню ресторана. Мы посчитали их примерно, по составу и весу из обычного меню';
 
-export function PlainMenuBanner({ variant = 'menu' }) {
+export function PlainMenuBanner({ variant = 'menu', counts }) {
+  const isPending = variant === 'menu' && counts?.pending > 0;
   return (
-    <div className="rsm2-est-banner" role="note">
-      <span className="rsm2-est-banner__icon" aria-hidden="true">≈</span>
-      <p>{BANNER_TEXT[variant] || BANNER_TEXT.menu}</p>
+    <div className={`rsm2-est-banner ${isPending ? 'rsm2-est-banner--soon' : ''}`} role="note">
+      <span className="rsm2-est-banner__icon" aria-hidden="true">{isPending ? <Clock size={16} /> : '≈'}</span>
+      <p>{variant === 'tab' ? TAB_BANNER_TEXT : plainMenuNotice(counts || {})}</p>
     </div>
   );
 }
@@ -276,7 +276,9 @@ export function PlainNoDataTile({ dish, compact = false }) {
       <div className="rsm2-tile__cover">
         <div className="rsm2-tile__cover-ring" aria-hidden="true" />
         <div className="rsm2-tile__cover-ring rsm2-tile__cover-ring--inner" aria-hidden="true" />
-        <span className="rsm2-nodata-badge">нет КБЖУ</span>
+        <span className={`rsm2-nodata-badge ${dish.pending ? 'rsm2-nodata-badge--soon' : ''}`}>
+          {dish.pending ? 'КБЖУ скоро' : 'нет КБЖУ'}
+        </span>
         <span className="rsm2-tile__cover-name">{dish.name}</span>
       </div>
       <div className="rsm2-tile__body">
@@ -296,11 +298,12 @@ export function PlainNoDataTile({ dish, compact = false }) {
 
 export function PlainNoDataSection({ dishes }) {
   if (!Array.isArray(dishes) || !dishes.length) return null;
+  const title = dishes.every((dish) => dish.pending) ? 'Рассчитываем КБЖУ' : 'Без КБЖУ';
   return (
     <div className="rsm2-nodata-section">
       <div className="rsm2-section__head">
         <div className="rsm2-section__heading">
-          <h2 className="rsm2-section__title rsm2-section__title--muted">Без КБЖУ</h2>
+          <h2 className="rsm2-section__title rsm2-section__title--muted">{title}</h2>
           <span className="rsm2-section__count">{dishes.length} {pluralPositions(dishes.length)}</span>
         </div>
         <div className="rsm2-section__rule" />

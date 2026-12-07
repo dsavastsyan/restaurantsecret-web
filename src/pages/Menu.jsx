@@ -35,6 +35,7 @@ import {
   plainNoDataDishes,
   resolvePlainView,
 } from '@/lib/plainMenu.js'
+import { plainMenuSeoDescription, plainMenuSeoTitle } from '@/lib/seoDescriptions'
 
 const createDefaultPresets = () => ({ highProtein: false, lowFat: false, lowKcal: false })
 const createDefaultRange = () => ({
@@ -572,9 +573,19 @@ export default function Menu({
       : 'ресторана'
   const seoDishCount = menu ? restaurantGroupCount : (seoHint?.dishCount ?? menuGroups.length)
   const seoDishWord = pluralizeRu(seoDishCount, ['позиция', 'позиции', 'позиций'])
+  // Ресторан только с обычным меню: позиций больше, чем блюд с цифрами, и «полного КБЖУ» нет.
+  // До ответа сервера то же самое говорит подсказка из готовой страницы.
+  const plainSeo = useMemo(() => {
+    if (!menu) return seoHint?.plain ?? null
+    if (plainView.mode !== 'estimated' || plainView.tabs) return null
+    const counts = plainMenuCounts(plainView.plainMenu)
+    return { total: counts.total, pending: counts.pending > 0 }
+  }, [menu, plainView, seoHint])
   const seoDescription = useMemo(
-    () => `${seoDishCount} ${seoDishWord} с полным КБЖУ. Постоянное обновление. Быстрые фильтры. Много белков. Мало жиров. Лучшая калорийность. Сравнивайте блюда ${seoRestaurantName} перед посещением ресторана.`,
-    [seoDishCount, seoDishWord, seoRestaurantName]
+    () => (plainSeo
+      ? plainMenuSeoDescription(seoRestaurantName, plainSeo.total, plainSeo.pending)
+      : `${seoDishCount} ${seoDishWord} с полным КБЖУ. Постоянное обновление. Быстрые фильтры. Много белков. Мало жиров. Лучшая калорийность. Сравнивайте блюда ${seoRestaurantName} перед посещением ресторана.`),
+    [plainSeo, seoDishCount, seoDishWord, seoRestaurantName]
   )
   const mapOpenUrl = useMemo(() => {
     if (restaurantPoint) {
@@ -595,7 +606,9 @@ export default function Menu({
   useMeta({
     title: previewMode
       ? `Превью меню ${seoRestaurantName} — не опубликовано`
-      : menu?.seo?.title || `Меню ${seoRestaurantName} с полным КБЖУ — калории, белки, жиры, углеводы`,
+      : menu?.seo?.title || (plainSeo
+        ? plainMenuSeoTitle(seoRestaurantName)
+        : `Меню ${seoRestaurantName} с полным КБЖУ — калории, белки, жиры, углеводы`),
     description: previewMode ? seoDescription : menu?.seo?.description || seoDescription,
     canonical: previewMode ? undefined : `https://restaurantsecret.ru${canonicalPath}`,
     robots: !previewMode && menu?.chainHubPath ? 'noindex, follow' : undefined,
@@ -691,7 +704,7 @@ export default function Menu({
     <MenuRedesignView
       seoRestaurantName={seoRestaurantName}
       seoIntroText={previewMode ? null : menu?.seo?.introText}
-      heroDishCount={seoDishCount}
+      heroDishCount={!menu && seoHint?.plain ? undefined : seoDishCount}
       staticDishGroups={seoHint?.dishGroups}
       guideRestaurantCount={guideCatalogStats?.restaurantCount}
       guideCityCount={guideCatalogStats?.cityCount}

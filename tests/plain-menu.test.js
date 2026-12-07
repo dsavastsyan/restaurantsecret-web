@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { isPlainMenusEnabledForFlags } from '../src/lib/featureFlags.js'
+import {
+  isPlainMenusEnabledForFlags } from '../src/lib/featureFlags.js'
 import {
   estimateBasisText,
   howCalculatedIngredients,
@@ -11,6 +12,7 @@ import {
   plainOfferToDish,
   plainWeightText,
   resolvePlainView,
+  plainMenuNotice,
 } from '../src/lib/plainMenu.js'
 
 const hachapuri = {
@@ -91,7 +93,7 @@ test('категории и блок без КБЖУ', () => {
   assert.equal(noData[0].isEstimate, false)
   assert.equal(noData[0].kcal, null)
   assert.equal(noData[0].reasonText, 'КБЖУ не посчитали: в меню нет состава')
-  assert.deepEqual(plainMenuCounts(plainMenu), { total: 4, estimated: 3, noData: 1 })
+  assert.deepEqual(plainMenuCounts(plainMenu), { total: 4, estimated: 3, noData: 1, pending: 0 })
 })
 
 test('какое меню показывать', () => {
@@ -117,4 +119,23 @@ test('compact map keeps the KBJU kind for plain-menu restaurants', async () => {
   })
   assert.equal(map.items[0].kbjuKind, 'estimated')
   assert.equal('kbjuKind' in map.items[1], false)
+})
+
+test('меню без расчёта обещает КБЖУ, а меню без состава не обещает', () => {
+  const pendingMenu = {
+    sections: [],
+    no_data: [
+      { id: 'pofr_1', name: 'Борщ', section: 'Супы', kbju: { status: 'no_data', reason: 'not_estimated' } },
+      { id: 'pofr_2', name: 'Сет', section: 'Сеты', kbju: { status: 'no_data', reason: 'no_composition' } },
+    ],
+    counts: { total: 2, estimated: 0, no_data: 2 },
+  }
+  assert.deepEqual(plainMenuCounts(pendingMenu), { total: 2, estimated: 0, noData: 2, pending: 1 })
+  assert.deepEqual(plainNoDataDishes(pendingMenu).map((d) => [d.pending, d.reasonText]), [
+    [true, 'Скоро добавим КБЖУ'],
+    [false, 'КБЖУ не посчитали: в меню нет состава'],
+  ])
+  assert.equal(plainMenuNotice({ estimated: 0, pending: 1 }), 'Ресторан не поделился КБЖУ. Мы рассчитываем их и скоро добавим')
+  assert.match(plainMenuNotice({ estimated: 3, pending: 1 }), /Для части блюд КБЖУ уже рассчитаны/)
+  assert.match(plainMenuNotice({ estimated: 3, pending: 0 }), /посчитали его по составу/)
 })
