@@ -3,7 +3,7 @@ import { apiGet, apiPost, apiDelete, isUnauthorizedError } from "@/lib/api";
 import { useAuth } from "@/store/auth";
 import ServiceUnavailable from "@/components/ServiceUnavailable.jsx";
 import { isServiceUnavailableError } from "@/lib/serviceUnavailable.js";
-import { addCardHint, cardRemovedNotice, deleteCardDialog } from "@/lib/paymentMethodsCopy.js";
+import { addCardHint, cardRemovedNotice, deleteCardDialog, replacedCardId } from "@/lib/paymentMethodsCopy.js";
 
 type PaymentMethod = {
     id: number;
@@ -20,6 +20,9 @@ type PaymentMethod = {
 };
 
 type Autopay = { state: "on" | "off_with_access" | "none"; access_until: string | null };
+
+// Какую карту человек меняет: переживает уход на страницу ЮKassa и возврат.
+const REPLACE_CARD_KEY = "rs_replace_card_id";
 
 export default function PaymentMethods() {
     const { accessToken, logout } = useAuth((state) => ({
@@ -40,6 +43,7 @@ export default function PaymentMethods() {
     // Polling state
     const [pollCount, setPollCount] = useState(0);
     const serviceRetryRef = useRef<(() => void) | null>(null);
+    const replaceRef = useRef<number | null>(null);
 
     const fetchMethods = useCallback(async (isPolling = false) => {
         if (!accessToken) return;
@@ -52,9 +56,17 @@ export default function PaymentMethods() {
                 setMethods(res.items);
                 setAutopay(res.autopay ?? null);
 
+                const replacedId = replacedCardId(res.items, replaceRef.current);
+                if (replacedId) {
+                    replaceRef.current = null;
+                    await apiDelete(`/api/payment-methods/${replacedId}`, accessToken);
+                    setMethods(res.items.filter(m => m.id !== replacedId));
+                    setNotice("Карта заменена");
+                }
+
                 // If we were polling and now have an 'active' card or no more 'pending' cards, we can stop
                 const hasPending = res.items.some(m => m.status === 'pending');
-                if (!hasPending && isPolling) {
+                if (!hasPending && isPolling && !replaceRef.current) {
                     setPollCount(0);
                 }
             }
@@ -95,14 +107,18 @@ export default function PaymentMethods() {
     // Start polling if we just returned from YooKassa (checking URL)
     useEffect(() => {
         if (window.location.pathname.includes('/return')) {
+            replaceRef.current = Number(window.sessionStorage.getItem(REPLACE_CARD_KEY)) || null;
+            window.sessionStorage.removeItem(REPLACE_CARD_KEY);
             setPollCount(5); // Poll up to 5 times (15 seconds)
             // Clean up URL without reload
             window.history.replaceState({}, document.title, window.location.pathname.replace('/return', ''));
         }
     }, []);
 
-    const handleAddCard = async () => {
+    const handleAddCard = async (replaceId: number | null = null) => {
         if (!accessToken || attaching) return;
+        if (replaceId) window.sessionStorage.setItem(REPLACE_CARD_KEY, String(replaceId));
+        else window.sessionStorage.removeItem(REPLACE_CARD_KEY);
         setAttaching(true);
         setError(null);
         setServiceError(null);
@@ -118,7 +134,7 @@ export default function PaymentMethods() {
             console.error("Attach error", err);
             if (isServiceUnavailableError(err)) {
                 setServiceError(err);
-                serviceRetryRef.current = () => { void handleAddCard(); };
+                serviceRetryRef.current = () => { void handleAddCard(replaceId); };
             }
             setError("Ошибка при создании привязки.");
         } finally {
@@ -160,7 +176,7 @@ export default function PaymentMethods() {
                 </h2>
                 <button
                     className="account-button account-button--primary account-payment-panel__add-btn"
-                    onClick={handleAddCard}
+                    onClick={() => void handleAddCard()}
                     disabled={attaching || loading}
                 >
                     {attaching ? "..." : "+ Добавить карту"}
@@ -232,27 +248,43 @@ export default function PaymentMethods() {
             )}
 
             {showDeleteModal && (
-                <div className="logout-modal" role="dialog" aria-modal="true">
-                    <div className="logout-modal__dialog">
-                        <h3 className="logout-modal__title">{dialog.title}</h3>
+                <div className="logout-modal" role="dialog" aria-modal="true" aria-labelledby="card-dialog-title">
+                    <div className="logout-modal__dialog card-dialog">
+                        <button
+                            type="button"
+                            className="card-dialog__close"
+                            aria-label="Закрыть"
+                            onClick={() => setShowDeleteModal(null)}
+                            disabled={Boolean(deletingId) || attaching}
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
+                        </button>
+                        <h3 className="logout-modal__title card-dialog__title" id="card-dialog-title">{dialog.title}</h3>
                         <p className="logout-modal__description">{dialog.text}</p>
-                        <div className="logout-modal__actions">
+                        <div className="logout-modal__actions card-dialog__actions">
                             <button
                                 type="button"
-                                className="account-button account-button--outline"
-                                onClick={() => setShowDeleteModal(null)}
-                                disabled={Boolean(deletingId)}
-                            >
-                                Отмена
-                            </button>
-                            <button
-                                type="button"
-                                className="account-button account-button--danger"
+                                className={`account-button ${dialog.replace ? "account-button--outline" : "account-button--danger"}`}
                                 onClick={confirmDelete}
-                                disabled={Boolean(deletingId)}
+                                disabled={Boolean(deletingId) || attaching}
                             >
                                 {deletingId ? "..." : dialog.confirm}
                             </button>
+                            {dialog.replace && (
+                                <button
+                                    type="button"
+                                    className="account-button account-button--primary"
+                                    onClick={async () => {
+                                        await handleAddCard(showDeleteModal);
+                                        setShowDeleteModal(null);
+                                    }}
+                                    disabled={Boolean(deletingId) || attaching}
+                                >
+                                    {attaching ? "..." : dialog.replace}
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
