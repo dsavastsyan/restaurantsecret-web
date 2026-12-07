@@ -99,6 +99,19 @@ export function paymentConditions({ plan, trial, prices, now = new Date() }) {
   }
 }
 
+// Пока идут повторы автосписания, человек платит по своей цене: сервер отдаёт её в retry_pay_price_rub
+// и столько же берёт. Старый сервер поля не отдаёт, тогда цены остаются общими.
+export function retryOffer(status) {
+  const price = Number(status?.retry_pay_price_rub)
+  const plan = status?.plan
+  if (!Number.isFinite(price) || price <= 0 || (plan !== 'monthly' && plan !== 'annual')) return null
+  return { plan, price }
+}
+
+export function withRetryPrice(prices, offer) {
+  return prices && offer ? { ...prices, [offer.plan]: offer.price } : prices
+}
+
 // Подписка из магазина приложений: на сайте только статус и подсказка, где ею управлять. Тексты вычитал Codex.
 export const STORE_SUBSCRIPTIONS = {
   app_store: {
