@@ -87,3 +87,18 @@ test('restaurant list does not retry a 403 and gives up after the retry budget',
     )
     assert.equal(overloadCalls, 3)
   }))
+
+test('restaurant list reads every page', async () => {
+  const urls = []
+  const restaurants = await fetchAllRestaurants({
+    fetchList: async (url) => {
+      urls.push(url)
+      return urls.length === 1
+        ? { items: [{ slug: 'a' }, { slug: 'b' }], hasMore: true }
+        : { items: [{ slug: 'c' }], hasMore: false }
+    },
+    apiUrls: ['https://api.test'],
+  })
+  assert.deepEqual(restaurants.map((r) => r.slug), ['a', 'b', 'c'])
+  assert.match(urls[1], /&offset=2$/)
+})

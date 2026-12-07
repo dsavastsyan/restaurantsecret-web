@@ -254,7 +254,7 @@ export function PlainNoDataTile({ dish, compact = false }) {
   const price = priceText(dish);
   if (compact) {
     return (
-      <div className="rsm2-row rsm2-row--nodata">
+      <div className={`rsm2-row rsm2-row--nodata ${dish.pending ? 'rsm2-row--soon' : ''}`}>
         <div className="rsm2-row__cover"><span className="rsm2-row__cover-mark" aria-hidden="true" /></div>
         <div className="rsm2-row__body">
           <div className="rsm2-row__title-row">
@@ -272,7 +272,7 @@ export function PlainNoDataTile({ dish, compact = false }) {
     );
   }
   return (
-    <div className="rsm2-tile rsm2-tile--nodata">
+    <div className={`rsm2-tile rsm2-tile--nodata ${dish.pending ? 'rsm2-tile--soon' : ''}`}>
       <div className="rsm2-tile__cover">
         <div className="rsm2-tile__cover-ring" aria-hidden="true" />
         <div className="rsm2-tile__cover-ring rsm2-tile__cover-ring--inner" aria-hidden="true" />
