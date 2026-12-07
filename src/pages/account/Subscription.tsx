@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, apiGet, apiPost, quotePromo, redeemPromo, isUnauthorizedError, PromoQuote, attachPaymentMethod, syncTrialPayment } from "@/lib/api";
+import { paymentAttribution } from "@/lib/paymentAttribution";
 import { useAuth } from "@/store/auth";
 import {
   selectHasActiveSub,
@@ -569,7 +570,7 @@ export default function AccountSubscription() {
       analytics.reachGoal('checkout_started');
 
       try {
-        const body: any = { plan: apiPlan, autopay_consent: true };
+        const body: any = { plan: apiPlan, autopay_consent: true, attribution: paymentAttribution() };
         if (code) body.promo_code = code;
         if (deferUntilPeriodEnd) body.defer_until_period_end = true;
 
