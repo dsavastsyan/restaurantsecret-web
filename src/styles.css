@@ -12171,13 +12171,13 @@ body:has(.account--sheet-open) {
 }
 
 .account-button--primary {
-  background: #db2777;
+  background: var(--account-olive, #6d873c);
   color: white;
   border: none;
 }
 
 .account-button--primary:hover {
-  background: #be185d;
+  background: var(--account-olive-dark, #4d6721);
 }
 
 .text-success {
