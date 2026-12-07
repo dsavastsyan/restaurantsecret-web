@@ -2693,6 +2693,24 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   white-space: nowrap;
 }
 
+/* КБЖУ ещё считаем: жёлтый вместо серого пунктира (решение 07.12). */
+.rsm2-est-hero-chip--soon {
+  border: 1px solid #f2c94c;
+  background: #f9d66b;
+  color: #4a3700;
+}
+
+.rsm2-est-banner--soon {
+  border: 1.5px solid #edd27a;
+  background: #fdf3d3;
+}
+
+.rsm2-est-banner--soon .rsm2-est-banner__icon {
+  border: 0;
+  background: #f9d66b;
+  color: #4a3700;
+}
+
 .rsm2-kbju-tabs {
   display: inline-flex;
   align-self: flex-start;
@@ -2882,6 +2900,11 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   background: #ede3d4;
   color: #8a7d6a;
   font: 700 12px/1.1 Inter, sans-serif;
+}
+
+.rsm2-nodata-badge--soon {
+  background: #f9d66b;
+  color: #4a3700;
 }
 
 .rsm2-tile--nodata .rsm2-tile__cover {
