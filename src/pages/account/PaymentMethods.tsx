@@ -3,6 +3,7 @@ import { apiGet, apiPost, apiDelete, isUnauthorizedError } from "@/lib/api";
 import { useAuth } from "@/store/auth";
 import ServiceUnavailable from "@/components/ServiceUnavailable.jsx";
 import { isServiceUnavailableError } from "@/lib/serviceUnavailable.js";
+import { addCardHint, cardRemovedNotice, deleteCardDialog } from "@/lib/paymentMethodsCopy.js";
 
 type PaymentMethod = {
     id: number;
@@ -15,7 +16,10 @@ type PaymentMethod = {
     card_type: string | null;
     issuer_name: string | null;
     is_default: boolean;
+    used_for_autopay?: boolean;
 };
+
+type Autopay = { state: "on" | "off_with_access" | "none"; access_until: string | null };
 
 export default function PaymentMethods() {
     const { accessToken, logout } = useAuth((state) => ({
@@ -30,6 +34,8 @@ export default function PaymentMethods() {
     const [attaching, setAttaching] = useState(false);
     const [deletingId, setDeletingId] = useState<number | null>(null);
     const [showDeleteModal, setShowDeleteModal] = useState<number | null>(null);
+    const [autopay, setAutopay] = useState<Autopay | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
 
     // Polling state
     const [pollCount, setPollCount] = useState(0);
@@ -41,9 +47,10 @@ export default function PaymentMethods() {
             // Use cache-busting during polling or if we just returned from redirect
             const timestamp = Date.now();
             const url = `/api/payment-methods?t=${timestamp}`;
-            const res = await apiGet<{ items: PaymentMethod[] }>(url, accessToken);
+            const res = await apiGet<{ items: PaymentMethod[]; autopay?: Autopay }>(url, accessToken);
             if (res && Array.isArray(res.items)) {
                 setMethods(res.items);
+                setAutopay(res.autopay ?? null);
 
                 // If we were polling and now have an 'active' card or no more 'pending' cards, we can stop
                 const hasPending = res.items.some(m => m.status === 'pending');
@@ -123,10 +130,13 @@ export default function PaymentMethods() {
         if (!showDeleteModal || !accessToken) return;
         const id = showDeleteModal;
         setDeletingId(id);
+        setNotice(null);
         try {
-            await apiDelete(`/api/payment-methods/${id}`, accessToken);
+            const res = await apiDelete<{ autopay_canceled?: boolean; access_until?: string | null }>(`/api/payment-methods/${id}`, accessToken);
             setMethods(prev => prev.filter(m => m.id !== id));
             setShowDeleteModal(null);
+            setNotice(cardRemovedNotice(res));
+            void fetchMethods();
         } catch (err) {
             console.error("Delete error", err);
             if (isServiceUnavailableError(err)) {
@@ -138,6 +148,9 @@ export default function PaymentMethods() {
             setDeletingId(null);
         }
     };
+
+    const dialog = deleteCardDialog(methods.find(m => m.id === showDeleteModal), autopay);
+    const hint = addCardHint(autopay);
 
     return (
         <section className="account-panel-v2 account-payment-panel" aria-labelledby="payment-methods-heading">
@@ -153,6 +166,12 @@ export default function PaymentMethods() {
                     {attaching ? "..." : "+ Добавить карту"}
                 </button>
             </header>
+
+            {notice ? (
+                <p className="account-payment-panel__notice" role="status">{notice}</p>
+            ) : hint && (
+                <p className="account-payment-panel__hint">{hint}</p>
+            )}
 
             {serviceError ? (
                 <ServiceUnavailable
@@ -215,10 +234,8 @@ export default function PaymentMethods() {
             {showDeleteModal && (
                 <div className="logout-modal" role="dialog" aria-modal="true">
                     <div className="logout-modal__dialog">
-                        <h3 className="logout-modal__title">Удалить карту?</h3>
-                        <p className="logout-modal__description">
-                            Карта будет удалена из списка. Вы не сможете использовать её для автопродления подписки.
-                        </p>
+                        <h3 className="logout-modal__title">{dialog.title}</h3>
+                        <p className="logout-modal__description">{dialog.text}</p>
                         <div className="logout-modal__actions">
                             <button
                                 type="button"
@@ -234,7 +251,7 @@ export default function PaymentMethods() {
                                 onClick={confirmDelete}
                                 disabled={Boolean(deletingId)}
                             >
-                                {deletingId ? "..." : "Да, удалить"}
+                                {deletingId ? "..." : dialog.confirm}
                             </button>
                         </div>
                     </div>
