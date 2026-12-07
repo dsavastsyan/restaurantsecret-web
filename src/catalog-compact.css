@@ -1589,6 +1589,12 @@
   white-space: nowrap;
 }
 
+.catalog-card__estimated--soon {
+  border: 1px solid #f2c94c;
+  background: #f9d66b;
+  color: #4a3700;
+}
+
 @media (max-width: 900px) {
   .catalog-search-line {
     grid-template-columns: minmax(0, 0.38fr) minmax(0, 1fr) minmax(96px, 104px);

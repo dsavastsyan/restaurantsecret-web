@@ -42,10 +42,23 @@ export function estimateBasisText(kbju) {
   return 'Посчитали по составу, на 100 г, вес не указан'
 }
 
+// «not_estimated»: расчёт впереди, обещаем его. «no_composition»: считать не из чего.
+export const isPendingKbju = (kbju) => kbju?.reason === 'not_estimated'
+
 export function noDataReasonText(kbju) {
-  return kbju?.reason === 'not_estimated'
-    ? 'КБЖУ ещё не посчитали'
+  return isPendingKbju(kbju)
+    ? 'Скоро добавим КБЖУ'
     : 'КБЖУ не посчитали: в меню нет состава'
+}
+
+// Плашка над меню ресторана, у которого есть только обычное меню.
+export function plainMenuNotice({ estimated = 0, pending = 0 } = {}) {
+  if (pending > 0) {
+    return estimated > 0
+      ? 'Ресторан не поделился КБЖУ. Для части блюд КБЖУ уже рассчитаны. Для остальных рассчитываем и скоро добавим'
+      : 'Ресторан не поделился КБЖУ. Мы рассчитываем их и скоро добавим'
+  }
+  return 'Ресторан не поделился КБЖУ. Мы посчитали его по составу и весу из меню, поэтому цифры примерные'
 }
 
 // Строки для блока «Как посчитали»: продукты с граммами на эту порцию
@@ -112,14 +125,19 @@ export function plainMenuToCategories(plainMenu) {
 
 export function plainNoDataDishes(plainMenu) {
   return (Array.isArray(plainMenu?.no_data) ? plainMenu.no_data : [])
-    .map((offer) => ({ ...plainOfferToDish(offer, offer?.section), reasonText: noDataReasonText(offer?.kbju) }))
+    .map((offer) => ({
+      ...plainOfferToDish(offer, offer?.section),
+      pending: isPendingKbju(offer?.kbju),
+      reasonText: noDataReasonText(offer?.kbju),
+    }))
 }
 
 export function plainMenuCounts(plainMenu) {
   const estimated = num(plainMenu?.counts?.estimated)
     ?? (plainMenu?.sections || []).reduce((total, section) => total + (section?.items?.length || 0), 0)
   const noData = num(plainMenu?.counts?.no_data) ?? (plainMenu?.no_data?.length || 0)
-  return { total: num(plainMenu?.counts?.total) ?? estimated + noData, estimated, noData }
+  const pending = (plainMenu?.no_data || []).filter((offer) => isPendingKbju(offer?.kbju)).length
+  return { total: num(plainMenu?.counts?.total) ?? estimated + noData, estimated, noData, pending }
 }
 
 // Какое меню показывать: своё КБЖУ ресторана, обычное меню или вкладку «По составу».

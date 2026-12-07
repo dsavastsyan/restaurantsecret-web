@@ -1625,8 +1625,9 @@ export default function Catalog() {
                             <ScrollingRestaurantName name={r.name} />
                             {googleRating && <span className="catalog-card__rating" aria-label={`Рейтинг Google ${googleRating}`}>★ {googleRating}</span>}
                             {r?.autoUpdated && <AutoUpdatedBadge className="catalog-card__auto-updated" />}
-                            {r?.kbjuKind === 'estimated' && (
-                              <span className="catalog-card__estimated" title="Ресторан не поделился КБЖУ, мы посчитали его по составу">КБЖУ по составу</span>
+                            {r?.kbjuKind === 'estimated' && (r.kbjuPending
+                              ? <span className="catalog-card__estimated catalog-card__estimated--soon" title="Ресторан не поделился КБЖУ. Мы рассчитываем их и скоро добавим">КБЖУ скоро</span>
+                              : <span className="catalog-card__estimated" title="Ресторан не поделился КБЖУ, мы посчитали его по составу">КБЖУ по составу</span>
                             )}
                           </h3>
                           <div className="catalog-card__meta">
@@ -1681,7 +1682,9 @@ export default function Catalog() {
                               ? 'Не удалось загрузить блюда'
                               : 'Загрузка блюд…'
                             : `${dishesCount} ${getRussianPluralWord(dishesCount, 'подходящее блюдо', 'подходящих блюда', 'подходящих блюд')}`
-                          : `Блюда в меню: ${dishesCount} ${getRussianPluralWord(dishesCount, 'блюдо', 'блюда', 'блюд')}`}
+                          : r.kbjuPending
+                            ? `В меню: ${r.menuPositions} ${getRussianPluralWord(r.menuPositions, 'позиция', 'позиции', 'позиций')}`
+                            : `Блюда в меню: ${dishesCount} ${getRussianPluralWord(dishesCount, 'блюдо', 'блюда', 'блюд')}`}
                       </div>
                       <button
                         type="button"
