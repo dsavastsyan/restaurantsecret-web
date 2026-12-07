@@ -27233,6 +27233,12 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
   line-height: 1.4;
 }
 
+.account-subscription-v2__retry-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 720px) {
   .account-subscription-v2__retry-card {
     margin: 0;
