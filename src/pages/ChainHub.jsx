@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMeta } from '@/lib/useMeta'
 import { getRussianPluralWord } from '@/lib/text'
+import { branchMenuLabel } from '@/lib/branchMenuLabel.js'
 import { api } from '../api/client.js'
 import { useSWRLite } from '../hooks/useSWRLite.js'
 import ChainLocationsMap from '../components/ChainLocationsMap.jsx'
@@ -156,7 +157,7 @@ export default function ChainHub() {
                 <div className="chain-hub__card-main">
                   <div className="chain-hub__card-name">{loc.branch || loc.city}</div>
                   <div className="chain-hub__card-meta">
-                    {loc.dishesCount} блюд с КБЖУ{loc.metro ? ` · м. ${loc.metro}` : ''}
+                    {branchMenuLabel(loc)}{loc.metro ? ` · м. ${loc.metro}` : ''}
                   </div>
                 </div>
                 <span className="chain-hub__card-cta">Открыть меню →</span>
