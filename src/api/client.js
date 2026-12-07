@@ -117,7 +117,8 @@ async function get(path, params = {}) {
 // Флаг plain_menus: список, карта и поиск каталога просят и рестораны с обычным
 // меню и нашей оценкой КБЖУ (`plain=1`). Без флага запросы прежние.
 async function withPlain(params = {}) {
-  return (await isPlainMenusEnabled()) ? { ...params, plain: 1 } : params;
+  // plain_pending: сайт показывает и меню, где КБЖУ ещё считаются (приложения не просят).
+  return (await isPlainMenusEnabled()) ? { ...params, plain: 1, plain_pending: 1 } : params;
 }
 
 async function post(path, body, options = {}) {

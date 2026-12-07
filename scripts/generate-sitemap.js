@@ -5,7 +5,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import { pathToFileURL } from 'url'
-import { chainHubSeoDescription, pluralizeRu, restaurantSeoDescription } from '../src/lib/seoDescriptions.js'
+import { chainHubSeoDescription, plainMenuSeoDescription, plainMenuSeoTitle, pluralizeRu, restaurantSeoDescription } from '../src/lib/seoDescriptions.js'
+import { plainMenuCounts, plainMenuNotice } from '../src/lib/plainMenu.js'
 import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity } from '../src/lib/cityCatalog.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 
@@ -191,8 +192,18 @@ function normalizeDishForSeo(dish = {}, categoryName = '') {
   }
 }
 
+// # A restaurant with only a plain menu (no KBJU of its own): estimated or still pending.
+const isPlainOnly = (restaurant) => restaurant?.kbjuKind === 'estimated'
+
 function flattenMenuForSeo(menu) {
   if (!menu) return []
+
+  if (menu.kbjuKind === 'estimated' && menu.plainMenu) {
+    const calculated = (menu.plainMenu.sections ?? []).flatMap((section) =>
+      (section?.items ?? []).map((item) => normalizeDishForSeo(item, section?.title)))
+    const rest = (menu.plainMenu.no_data ?? []).map((item) => normalizeDishForSeo(item, item?.section))
+    return [...calculated, ...rest]
+  }
 
   if (Array.isArray(menu.categories)) {
     return menu.categories.flatMap((category) => {
@@ -417,6 +428,9 @@ function groupByCity(restaurants) {
   return byCity
 }
 
+const ownKbjuCount = (restaurants) =>
+  restaurants.filter((restaurant) => !isPlainOnly(restaurant)).length || restaurants.length
+
 function cityCatalogSchema(cityName, cityRestaurants) {
   return {
     '@context': 'https://schema.org',
@@ -433,7 +447,7 @@ function cityCatalogSchema(cityName, cityRestaurants) {
 }
 
 function cityCatalogFallback(cityName, cityRestaurants) {
-  const description = cityCatalogDescription(cityName, cityRestaurants.length)
+  const description = cityCatalogDescription(cityName, ownKbjuCount(cityRestaurants))
   const links = restaurantCatalogLinks(cityRestaurants)
   const linkHtml = links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')
 
@@ -565,28 +579,33 @@ function menuListHtml(dishes) {
   return `<h2>Блюда в меню</h2>${groupsHtml}`
 }
 
-function restaurantFallback(restaurant, dishes, seo = null) {
+function restaurantFallback(restaurant, dishes, seo = null, plain = null) {
   const slug = restaurant.slug
   const name = getRestaurantName(restaurant)
   // Same count feeds the description and the "Блюд в меню" bullet below so
   // they can't disagree (regression: the description previously always got
   // called with no count at all, so it silently said "0 блюд" on every page).
   const dishCount = dishes.length || (Number.isFinite(Number(restaurant.dishesCount)) ? Number(restaurant.dishesCount) : 0)
-  const description = seo?.description || getRestaurantDescription(restaurant, dishCount)
+  const description = seo?.description || (plain
+    ? plainMenuSeoDescription(name, plain.total, plain.pending > 0)
+    : getRestaurantDescription(restaurant, dishCount))
+  const notice = plain
+    ? plainMenuNotice(plain)
+    : 'Точные калории, белки, жиры и углеводы каждого блюда доступны в приложении RestaurantSecret. Начните с бесплатного пробного периода.'
   const cuisine = stripEmpty(restaurant.cuisine)
   const metro = stripEmpty(restaurant.metro || restaurant.metroName || restaurant.metro_name)
   const details = [
     cuisine ? `Кухня: ${cuisine}` : '',
     metro ? `Метро: ${metro}` : '',
-    dishCount ? `Блюд в меню: ${dishCount}` : '',
+    dishCount ? `${plain ? 'Позиций' : 'Блюд'} в меню: ${dishCount}` : '',
   ].filter(Boolean)
 
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
-  <h1 aria-label="${escapeHtml(`Меню ${name} с КБЖУ`)}">${escapeHtml(name)}</h1>
+  <h1 aria-label="${escapeHtml(plain ? `Меню ${name}` : `Меню ${name} с КБЖУ`)}">${escapeHtml(name)}</h1>
   <p>${escapeHtml(description)}</p>
   ${seo?.introText ? `<p>${escapeHtml(seo.introText)}</p>` : ''}
   ${details.length ? `<ul>${details.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
-  <p>Точные калории, белки, жиры и углеводы каждого блюда доступны в приложении RestaurantSecret. Начните с бесплатного пробного периода.</p>
+  <p>${escapeHtml(notice)}</p>
   ${menuListHtml(dishes)}
   <p><a href="/restaurants/${escapeHtml(slug)}/menu/">Открыть меню ресторана</a></p>
   <p><a href="/catalog/">Вернуться в каталог ресторанов</a></p>
@@ -686,7 +705,7 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       `/catalog/${slug}`,
       applySeoTags(baseHtml, {
         title: cityCatalogTitle(cityName),
-        description: cityCatalogDescription(cityName, cityRestaurants.length),
+        description: cityCatalogDescription(cityName, ownKbjuCount(cityRestaurants)),
         canonical: `${BASE_URL}/catalog/${slug}/`,
         schema: cityCatalogSchema(cityName, cityRestaurants),
         fallbackHtml: cityCatalogFallback(cityName, cityRestaurants),
@@ -752,8 +771,18 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
     const dishes = flattenMenuForSeo(menu)
     const dishCount = dishes.length || (Number.isFinite(Number(restaurant.dishesCount)) ? Number(restaurant.dishesCount) : 0)
     const seo = menu?.seo?.title && menu?.seo?.description && menu?.seo?.introText ? menu.seo : null
-    const description = seo?.description || getRestaurantDescription(restaurant, dishCount)
-    const title = seo?.title || `Меню ${name} с полным КБЖУ — калории, белки, жиры, углеводы`
+    // # If the menu fetch failed, the list row still knows how many positions are pending.
+    const plain = isPlainOnly(restaurant)
+      ? (menu?.plainMenu
+        ? plainMenuCounts(menu.plainMenu)
+        : { total: Number(restaurant.menuPositions) || 0, estimated: 0, pending: restaurant.kbjuPending ? 1 : 0 })
+      : null
+    const description = seo?.description || (plain
+      ? plainMenuSeoDescription(name, plain.total, plain.pending > 0)
+      : getRestaurantDescription(restaurant, dishCount))
+    const title = seo?.title || (plain
+      ? plainMenuSeoTitle(name)
+      : `Меню ${name} с полным КБЖУ — калории, белки, жиры, углеводы`)
     // # Branches of a chain with a resolvable hub carry heavily overlapping
     // # menus (often the same name and most of the same dishes across
     // # cities) — canonicalizing to the hub tells Google to consolidate
@@ -781,8 +810,13 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
         description,
         canonical: `${BASE_URL}${canonicalPath}`,
         schema: restaurantSchema(restaurant, dishes),
-        fallbackHtml: restaurantFallback(restaurant, dishes, seo),
-        seoHint: { name, dishCount, dishGroups: dishNamesByCategory(dishes) },
+        fallbackHtml: restaurantFallback(restaurant, dishes, seo, plain),
+        seoHint: {
+          name,
+          dishCount,
+          dishGroups: dishNamesByCategory(dishes),
+          ...(plain ? { plain: { total: plain.total, pending: plain.pending > 0 } } : {}),
+        },
       }),
     )
 
@@ -889,9 +923,13 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
 // directly instead of parsing the SPA shell. Numbers are computed from the
 // same API data as the sitemap, not hand-maintained, so this can't go stale
 // the way a hand-written static file would.
-function buildLlmsTxt(restaurants, menuBySlug) {
+function buildLlmsTxt(allRestaurants, menuBySlug) {
+  // # llms.txt promises KBJU from the restaurants' own menus, so plain menus are left out.
+  const restaurants = allRestaurants.filter((r) => !isPlainOnly(r))
   const restaurantCount = restaurants.filter((r) => r.slug).length
-  const dishCount = [...menuBySlug.values()].reduce((sum, menu) => sum + flattenMenuForSeo(menu).length, 0)
+  const dishCount = [...menuBySlug.values()]
+    .filter((menu) => menu?.kbjuKind !== 'estimated')
+    .reduce((sum, menu) => sum + flattenMenuForSeo(menu).length, 0)
   const cities = [...new Set(restaurants.map((r) => stripEmpty(r.city)).filter(Boolean))]
   // Prepositional case has no separate "few" form (unlike nominative
   // город/города/городов) — 2, 3, 4, 22, 101 etc. all take "городах", only
@@ -951,11 +989,20 @@ async function fetchAllRestaurants(options = {}) {
       // # `all=1` lists active restaurants across every city, not just the
       // # default-city subset the live catalog UI queries — otherwise the
       // # sitemap only ever covers Moscow.
-      const url = `${apiUrl}/restaurants?limit=2000&all=1`
+      // # plain + plain_pending: restaurants without their own KBJU get a page too,
+      // # including those whose calculation is still running (decision 2026-12-07).
+      const url = `${apiUrl}/restaurants?limit=2000&all=1&plain=1&plain_pending=1`
 
       try {
-        const data = await fetchList(url)
-        return data.items ?? data ?? []
+        let data = await fetchList(url)
+        const items = data.items ?? data ?? []
+        // # One page holds at most 2000 rows; plain menus come last, so without paging
+        // # they would be the first to silently drop out of the sitemap.
+        while (data.hasMore && data.items?.length) {
+          data = await fetchList(`${url}&offset=${items.length}`)
+          items.push(...(data.items ?? []))
+        }
+        return items
       } catch (error) {
         retryable = retryable || isRetryableApiFailure(error)
         errors.push(`${url}: ${error?.message ?? String(error)}`)
@@ -978,12 +1025,12 @@ function isRetryableApiFailure(error) {
   return Boolean(error?.timedOut) || error?.status === 429 || (error?.status >= 500 && error?.status < 600)
 }
 
-async function fetchRestaurantMenu(slug) {
+async function fetchRestaurantMenu(slug, { plain = false } = {}) {
   const errors = []
   let retryable = false
 
   for (const apiUrl of API_URLS) {
-    const url = `${apiUrl}/restaurants/${encodeURIComponent(slug)}/menu`
+    const url = `${apiUrl}/restaurants/${encodeURIComponent(slug)}/menu${plain ? '?plain=1' : ''}`
 
     try {
       return await fetchJson(url)
@@ -1032,10 +1079,10 @@ async function fetchChainHubs(chainSlugs) {
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-async function fetchMenuWithRetry(slug, { fetchMenu, sleep, retries, baseDelayMs }) {
+async function fetchMenuWithRetry(slug, { fetchMenu, sleep, retries, baseDelayMs, plain }) {
   for (let attempt = 0; ; attempt += 1) {
     try {
-      return await fetchMenu(slug)
+      return await fetchMenu(slug, { plain })
     } catch (error) {
       if (!error?.retryable || attempt >= retries) throw error
       // # Exponential backoff with jitter: D1 overload comes in short bursts, so
@@ -1072,7 +1119,9 @@ async function fetchRestaurantMenus(restaurants, options = {}) {
 
   async function load(restaurant) {
     try {
-      menuBySlug.set(restaurant.slug, await fetchMenuWithRetry(restaurant.slug, { fetchMenu, sleep, retries, baseDelayMs }))
+      menuBySlug.set(restaurant.slug, await fetchMenuWithRetry(restaurant.slug, {
+        fetchMenu, sleep, retries, baseDelayMs, plain: isPlainOnly(restaurant),
+      }))
       lastError.delete(restaurant.slug)
     } catch (error) {
       lastError.set(restaurant.slug, error)
@@ -1184,9 +1233,10 @@ async function main() {
     console.warn(`⚠️  Restaurant API unavailable; generating static-only sitemap: ${error?.message ?? String(error)}`)
   }
 
-  console.log(`   Found ${restaurants.length} restaurants`)
-  if (restaurants.length < MIN_RESTAURANTS) {
-    throw new Error(`Restaurant count ${restaurants.length} is below required minimum ${MIN_RESTAURANTS}`)
+  const withOwnKbju = restaurants.filter((r) => !isPlainOnly(r)).length
+  console.log(`   Found ${restaurants.length} restaurants (${restaurants.length - withOwnKbju} with a plain menu only)`)
+  if (withOwnKbju < MIN_RESTAURANTS) {
+    throw new Error(`Restaurant count ${withOwnKbju} is below required minimum ${MIN_RESTAURANTS}`)
   }
 
   const { resolved: sitemapRestaurants, droppedSlugs } = resolveSlugCollisions(restaurants)

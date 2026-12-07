@@ -2693,6 +2693,48 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   white-space: nowrap;
 }
 
+/* КБЖУ ещё считаем: жёлтый вместо серого пунктира (решение 07.12). */
+.rsm2-est-hero-chip--soon {
+  border: 1px solid #f2c94c;
+  background: #f9d66b;
+  color: #4a3700;
+}
+
+.rsm2-est-banner--soon {
+  border: 1.5px solid #edd27a;
+  background: #fdf3d3;
+}
+
+.rsm2-est-banner--soon .rsm2-est-banner__icon {
+  border: 0;
+  background: #f9d66b;
+  color: #4a3700;
+}
+
+/* Телефон: метка статуса на своей строке над кнопками, иначе «Меню устарело?» уезжает за край. */
+@media (max-width: 640px) {
+  .rsm2-hero__actions:has(.rsm2-est-hero-chip) {
+    flex-wrap: wrap;
+  }
+
+  .rsm2-hero__actions:has(.rsm2-est-hero-chip) > * {
+    order: 2;
+  }
+
+  .rsm2-hero__actions:has(.rsm2-est-hero-chip)::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .rsm2-hero__actions > .rsm2-est-hero-chip {
+    order: 0;
+    min-height: 30px;
+    font-size: 12px;
+  }
+}
+
 .rsm2-kbju-tabs {
   display: inline-flex;
   align-self: flex-start;
@@ -2882,6 +2924,18 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   background: #ede3d4;
   color: #8a7d6a;
   font: 700 12px/1.1 Inter, sans-serif;
+}
+
+/* Расчёт впереди: карточка не выключенная, поэтому без обесцвечивания. */
+.rsm2-tile--nodata.rsm2-tile--soon,
+.rsm2-row--nodata.rsm2-row--soon {
+  filter: none;
+  opacity: 1;
+}
+
+.rsm2-nodata-badge--soon {
+  background: #f9d66b;
+  color: #4a3700;
 }
 
 .rsm2-tile--nodata .rsm2-tile__cover {
