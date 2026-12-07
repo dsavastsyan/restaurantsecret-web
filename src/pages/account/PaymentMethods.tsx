@@ -43,7 +43,7 @@ export default function PaymentMethods() {
     // Polling state
     const [pollCount, setPollCount] = useState(0);
     const serviceRetryRef = useRef<(() => void) | null>(null);
-    const replaceRef = useRef<number | null>(null);
+    const replaceRef = useRef<string | null>(null);
 
     const fetchMethods = useCallback(async (isPolling = false) => {
         if (!accessToken) return;
@@ -107,7 +107,7 @@ export default function PaymentMethods() {
     // Start polling if we just returned from YooKassa (checking URL)
     useEffect(() => {
         if (window.location.pathname.includes('/return')) {
-            replaceRef.current = Number(window.sessionStorage.getItem(REPLACE_CARD_KEY)) || null;
+            replaceRef.current = window.sessionStorage.getItem(REPLACE_CARD_KEY);
             window.sessionStorage.removeItem(REPLACE_CARD_KEY);
             setPollCount(5); // Poll up to 5 times (15 seconds)
             // Clean up URL without reload
