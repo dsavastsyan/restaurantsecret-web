@@ -27189,6 +27189,12 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
   padding: 12px 24px;
 }
 
+/* «Обновить данные карты» — ссылка в виде той же кнопки */
+.account-subscription-v2__retry-actions a.account-subscription-v2__btn-renew {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .account-subscription-v2__retry-cancel {
   padding: 8px 0;
   border: 0;
