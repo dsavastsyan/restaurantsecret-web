@@ -32,7 +32,7 @@ export function trackAnyEatStoreClick(store) {
 // entry point in analytics_event.
 export const ANYEAT_SITE_URL = 'https://anyeat.ru/'
 export const APP_STORE_URL = 'https://apps.apple.com/ru/app/id6799767816'
-export const APK_URL = 'https://anyeat.ru/downloads/AnyEat-1.0.1.apk'
+export const APK_URL = 'https://anyeat.ru/downloads/AnyEat.apk'
 
 export function openAnyEatLaunchModal(source = DEFAULT_OPEN_SOURCE) {
   window.dispatchEvent(new CustomEvent('rs:anyeat-launch-open', { detail: { source } }))
