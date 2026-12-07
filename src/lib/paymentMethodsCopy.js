@@ -16,7 +16,8 @@ export function deleteCardDialog(card, autopay) {
       text: until
         ? `С этой карты оплачивается подписка. После удаления карты автопродление отключится, но доступ сохранится до ${until}`
         : 'Эта карта используется для оплаты подписки. После её удаления автопродление отключится и новых списаний не будет',
-      confirm: 'Удалить и отключить',
+      confirm: 'Удалить',
+      replace: 'Заменить карту',
     }
   }
   return {
@@ -24,7 +25,8 @@ export function deleteCardDialog(card, autopay) {
     text: autopay?.state === 'on'
       ? 'Удалится только эта карта. Подписка останется без изменений'
       : 'Карта будет удалена из списка. Вы не сможете использовать её для автопродления подписки.',
-    confirm: 'Да, удалить',
+    confirm: 'Удалить',
+    replace: null,
   }
 }
 
@@ -41,4 +43,13 @@ export function cardRemovedNotice(result) {
   return until && new Date(result.access_until) > new Date()
     ? `Карта удалена. Автопродление отключено, доступ сохранится до ${until}`
     : 'Карта удалена. Автопродление отключено'
+}
+
+// «Заменить карту»: старую убираем только когда подписка уже перешла на другую.
+// Если привязка не удалась, старая остаётся картой подписки и автопродление не отключается.
+export function replacedCardId(methods, oldId) {
+  if (!oldId) return null
+  const old = methods.find((method) => method.id === oldId)
+  const moved = methods.some((method) => method.id !== oldId && method.used_for_autopay)
+  return old && !old.used_for_autopay && moved ? oldId : null
 }
