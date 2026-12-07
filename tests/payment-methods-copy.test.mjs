@@ -41,3 +41,11 @@ test('the replaced card is removed only after the subscription moved to another 
   assert.equal(replacedCardId([old, { id: 2, used_for_autopay: false }], 1), null)
   assert.equal(replacedCardId([old], null), null)
 })
+
+// Сервер отдаёт bigint строкой, а sessionStorage возвращает строку.
+test('the replaced card is found when the server sends string ids', () => {
+  const methods = [{ id: '930', used_for_autopay: false }, { id: '932', used_for_autopay: true }]
+  assert.equal(replacedCardId(methods, '930'), '930')
+  assert.equal(replacedCardId(methods, 930), '930')
+  assert.equal(replacedCardId([{ id: '930', used_for_autopay: true }], '930'), null)
+})
