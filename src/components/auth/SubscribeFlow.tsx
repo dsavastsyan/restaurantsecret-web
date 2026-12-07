@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { PD_API_BASE } from "@/config/api";
 import { apiGet, isUnauthorizedError } from "@/lib/api";
 import { fetchSubscriptionPrices, formatRub, resetSubscriptionPricesCache, trialDaysLabel } from "@/lib/subscriptionPrices.js";
-import { paymentConditions, resolvePayMode } from "@/lib/subscribeFlow.js";
+import { paymentConditions, resolvePayMode, retryOffer, withRetryPrice } from "@/lib/subscribeFlow.js";
 import { useEmailCodeAuth } from "@/hooks/useEmailCodeAuth";
 import { useSubscribePayment, type PayPlan } from "@/hooks/useSubscribePayment";
 import { analytics } from "@/services/analytics";
@@ -76,6 +76,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
   const [pricesTry, setPricesTry] = useState(0);
   const [plan, setPlan] = useState<PayPlan>("annual");
   const [mode, setMode] = useState<Mode>("loading");
+  const [retry, setRetry] = useState<{ plan: PayPlan; price: number } | null>(null);
   const [statusFailed, setStatusFailed] = useState(false);
   const [statusTry, setStatusTry] = useState(0);
   const wasGuest = useRef(!token);
@@ -104,6 +105,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
   }, [pricesTry]);
 
   useEffect(() => {
+    setRetry(null);
     if (!token) {
       setMode("loading");
       return;
@@ -113,11 +115,17 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
     setMode("loading");
     apiGet<{
       status?: string | null;
+      plan?: string | null;
+      retry_pay_price_rub?: number | null;
       expires_at?: string | null;
       entitlement?: { active?: boolean; subscription_source?: string | null } | null;
     }>("/api/subscriptions/status", token)
       .then((res) => {
-        if (!cancelled) setMode(resolvePayMode(res));
+        if (cancelled) return;
+        const offer = retryOffer(res) as { plan: PayPlan; price: number } | null;
+        setRetry(offer);
+        if (offer) setPlan(offer.plan);
+        setMode(resolvePayMode(res));
       })
       .catch((err) => {
         if (cancelled) return;
@@ -151,7 +159,8 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
   }, [onClose, variant]);
 
   const isTrial = mode === "trial";
-  const conditions = token ? paymentConditions({ plan, trial: isTrial, prices }) : null;
+  const ownPrices = withRetryPrice(prices, retry) as Prices;
+  const conditions = token ? paymentConditions({ plan, trial: isTrial, prices: ownPrices }) : null;
   const showPlanTrial = !token || isTrial;
 
   let body;
@@ -256,7 +265,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
         <h2 className="rsa-title" id="rsa-flow-title">
           {isTrial ? (wasGuest.current ? "Остался один шаг" : "Начните пробный период") : "Оформление подписки"}
         </h2>
-        <PlanPicker plan={plan} onChange={setPlan} prices={prices} showTrial={showPlanTrial} />
+        <PlanPicker plan={plan} onChange={setPlan} prices={ownPrices} showTrial={showPlanTrial} />
         {conditions ? (
           <>
             {/* Условия автопродления до привязки карты (требование Глеба 03.12.2026, п. 2): снять можно одной правкой. */}
