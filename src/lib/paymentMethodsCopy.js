@@ -47,9 +47,12 @@ export function cardRemovedNotice(result) {
 
 // «Заменить карту»: старую убираем только когда подписка уже перешла на другую.
 // Если привязка не удалась, старая остаётся картой подписки и автопродление не отключается.
+// id в базе bigint и приходит строкой, а из sessionStorage мы его тоже читаем строкой:
+// сравниваем как строки и возвращаем id в том виде, в каком его отдал сервер.
 export function replacedCardId(methods, oldId) {
   if (!oldId) return null
-  const old = methods.find((method) => method.id === oldId)
-  const moved = methods.some((method) => method.id !== oldId && method.used_for_autopay)
-  return old && !old.used_for_autopay && moved ? oldId : null
+  const isOld = (method) => String(method.id) === String(oldId)
+  const old = methods.find(isOld)
+  const moved = methods.some((method) => !isOld(method) && method.used_for_autopay)
+  return old && !old.used_for_autopay && moved ? old.id : null
 }
