@@ -42,6 +42,7 @@ type SubscriptionStatusResponse = {
   auto_renewal_enabled?: boolean;
   price_rub?: number | null;
   payment_retry_scheduled?: boolean;
+  card_update_required?: boolean;
   entitlement?: { active?: boolean; subscription_source?: string | null; expires_at?: string | null } | null;
   error?: string | null;
 };
@@ -476,6 +477,9 @@ export default function AccountSubscription() {
   const isPaymentRetryScheduled = Boolean(
     isExpired && statusData?.payment_retry_scheduled && statusData?.can_cancel,
   );
+  // Карта не годится: повтора с неё не будет, next_charge_at — до какого дня ждём новую.
+  // Без поля (старый сервер) остаётся обычный экран повтора.
+  const isCardUpdateRequired = isPaymentRetryScheduled && Boolean(statusData?.card_update_required);
   const expiresLabel = useMemo(() => formatDate(statusData?.expires_at), [statusData?.expires_at, formatDate]);
   const currentPlanKey = typeof statusData?.plan === "string" ? statusData.plan.trim().toLowerCase() : "";
   const currentUiPlan: UiPlan | null = currentPlanKey === "monthly" ? "month" : currentPlanKey === "annual" ? "year" : null;
@@ -1353,27 +1357,40 @@ export default function AccountSubscription() {
                       </div>
                       <div className="account-subscription-v2__retry-content">
                         <span className="account-subscription-v2__retry-label">Платёж не прошёл</span>
-                        <h3>Не удалось продлить подписку</h3>
-                        <p className="account-subscription-v2__retry-description">
-                          Мы повторим списание <strong>{formatDate(statusData?.next_charge_at) ?? "в ближайшее время"}</strong>.
-                          До этого времени можно проверить карту или отменить повторную попытку.
-                        </p>
+                        <h3>{isCardUpdateRequired ? "Необходимо обновить данные карты" : "Не удалось продлить подписку"}</h3>
+                        {isCardUpdateRequired ? (
+                          <p className="account-subscription-v2__retry-description">
+                            Добавьте новую карту до <strong>{formatDate(statusData?.next_charge_at) ?? "конца ожидания"}</strong>.
+                            Мы спишем с неё {statusPrice > 0 ? formatRub(statusPrice) : "оплату"} в течение часа, и КБЖУ в меню снова откроется.
+                          </p>
+                        ) : (
+                          <p className="account-subscription-v2__retry-description">
+                            Мы повторим списание <strong>{formatDate(statusData?.next_charge_at) ?? "в ближайшее время"}</strong>.
+                            До этого времени можно проверить карту или отменить повторную попытку.
+                          </p>
+                        )}
                         <div className="account-subscription-v2__retry-actions">
-                          <button
-                            className="account-subscription-v2__btn-renew"
-                            type="button"
-                            onClick={handleOpenRenewCheckout}
-                            disabled={Boolean(paymentPlan)}
-                          >
-                            Возобновить подписку
-                          </button>
+                          {isCardUpdateRequired ? (
+                            <Link className="account-subscription-v2__btn-renew" to="/account/payment-methods">
+                              Обновить данные карты
+                            </Link>
+                          ) : (
+                            <button
+                              className="account-subscription-v2__btn-renew"
+                              type="button"
+                              onClick={handleOpenRenewCheckout}
+                              disabled={Boolean(paymentPlan)}
+                            >
+                              Возобновить подписку
+                            </button>
+                          )}
                           <button
                             className="account-subscription-v2__retry-cancel"
                             type="button"
                             onClick={handleOpenCancelReason}
                             disabled={canceling}
                           >
-                            {canceling ? "Отменяем..." : "Отменить повторное списание"}
+                            {canceling ? "Отменяем..." : isCardUpdateRequired ? "Отменить автосписание" : "Отменить повторное списание"}
                           </button>
                         </div>
                         <p className="account-subscription-v2__retry-note">
