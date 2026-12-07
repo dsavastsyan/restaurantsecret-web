@@ -2902,6 +2902,13 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   font: 700 12px/1.1 Inter, sans-serif;
 }
 
+/* Расчёт впереди: карточка не выключенная, поэтому без обесцвечивания. */
+.rsm2-tile--nodata.rsm2-tile--soon,
+.rsm2-row--nodata.rsm2-row--soon {
+  filter: none;
+  opacity: 1;
+}
+
 .rsm2-nodata-badge--soon {
   background: #f9d66b;
   color: #4a3700;
