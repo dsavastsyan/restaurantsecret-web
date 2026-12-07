@@ -994,8 +994,15 @@ async function fetchAllRestaurants(options = {}) {
       const url = `${apiUrl}/restaurants?limit=2000&all=1&plain=1&plain_pending=1`
 
       try {
-        const data = await fetchList(url)
-        return data.items ?? data ?? []
+        let data = await fetchList(url)
+        const items = data.items ?? data ?? []
+        // # One page holds at most 2000 rows; plain menus come last, so without paging
+        // # they would be the first to silently drop out of the sitemap.
+        while (data.hasMore && data.items?.length) {
+          data = await fetchList(`${url}&offset=${items.length}`)
+          items.push(...(data.items ?? []))
+        }
+        return items
       } catch (error) {
         retryable = retryable || isRetryableApiFailure(error)
         errors.push(`${url}: ${error?.message ?? String(error)}`)
