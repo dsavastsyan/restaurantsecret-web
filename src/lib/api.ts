@@ -2,6 +2,7 @@
 import { IS_PREVIEW, PD_API_BASE, PUBLIC_API_BASE } from "@/config/api";
 import { isPlainMenusEnabled } from "@/lib/featureFlags";
 import { markOnboardingCompletedForToken } from "@/lib/onboarding";
+import { paymentAttribution } from "@/lib/paymentAttribution";
 import { requestTurnstileToken } from "@/lib/turnstile";
 import { setToken } from "@/store/auth";
 
@@ -417,7 +418,7 @@ export async function redeemPromo(code: string, token: string, plan?: string) {
 }
 
 export async function attachPaymentMethod(token: string, data: { promo_code?: string; plan?: string; return_url?: string }) {
-  return apiPost<{ confirmation_url: string; payment_id?: string }>("/api/payment-methods/attach", data, token);
+  return apiPost<{ confirmation_url: string; payment_id?: string }>("/api/payment-methods/attach", { ...data, attribution: paymentAttribution() }, token);
 }
 
 export async function syncTrialPayment(token: string, data: { payment_id?: string }) {
