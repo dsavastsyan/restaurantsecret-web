@@ -22,7 +22,7 @@ import {
 } from "@/lib/subscriptionCta";
 
 import { LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
-import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, storeSubscriptionSource } from "@/lib/subscribeFlow.js";
+import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, paymentConditions, retryOffer, storeSubscriptionSource, withRetryPrice } from "@/lib/subscribeFlow.js";
 import subscriptionExpiredPng from "@/assets/subscription/subscription-expired.png";
 
 type SubscriptionStatusResponse = {
@@ -42,6 +42,7 @@ type SubscriptionStatusResponse = {
   auto_renewal_enabled?: boolean;
   price_rub?: number | null;
   payment_retry_scheduled?: boolean;
+  retry_pay_price_rub?: number | null;
   card_update_required?: boolean;
   entitlement?: { active?: boolean; subscription_source?: string | null; expires_at?: string | null } | null;
   error?: string | null;
@@ -480,6 +481,11 @@ export default function AccountSubscription() {
   // Карта не годится: повтора с неё не будет, next_charge_at — до какого дня ждём новую.
   // Без поля (старый сервер) остаётся обычный экран повтора.
   const isCardUpdateRequired = isPaymentRetryScheduled && Boolean(statusData?.card_update_required);
+  // Идут повторы: можно не ждать и оплатить сейчас по своей цене. Без поля (старый сервер) остаётся «Возобновить подписку».
+  const retryPrice = isPaymentRetryScheduled && !isCardUpdateRequired ? retryOffer(statusData) : null;
+  const retryPay = retryPrice
+    ? paymentConditions({ plan: retryPrice.plan, trial: false, prices: withRetryPrice({}, retryPrice) })
+    : null;
   const expiresLabel = useMemo(() => formatDate(statusData?.expires_at), [statusData?.expires_at, formatDate]);
   const currentPlanKey = typeof statusData?.plan === "string" ? statusData.plan.trim().toLowerCase() : "";
   const currentUiPlan: UiPlan | null = currentPlanKey === "monthly" ? "month" : currentPlanKey === "annual" ? "year" : null;
@@ -1365,8 +1371,10 @@ export default function AccountSubscription() {
                           </p>
                         ) : (
                           <p className="account-subscription-v2__retry-description">
-                            Мы повторим списание <strong>{formatDate(statusData?.next_charge_at) ?? "в ближайшее время"}</strong>.
-                            До этого времени можно проверить карту или отменить повторную попытку.
+                            Мы повторим списание <strong>{formatDate(statusData?.next_charge_at) ?? "в ближайшее время"}</strong>.{" "}
+                            {retryPay
+                              ? "Ждать не обязательно: вы можете оплатить сейчас, в том числе другой картой."
+                              : "До этого времени можно проверить карту или отменить повторную попытку."}
                           </p>
                         )}
                         <div className="account-subscription-v2__retry-actions">
@@ -1374,6 +1382,15 @@ export default function AccountSubscription() {
                             <Link className="account-subscription-v2__btn-renew" to="/account/payment-methods">
                               Обновить данные карты
                             </Link>
+                          ) : retryPay && currentUiPlan ? (
+                            <button
+                              className="account-subscription-v2__btn-renew"
+                              type="button"
+                              onClick={() => createPayment(currentUiPlan)}
+                              disabled={Boolean(paymentPlan)}
+                            >
+                              {paymentPlan ? "Переходим к оплате…" : retryPay.button}
+                            </button>
                           ) : (
                             <button
                               className="account-subscription-v2__btn-renew"
@@ -1393,6 +1410,14 @@ export default function AccountSubscription() {
                             {canceling ? "Отменяем..." : isCardUpdateRequired ? "Отменить автосписание" : "Отменить повторное списание"}
                           </button>
                         </div>
+                        {retryPay && (
+                          <p className="account-subscription-v2__retry-note">
+                            {retryPay.text}{" "}
+                            <a href="https://restaurantsecret.ru/legal" target="_blank" rel="noopener noreferrer">
+                              Пользовательское соглашение
+                            </a>
+                          </p>
+                        )}
                         <p className="account-subscription-v2__retry-note">
                           После отмены новых попыток списания не будет
                         </p>
