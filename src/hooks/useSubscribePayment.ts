@@ -3,6 +3,7 @@
 // Возврат из ЮKassa на /account/subscription: там уже есть опрос sync-trial и сообщение «Подписка оформлена».
 import { useCallback, useRef, useState } from "react";
 import { ApiError, apiPost, attachPaymentMethod, isUnauthorizedError } from "@/lib/api";
+import { paymentAttribution } from "@/lib/paymentAttribution";
 import { analytics } from "@/services/analytics";
 import { rememberSubscriptionReturnTo } from "@/lib/subscriptionCta";
 import { PENDING_TRIAL_PAYMENT_KEY, TRIAL_PROMO_CODE } from "@/lib/subscribeFlow.js";
@@ -50,7 +51,7 @@ export function useSubscribePayment({ token, returnTo, source, onUnauthorized }:
             })
           : await apiPost<{ confirmation_url?: string; payment_id?: string }>(
               "/api/payments/create",
-              { plan, autopay_consent: true },
+              { plan, autopay_consent: true, attribution: paymentAttribution() },
               token,
             );
         const url = typeof res?.confirmation_url === "string" ? res.confirmation_url.trim() : "";
