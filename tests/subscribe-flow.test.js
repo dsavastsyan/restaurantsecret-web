@@ -8,6 +8,7 @@ import {
   paymentConditions,
   resolvePayMode,
   storeSubscriptionSource,
+  trialReturnOutcome,
   STORE_SUBSCRIPTIONS,
   COMMUNICATION_CONSENT_VERSION
 } from '../src/lib/subscribeFlow.js'
@@ -54,22 +55,31 @@ test('дата первого списания считается от длин�
   assert.equal(firstChargeDate(0, NOW), null)
 })
 
-test('условия пробного: цена, периодичность и дата берутся из ответа сервера', () => {
+test('условия пробного: проверка 1 ₽, периодичность и где отменить, без даты', () => {
   const prices = { monthly: 299, annual: 1490, trialDays: 3 }
-  const c = paymentConditions({ plan: 'annual', trial: true, prices, now: NOW })
-  assert.match(c.text, /спишем и вернём 1 ₽/)
-  assert.match(c.text, /13 декабря: спишем 1\s490\s₽/)
-  assert.match(c.text, /Автоплатёж раз в год/)
-  assert.match(c.text, /Отмена до даты списания: личный кабинет/)
+  const c = paymentConditions({ plan: 'annual', trial: true, prices })
+  assert.equal(
+    c.text,
+    'Проверка способа оплаты: спишем 1 ₽ и сразу вернём. Автоплатёж раз в год. Отмена в любой момент в личном кабинете.'
+  )
   assert.equal(c.button, 'Оформить пробный период')
-  // «3 дня бесплатно» уже стоит над текстом, внутри не повторяем
-  assert.doesNotMatch(c.text, /бесплатно/)
-  const monthly = paymentConditions({ plan: 'monthly', trial: true, prices, now: NOW })
-  assert.match(monthly.text, /спишем 299\s₽/)
+  const monthly = paymentConditions({ plan: 'monthly', trial: true, prices })
   assert.match(monthly.text, /Автоплатёж раз в месяц/)
-  const week = paymentConditions({ plan: 'monthly', trial: true, prices: { ...prices, trialDays: 7 }, now: NOW })
-  assert.match(week.text, /17 декабря: спишем 299\s₽/)
-  assert.ok(c.text.length <= 140, 'условия должны помещаться в 2-3 строки')
+})
+
+test('возврат с ЮKassa без оплаты не считается полученным платежом', () => {
+  assert.equal(trialReturnOutcome({ provider_status: 'pending' }), 'unconfirmed')
+  assert.equal(trialReturnOutcome({ provider_status: 'canceled', failure_code: 'expired_on_confirmation' }), 'abandoned')
+  // Старый сервер причину не отдаёт: молчим
+  assert.equal(trialReturnOutcome({ provider_status: 'canceled' }), 'abandoned')
+  assert.equal(trialReturnOutcome({ reason: 'payment_not_found' }), 'abandoned')
+  assert.equal(trialReturnOutcome({ reason: 'provider_payment_missing' }), 'unconfirmed')
+})
+
+test('отказ банка и прошедшая оплата различаются', () => {
+  assert.equal(trialReturnOutcome({ provider_status: 'canceled', failure_code: '3d_secure_failed' }), 'declined')
+  assert.equal(trialReturnOutcome({ provider_status: 'succeeded' }), 'processing')
+  assert.equal(trialReturnOutcome({ provider_status: 'succeeded', active: true }), 'active')
 })
 
 test('без цены или длины пробного с сервера условий нет и оплата закрыта', () => {

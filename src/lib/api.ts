@@ -428,6 +428,8 @@ export async function syncTrialPayment(token: string, data: { payment_id?: strin
     active?: boolean;
     payment_status?: string;
     provider_status?: string;
+    failure_code?: string | null;
+    reason?: string;
     error?: string;
   }>("/api/payments/sync-trial", data, token);
 }
