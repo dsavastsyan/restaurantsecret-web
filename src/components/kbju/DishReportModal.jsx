@@ -6,7 +6,6 @@ import { analytics } from '@/services/analytics'
 import { useAuth } from '@/store/auth'
 
 import copy from './copy.ru.json'
-import KbjuDone from './KbjuDone'
 import KbjuModal from './KbjuModal'
 import MenuSubmissionForm from './MenuSubmissionForm'
 
@@ -55,7 +54,7 @@ export default function DishReportModal({ dish, onClose }) {
     }
   }
 
-  const title = step === 'reason' ? copy.dish_sheet_title : step === 'sent' ? copy.sent_title : copy.add_title
+  const title = step === 'reason' ? copy.dish_sheet_title : step === 'sent' ? copy.sent_title : copy.done_title
 
   return (
     <KbjuModal title={title} onClose={onClose}>
@@ -123,15 +122,13 @@ export default function DishReportModal({ dish, onClose }) {
             source="dish_report"
             restaurant={{ name: restaurantName, slug: dish.restaurantSlug }}
             dishName={dish.name}
-            withComment={false}
-            followUp
             onSkip={onClose}
             onDone={() => setStep('done')}
           />
         </>
       )}
 
-      {step === 'done' && <KbjuDone title={copy.done_title} text={copy.done_text} />}
+      {step === 'done' && <p className="kbju-modal__text" role="status">{copy.done_text}</p>}
     </KbjuModal>
   )
 }

@@ -397,7 +397,7 @@ function fallbackPage({ title, description, links = [] }) {
 
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>${escapeHtml(title)}</h1>
-  <p>${escapeHtml(description)}</p>
+  ${description ? `<p>${escapeHtml(description)}</p>` : ''}
   ${linkHtml ? `<nav><ul>${linkHtml}</ul></nav>` : ''}
 </main>`
 }
@@ -684,7 +684,6 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       canonical: `${BASE_URL}/suggest-kbju/`,
       fallbackHtml: fallbackPage({
         title: 'Предложить КБЖУ',
-        description: 'Помогите нам добавить в AnyEat больше ресторанов с актуальными КБЖУ',
         links: [{ href: '/catalog', label: 'Посмотреть рестораны' }],
       }),
     },
