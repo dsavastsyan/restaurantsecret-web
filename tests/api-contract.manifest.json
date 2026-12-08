@@ -26,6 +26,8 @@
   { "backend": "pd", "method": "DELETE", "path": "/api/payment-methods/{param}", "live": true },
   { "backend": "pd", "method": "POST", "path": "/api/suggest", "live": false, "publicWrite": true },
   { "backend": "pd", "method": "POST", "path": "/api/feedback", "live": false, "publicWrite": true },
+  { "backend": "pd", "method": "POST", "path": "/api/menu-submissions", "live": false, "publicWrite": true },
+  { "backend": "pd", "method": "POST", "path": "/api/menu-submissions/uploads/presign", "live": false, "publicWrite": true },
   { "backend": "pd", "method": "GET", "path": "/api/v1/goals", "live": true },
   { "backend": "pd", "method": "PUT", "path": "/api/v1/goals", "live": true },
   { "backend": "pd", "method": "POST", "path": "/api/favorites", "live": true },

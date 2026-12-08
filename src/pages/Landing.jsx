@@ -20,6 +20,7 @@ import { useMeta } from '@/lib/useMeta'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { api } from '@/api/client'
 import { persistCityPreference, saveCatalogCity } from '@/lib/cityPreference'
+import kbjuCopy from '@/components/kbju/copy.ru.json'
 
 const STATS_FALLBACK = {
   restaurants: 0,
@@ -439,6 +440,7 @@ export default function Landing() {
             <Link to="/catalog/">Рестораны</Link>
             <Link to="/how-it-works">Как работает</Link>
             <Link to="/tariffs">Тарифы</Link>
+            <Link to="/suggest-kbju">{kbjuCopy.nav}</Link>
             <a href="https://t.me/RestSecretSupport_bot" target="_blank" rel="noopener noreferrer">Поддержка</a>
           </nav>
 

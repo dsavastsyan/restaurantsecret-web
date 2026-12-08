@@ -28788,3 +28788,112 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
     max-width: none;
   }
 }
+
+/* ---------- Пятый пункт навигации «Предложить КБЖУ» ----------
+   Пять разделов не помещаются в прежнюю строку на средних ширинах и в четыре
+   равные колонки на телефоне, поэтому здесь свои правила для всех трёх шапок. */
+
+.navbar__center a[aria-current="page"] {
+  border-bottom-color: #8fa36b;
+}
+
+@media (min-width: 1101px) and (max-width: 1340px) {
+  .navbar--guest .navbar__inner {
+    padding: 0 28px;
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+  }
+
+  .navbar__center {
+    gap: 18px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+  .navbar--guest .navbar__inner {
+    height: auto;
+    padding: 16px 28px 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 16px;
+  }
+
+  .navbar__center {
+    grid-column: 1 / -1;
+    order: 3;
+    gap: 26px;
+    padding: 12px 0 14px;
+    border-top: 1px solid rgba(199, 188, 169, 0.42);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1220px) {
+  .landing-warm__nav,
+  .tariffs-nav {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+
+  .landing-warm__nav-center,
+  .tariffs-nav__center {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* Телефон: ширина колонок по тексту, длинные названия переносятся на две строки. */
+@media (max-width: 768px) {
+  .navbar__center {
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    column-gap: 4px;
+  }
+
+  .navbar__center a {
+    padding: 0 2px;
+  }
+
+  .navbar__center a[aria-current="page"] {
+    border-bottom-color: #8fa36b;
+  }
+}
+
+@media (max-width: 760px) {
+  .landing-warm__nav-center,
+  .tariffs-nav__center {
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    column-gap: 4px;
+  }
+
+  .landing-warm__nav-center a,
+  .tariffs-nav__center a {
+    padding: 0 2px;
+  }
+
+  .app-theme--search .navbar__center a {
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar__center a,
+  .app-theme--search .navbar__center a,
+  .landing-warm__nav-center a,
+  .tariffs-nav__center a {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 340px) {
+  .navbar__center a,
+  .app-theme--search .navbar__center a,
+  .landing-warm__nav-center a,
+  .tariffs-nav__center a {
+    font-size: 11px;
+  }
+}

@@ -14,6 +14,7 @@ import { useSubscriptionStore } from '@/store/subscription'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { FALLBACK_ANNUAL_PRICE_RUB, formatPerDay, formatRub, monthlyLabel, trialDaysLabel, trialFreeLabel } from '@/lib/subscriptionPrices'
+import kbjuCopy from '@/components/kbju/copy.ru.json'
 
 // ─────────────────────────────────────────────
 // Данные
@@ -225,6 +226,7 @@ export default function HowItWorks() {
           <Link to="/catalog/">Рестораны</Link>
           <Link to="/how-it-works" aria-current="page">Как работает</Link>
           <Link to="/tariffs">Тарифы</Link>
+          <Link to="/suggest-kbju">{kbjuCopy.nav}</Link>
           <a href="https://t.me/RestSecretSupport_bot" target="_blank" rel="noopener noreferrer">Поддержка</a>
         </nav>
         <div className="landing-warm__nav-right">

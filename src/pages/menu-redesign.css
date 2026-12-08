@@ -2524,11 +2524,14 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: none;
   background: none;
   cursor: pointer;
-  font: 700 12.5px/1 Inter, sans-serif;
+  min-height: 32px;
+  padding: 0;
+  font: 600 12.5px/1.3 Inter, sans-serif;
   color: var(--rsm2-text-2);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--rsm2-dashed);
+  text-underline-offset: 3px;
 }
 
 .rsm2-modal__paywall {
@@ -2981,5 +2984,43 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 @media (max-width: 900px) {
   .rsm2-plain-head {
     padding: 14px 16px 0;
+  }
+}
+
+/* ---------- Шапка с кнопкой «Добавить КБЖУ» ---------- */
+
+.rsm2-hero__add-kbju {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* Пять кнопок рядом с названием не помещаются: уводим их под него раньше, чем на 860px. */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .rsm2-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (min-width: 861px) {
+  .rsm2-hero__actions {
+    flex-wrap: wrap;
+    max-width: 500px;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .rsm2-hero__actions {
+    max-width: none;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 860px) {
+  .rsm2-hero__actions {
+    flex-wrap: wrap;
   }
 }

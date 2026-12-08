@@ -6,6 +6,7 @@ import { readIsReturningUser, useAuth } from "@/store/auth";
 import { useSubscriptionStore } from "@/store/subscription";
 
 import AccountButton from "./AccountButton";
+import kbjuCopy from "./kbju/copy.ru.json";
 import HomeIcon from "./HomeIcon";
 
 export default function NavBar({ forceGuest = false }: { forceGuest?: boolean }) {
@@ -25,14 +26,15 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
     location.pathname.startsWith("/catalog/") ||
     location.pathname === "/restaurants" ||
     location.pathname === "/restaurants/";
+  const isSuggestKbjuPage = /^\/suggest-kbju\/?$/.test(location.pathname);
   const currentPath = location.pathname + location.search;
   const subscriptionCheckoutLink = getSubscriptionCheckoutLink(token, currentPath);
   const goBackToCatalog = () => navigate("/catalog");
 
   // Полная «лендинговая» шапка: для гостей везде, а для авторизованных —
-  // на каталоге и в меню ресторана, чтобы основные разделы были доступны
-  // из публичного пользовательского сценария.
-  const showFullNav = forceGuest || !token || isCatalogPage || isRestaurantMenuPage;
+  // на каталоге, в меню ресторана и в «Предложить КБЖУ», чтобы основные разделы
+  // были доступны из публичного пользовательского сценария.
+  const showFullNav = forceGuest || !token || isCatalogPage || isRestaurantMenuPage || isSuggestKbjuPage;
 
   if (showFullNav) {
     const isGuestView = forceGuest || !token;
@@ -65,6 +67,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
             <Link to="/catalog/" data-rs-menu-nav="restaurants">Рестораны</Link>
             <Link to="/how-it-works">Как работает</Link>
             <Link to="/tariffs">Тарифы</Link>
+            <Link to="/suggest-kbju" aria-current={isSuggestKbjuPage ? "page" : undefined}>{kbjuCopy.nav}</Link>
             <a href="https://t.me/RestSecretSupport_bot" target="_blank" rel="noopener noreferrer">Поддержка</a>
           </nav>
 

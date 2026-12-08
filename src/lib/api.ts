@@ -78,10 +78,34 @@ export type LandingStats = {
 };
 
 export type SuggestRequest = {
+  kind?: "restaurant" | "dish_outdated" | "menu_outdated" | "partner";
+  reason?: string;
   name: string;
   dish_name?: string | null;
   city?: string | null;
+  comment?: string | null;
   email?: string | null;
+};
+
+export type MenuUploadTicket = {
+  ok: boolean;
+  upload_id: string;
+  upload_url: string;
+  method?: string;
+  headers?: Record<string, string>;
+  expires_at?: string;
+};
+
+export type MenuSubmissionRequest = {
+  restaurant_name: string;
+  city?: string;
+  restaurant_slug?: string;
+  dish_name?: string;
+  url?: string;
+  comment?: string;
+  email?: string;
+  upload_ids: string[];
+  consent: boolean;
 };
 
 export type FeedbackRequest = {
@@ -436,6 +460,29 @@ export async function syncTrialPayment(token: string, data: { payment_id?: strin
 
 export function postSuggest(body: SuggestRequest, token?: string) {
   return apiPost("/api/suggest", body, token);
+}
+
+// Меню с КБЖУ с сайта: вход не нужен, но вошедшего сервер узнаёт по токену.
+const ensureOk = <T extends { ok?: boolean }>(data: T): T => {
+  if (!data || data.ok === false) throw new ApiError("Request failed", undefined, data);
+  return data;
+};
+
+export async function presignMenuUpload(body: { content_type: string; byte_size: number }, token?: string) {
+  return ensureOk(await apiPost<MenuUploadTicket>("/api/menu-submissions/uploads/presign", body, token));
+}
+
+export async function uploadMenuFile(ticket: MenuUploadTicket, file: Blob, contentType: string) {
+  const response = await fetch(ticket.upload_url, {
+    method: ticket.method || "PUT",
+    headers: ticket.headers || { "Content-Type": contentType },
+    body: file,
+  });
+  if (!response.ok) await toApiError(response);
+}
+
+export async function postMenuSubmission(body: MenuSubmissionRequest, token?: string) {
+  return ensureOk(await apiPost<{ ok: boolean }>("/api/menu-submissions", body, token));
 }
 
 export function postFeedback(body: FeedbackRequest, token?: string) {
