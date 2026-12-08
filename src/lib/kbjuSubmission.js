@@ -1,5 +1,6 @@
 // Отправка меню с КБЖУ с сайта: проверки файлов и ссылки, порядок загрузки.
-// Без импортов, чтобы всё проверялось обычным `node --test`; запросы передаются снаружи.
+// Всё проверяется обычным `node --test`; запросы передаются снаружи.
+import { prepareUpload } from './kbjuImage.js'
 
 export const MAX_FILES = 10
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -73,14 +74,28 @@ const withoutEmpty = (fields) => Object.fromEntries(
 
 // Сначала файлы (presign и PUT), затем сама заявка. `uploaded` помнит уже
 // загруженные файлы, чтобы повтор после ошибки не тратил суточный лимит.
-export async function sendMenuSubmission({ fields, files = [], uploaded = new Map() }, { presign, upload, submit }) {
+export async function sendMenuSubmission(
+  { fields, files = [], uploaded = new Map() },
+  { presign, upload, submit, prepare = prepareUpload },
+) {
+  // Все фото пересохраняются до первого запроса: нечитаемый файл не тратит лимит.
+  const prepared = new Map()
+  for (const file of files) {
+    if (uploaded.has(file)) continue
+    const ready = await prepare(file, fileContentType(file))
+    if (ready.body.size > MAX_FILE_BYTES) {
+      throw Object.assign(new Error('invalid_attachment'), { payload: { error: 'invalid_attachment' } })
+    }
+    prepared.set(file, ready)
+  }
+
   const uploadIds = []
   for (const file of files) {
     let uploadId = uploaded.get(file)
     if (!uploadId) {
-      const contentType = fileContentType(file)
-      const ticket = await presign({ content_type: contentType, byte_size: file.size })
-      await upload(ticket, file, contentType)
+      const { body, contentType } = prepared.get(file)
+      const ticket = await presign({ content_type: contentType, byte_size: body.size })
+      await upload(ticket, body, contentType)
       uploadId = ticket.upload_id
       uploaded.set(file, uploadId)
     }
