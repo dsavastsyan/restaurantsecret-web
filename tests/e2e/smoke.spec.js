@@ -79,10 +79,18 @@ test('@smoke landing to restaurant flow is gated by paywall', async ({ page }) =
       && response.request().method() === 'GET'
   })
 
+  // With a query the result list waits for /search, not for the list above.
+  const searchResponsePromise = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith('/search')
+      && response.request().method() === 'GET')
+
   await Promise.all([
     page.waitForURL(/\/catalog(\/|$|\?)/),
     search.press('Enter')
   ])
+
+  const searchResponse = await searchResponsePromise
+  expect(searchResponse.status(), 'catalog search failed; 403 means the «not a robot» check').toBe(200)
 
   const catalogResponse = await catalogResponsePromise
   const catalogPayload = await catalogResponse.json()

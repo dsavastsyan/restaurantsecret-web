@@ -134,6 +134,28 @@ test('preview API proxy returns a bounded 502 when the upstream is unavailable',
   }
 })
 
+test('preview API proxy keeps visitors apart for the Worker abuse counter', async () => {
+  const originalFetch = globalThis.fetch
+  let proxiedRequest
+
+  globalThis.fetch = async (request) => {
+    proxiedRequest = request
+    return Response.json({})
+  }
+
+  try {
+    await onRequest({
+      request: new Request('https://develop.restaurantsecret-web.pages.dev/api/search?query=test', {
+        headers: { 'User-Agent': 'Visitor Browser/1.0' },
+      }),
+    })
+
+    assert.equal(proxiedRequest.headers.get('user-agent'), 'Visitor Browser/1.0')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test('preview API proxy passes the solved captcha token to the staging Worker', async () => {
   const originalFetch = globalThis.fetch
   let proxiedRequest
