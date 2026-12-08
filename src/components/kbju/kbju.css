@@ -94,9 +94,62 @@
   opacity: 0.6;
 }
 
-.kbju-files__hint {
+.kbju-files__choose {
+  margin: 0;
   color: var(--app-muted);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* «или» с линиями по бокам: нужно что-то одно, фото или ссылка */
+.kbju-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.kbju-or::before,
+.kbju-or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--app-border);
+}
+
+/* Тихая ссылка «Добавить комментарий» */
+.kbju-quiet {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-muted);
+  font: 600 13px/1.3 Inter, system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.kbju-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.kbju-answers .btn {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+/* Неактивная кнопка должна выглядеть неактивной */
+.kbju-form .btn:disabled,
+.kbju-form .btn:disabled:hover {
+  background: #e7e1d4;
+  border-color: transparent;
+  color: #8b8271;
+  box-shadow: none;
+  cursor: default;
 }
 
 .kbju-files__list {
