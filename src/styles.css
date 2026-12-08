@@ -28894,6 +28894,7 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
   .app-theme--search .navbar__center a,
   .landing-warm__nav-center a,
   .tariffs-nav__center a {
+    padding: 0;
     font-size: 11px;
   }
 }

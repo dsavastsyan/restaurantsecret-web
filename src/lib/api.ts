@@ -85,6 +85,8 @@ export type SuggestRequest = {
   city?: string | null;
   comment?: string | null;
   email?: string | null;
+  pdn_consent?: boolean;
+  pdn_consent_version?: string;
 };
 
 export type MenuUploadTicket = {
@@ -106,6 +108,8 @@ export type MenuSubmissionRequest = {
   email?: string;
   upload_ids: string[];
   consent: boolean;
+  pdn_consent?: boolean;
+  pdn_consent_version?: string;
 };
 
 export type FeedbackRequest = {

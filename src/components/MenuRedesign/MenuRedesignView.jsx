@@ -3,8 +3,7 @@
 // component is presentation only. Also reused by the partner portal's draft
 // preview via the `readOnly` prop, which suppresses every mutating action.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { MenuOutdatedModal } from '@/components/MenuOutdatedModal';
-import AddKbjuModal from '@/components/kbju/AddKbjuModal';
+import UpdateKbjuModal from '@/components/kbju/UpdateKbjuModal';
 import kbjuCopy from '@/components/kbju/copy.ru.json';
 import AutoUpdatedBadge from '@/components/AutoUpdatedBadge.jsx';
 import DishTileV2 from './DishTileV2';
@@ -139,16 +138,13 @@ export default function MenuRedesignView({
   openMapInBrowser,
   openMobileMapInBrowser,
 
-  isOutdatedOpen,
-  setIsOutdatedOpen,
-
   openDishCard,
   openPreviewDishCard,
   readOnly = false,
 }) {
   useFullBleedLayout();
 
-  const [isAddKbjuOpen, setIsAddKbjuOpen] = useState(false);
+  const [isUpdateKbjuOpen, setIsUpdateKbjuOpen] = useState(false);
   const [guideStep, setGuideStep] = useState(() => getInitialGuideStep(readOnly));
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(() => Boolean(getInitialGuideStep(readOnly)));
 
@@ -466,29 +462,20 @@ export default function MenuRedesignView({
             <button type="button" className="rsm2-icon-btn" onClick={handleShare} aria-label="Поделиться">
               <ShareIcon size={17} />
             </button>
-            {/* Reporting a stale menu makes no sense inside the partner's own
-                draft preview, so the trigger is omitted there rather than shown
-                as a dead button. */}
+            {/* Updating a menu makes no sense inside the partner's own draft
+                preview, so the trigger is omitted there rather than shown as a
+                dead button. */}
             {!readOnly && (
               <button
                 type="button"
-                className="rsm2-hero__report"
-                onClick={() => setIsOutdatedOpen(true)}
-              >
-                Меню устарело?
-              </button>
-            )}
-            {!readOnly && (
-              <button
-                type="button"
-                className="rsm2-hero__report rsm2-hero__add-kbju"
+                className="rsm2-hero__report rsm2-hero__update-kbju"
                 onClick={() => {
                   analytics.track('kbju_add_opened', { restaurant_slug: slug });
-                  setIsAddKbjuOpen(true);
+                  setIsUpdateKbjuOpen(true);
                 }}
               >
                 <PhotoIcon size={17} />
-                {kbjuCopy.add_kbju}
+                {kbjuCopy.update_kbju}
               </button>
             )}
           </div>
@@ -761,19 +748,11 @@ export default function MenuRedesignView({
         </details>
       )}
 
-      {!readOnly && (
-        <MenuOutdatedModal
-          restaurantName={menu?.name || seoRestaurantName}
-          isOpen={isOutdatedOpen}
-          onClose={() => setIsOutdatedOpen(false)}
-        />
-      )}
-      {!readOnly && (
-        <AddKbjuModal
+      {!readOnly && isUpdateKbjuOpen && (
+        <UpdateKbjuModal
           restaurantName={menu?.name || seoRestaurantName}
           restaurantSlug={slug}
-          isOpen={isAddKbjuOpen}
-          onClose={() => setIsAddKbjuOpen(false)}
+          onClose={() => setIsUpdateKbjuOpen(false)}
         />
       )}
     </div>

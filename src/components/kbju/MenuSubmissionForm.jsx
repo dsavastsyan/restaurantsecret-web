@@ -14,17 +14,17 @@ import { analytics } from '@/services/analytics'
 import { useAuth } from '@/store/auth'
 
 import copy from './copy.ru.json'
+import PdnConsent, { usePdnConsent } from './PdnConsent'
 import PrivacyNote from './PrivacyNote'
 import './kbju.css'
 
-// Одна форма на три места: кнопка «Добавить КБЖУ» на ресторане, продолжение жалобы
-// на блюдо и страница /suggest-kbju. `restaurant` задан, когда ресторан уже известен.
+// Блок «фото или ссылка» один на три места: окно «Обновить КБЖУ?» на ресторане,
+// продолжение жалобы на блюдо и страница /suggest-kbju. `restaurant` задан, когда
+// ресторан уже известен.
 export default function MenuSubmissionForm({
   source,
   restaurant,
   dishName,
-  withComment = true,
-  followUp = false,
   onDone,
   onSkip,
 }) {
@@ -36,14 +36,15 @@ export default function MenuSubmissionForm({
   const [link, setLink] = useState('')
   const [comment, setComment] = useState('')
   const [files, setFiles] = useState([])
-  // После жалобы на блюдо поле ссылки открывается по кнопке «Вставить ссылку».
-  const [isLinkOpen, setIsLinkOpen] = useState(!followUp)
+  const [isCommentOpen, setIsCommentOpen] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const inputRef = useRef(null)
   const uploadedRef = useRef(new Map())
 
-  const hasStarted = !followUp || files.length > 0 || isLinkOpen
+  const hasSomething = files.length > 0 || link.trim() !== ''
+  // Почту спрашивает только страница «Предложить КБЖУ», в окнах поле всегда пустое.
+  const consent = usePdnConsent(email)
 
   const handleFiles = (event) => {
     const next = addFiles(files, Array.from(event.target.files || []))
@@ -54,7 +55,7 @@ export default function MenuSubmissionForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (submitting) return
+    if (submitting || consent.blocked) return
     const url = normalizeMenuLink(link)
     if (url === null || (!url && files.length === 0)) {
       setError(copy.need_something)
@@ -74,6 +75,7 @@ export default function MenuSubmissionForm({
             url,
             comment,
             email,
+            ...consent.fields,
           },
           files,
           uploaded: uploadedRef.current,
@@ -84,6 +86,7 @@ export default function MenuSubmissionForm({
           submit: (body) => postMenuSubmission(body, accessToken || undefined),
         },
       )
+      consent.remember()
       analytics.track('kbju_submitted', {
         source,
         restaurant_slug: restaurant?.slug,
@@ -133,6 +136,7 @@ export default function MenuSubmissionForm({
       )}
 
       <div className="kbju-files">
+        <p className="kbju-files__choose">{copy.choose_one}</p>
         <input
           ref={inputRef}
           type="file"
@@ -150,7 +154,6 @@ export default function MenuSubmissionForm({
           <PhotoIcon />
           <span>{copy.add_file}</span>
         </button>
-        <span className="kbju-files__hint">{copy.files_hint_web}</span>
         {files.length > 0 && (
           <ul className="kbju-files__list">
             {files.map((file, index) => (
@@ -171,30 +174,25 @@ export default function MenuSubmissionForm({
         )}
       </div>
 
-      {isLinkOpen ? (
-        <label className="feedback-form__field">
-          <span className="feedback-form__label">{copy.link_field}</span>
-          <input
-            className="feedback-form__input"
-            value={link}
-            onChange={(event) => {
-              setLink(event.target.value)
-              setError('')
-            }}
-            inputMode="url"
-            autoCapitalize="none"
-            autoCorrect="off"
-            maxLength={MAX_LINK_LENGTH}
-            autoFocus={followUp}
-          />
-        </label>
-      ) : (
-        <button type="button" className="kbju-files__add" onClick={() => setIsLinkOpen(true)}>
-          <span>{copy.add_link}</span>
-        </button>
-      )}
+      <div className="kbju-or"><span>{copy.or}</span></div>
 
-      {withComment && (
+      <label className="feedback-form__field">
+        <span className="feedback-form__label">{copy.link_field}</span>
+        <input
+          className="feedback-form__input"
+          value={link}
+          onChange={(event) => {
+            setLink(event.target.value)
+            setError('')
+          }}
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          maxLength={MAX_LINK_LENGTH}
+        />
+      </label>
+
+      {isCommentOpen ? (
         <label className="feedback-form__field">
           <span className="feedback-form__label">{copy.comment_field}</span>
           <textarea
@@ -203,8 +201,13 @@ export default function MenuSubmissionForm({
             onChange={(event) => setComment(event.target.value)}
             maxLength={2000}
             rows={3}
+            autoFocus
           />
         </label>
+      ) : (
+        <button type="button" className="kbju-quiet" onClick={() => setIsCommentOpen(true)}>
+          {copy.add_comment}
+        </button>
       )}
 
       {askRestaurant && (
@@ -221,7 +224,8 @@ export default function MenuSubmissionForm({
         </label>
       )}
 
-      {hasStarted && <p className="kbju-form__notice">{copy.files_notice}</p>}
+      <p className="kbju-form__notice">{copy.files_notice}</p>
+      <PdnConsent consent={consent} />
       {askRestaurant && <PrivacyNote />}
 
       {error && (
@@ -236,11 +240,9 @@ export default function MenuSubmissionForm({
             {copy.not_now}
           </button>
         )}
-        {hasStarted && (
-          <button type="submit" className="btn btn--primary" disabled={submitting}>
-            {submitting ? 'Отправляем…' : copy.send}
-          </button>
-        )}
+        <button type="submit" className="btn btn--primary" disabled={submitting || !hasSomething || consent.blocked}>
+          {submitting ? 'Отправляем…' : copy.send}
+        </button>
       </div>
     </form>
   )
