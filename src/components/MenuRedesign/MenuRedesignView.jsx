@@ -384,6 +384,12 @@ export default function MenuRedesignView({
               {seoRestaurantName}
               {menu?.autoUpdated && <AutoUpdatedBadge className="rsm2-hero__auto-updated" />}
             </h1>
+            {isFromVenue && (
+              <div className="rsm2-venue-line">
+                <span className="rsm2-venue-chip">КБЖУ от заведения</span>
+                <span className="rsm2-venue-line__date">проверено {capturedAt}</span>
+              </div>
+            )}
             {/* heroDishCount falls back to the prerender's real embedded count
                 while still loading, so this never flashes a wrong "0 блюд" —
                 only hidden outright if we truly have no number at all. */}
@@ -418,12 +424,12 @@ export default function MenuRedesignView({
                   <span className="rsm2-hero__stat-value">{heroDishCount}</span>
                   <span className="rsm2-hero__stat-label">блюд с КБЖУ</span>
                 </div>
-                {!!capturedAt && (
+                {!!capturedAt && !isFromVenue && (
                   <>
                     <div className="rsm2-hero__rule" />
                     <div className="rsm2-hero__stat">
                       <span className="rsm2-hero__stat-value">{capturedAt}</span>
-                      <span className="rsm2-hero__stat-label">{isFromVenue ? 'проверено' : 'меню обновлено'}</span>
+                      <span className="rsm2-hero__stat-label">меню обновлено</span>
                     </div>
                   </>
                 )}
@@ -436,7 +442,6 @@ export default function MenuRedesignView({
                 ? <span className="rsm2-est-hero-chip rsm2-est-hero-chip--soon">КБЖУ скоро появятся</span>
                 : <span className="rsm2-est-hero-chip">КБЖУ по составу</span>
             )}
-            {isFromVenue && <span className="rsm2-venue-chip">КБЖУ от заведения</span>}
             {!readOnly && (
               <button
                 type="button"
