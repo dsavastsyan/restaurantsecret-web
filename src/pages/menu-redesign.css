@@ -2702,7 +2702,12 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 4px 10px;
+  margin: -4px 0 -4px;
+}
+
+.rsm2-hero__title:has(+ .rsm2-venue-line) {
+  padding-bottom: 8px;
 }
 
 .rsm2-venue-line__date {
@@ -2713,9 +2718,9 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-venue-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
+  min-height: 24px;
   border-radius: 999px;
-  padding: 0 12px;
+  padding: 0 10px;
   background: rgba(124, 184, 144, 0.18);
   color: #cfe9d8;
   font: 600 13px/1 Inter, sans-serif;
