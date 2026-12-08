@@ -64,10 +64,6 @@ test('@smoke landing to restaurant flow is gated by paywall', async ({ page }) =
   // localStorage) for the rest of the test — no need to repeat it per route.
   await page.getByRole('button', { name: 'Отклонить' }).click({ timeout: 6000 }).catch(() => {})
 
-  const search = page.getByPlaceholder('Найти ресторан или блюдо')
-  await expect(search).toBeVisible()
-  await search.fill('суши')
-
   // Moving past the landing page should fetch the catalog data.
   const catalogResponsePromise = waitForSuccessfulResponse(page, (response) => {
     const url = new URL(response.url())
@@ -79,15 +75,18 @@ test('@smoke landing to restaurant flow is gated by paywall', async ({ page }) =
       && response.request().method() === 'GET'
   })
 
+  // No text search here: every visitor of the preview shares one scraper score
+  // (the proxy sends neither IP nor User-Agent), so /search may ask for a captcha
+  // that a headless browser cannot solve.
   await Promise.all([
     page.waitForURL(/\/catalog(\/|$|\?)/),
-    search.press('Enter')
+    page.getByRole('link', { name: 'Рестораны', exact: true }).first().click()
   ])
 
   const catalogResponse = await catalogResponsePromise
   const catalogPayload = await catalogResponse.json()
-  // Note: the frontend re-sorts fetched restaurants by search relevance, so
-  // the first rendered card is not necessarily catalogPayload.items[0] —
+  // Note: the frontend re-sorts and groups fetched restaurants, so the first
+  // rendered card is not necessarily catalogPayload.items[0] —
   // don't assume identity between the two, just that results exist.
   expect(catalogPayload?.items?.length).toBeGreaterThan(0)
 
@@ -107,6 +106,19 @@ test('@smoke landing to restaurant flow is gated by paywall', async ({ page }) =
     .first()
     .getByRole('button', { name: 'Открыть меню' })
   await expect(firstCardButton).toBeVisible()
+
+  // The menu is behind the same captcha. Take it with the CI build key, as the
+  // subscriber test below does: real staging data, nothing mocked.
+  if (process.env.SITEMAP_API_KEY) {
+    await page.route(/\/api\/restaurants\/[^/]+\/menu\/?(\?|$)/, async (route) => {
+      const { pathname, search } = new URL(route.request().url())
+      const response = await page.request.get(
+        `https://${STAGING_API_HOSTNAME}${pathname.replace(/^\/api/, '')}${search}`,
+        { headers: { 'X-RS-Sitemap-Key': process.env.SITEMAP_API_KEY } }
+      )
+      await route.fulfill({ response })
+    })
+  }
 
   // Opening a restaurant navigates straight into its menu (no blocking modal
   // — the site now gates per dish, showing the first few free and hiding the
