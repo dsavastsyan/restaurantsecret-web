@@ -10,6 +10,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import L from 'leaflet'
 import 'leaflet.markercluster'
 import CleanMapBaseLayer from './map/CleanMapBaseLayer'
+import { branchMenuLabel } from '../lib/branchMenuLabel.js'
 
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -54,7 +55,7 @@ function MarkersLayer({ points }) {
     for (const point of points) {
       const marker = L.marker([point.lat, point.lon])
       marker.bindPopup(
-        `<div class="chain-hub-map__popup"><strong>${escapeHtml(point.location.name)}</strong><br/>${point.location.dishesCount} блюд с КБЖУ</div>`,
+        `<div class="chain-hub-map__popup"><strong>${escapeHtml(point.location.name)}</strong><br/>${branchMenuLabel(point.location)}</div>`,
       )
       group.addLayer(marker)
     }
