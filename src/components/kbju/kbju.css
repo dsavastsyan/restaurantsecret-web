@@ -55,6 +55,38 @@
   text-decoration: underline;
 }
 
+/* Галочка в рамке: пока она не стоит, видно, почему «Отправить» неактивна */
+.kbju-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid #75845a;
+  border-radius: 12px;
+  background: #f4f1e4;
+  color: #25221d;
+  font: 500 14px/1.4 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.kbju-consent.is-checked {
+  border-color: #e1d4bd;
+  background: transparent;
+}
+
+.kbju-consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #75845a;
+}
+
+.kbju-consent a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .kbju-form__actions {
   display: flex;
   flex-wrap: wrap;

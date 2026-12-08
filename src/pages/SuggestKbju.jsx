@@ -3,6 +3,7 @@ import { useState } from 'react'
 import copy from '@/components/kbju/copy.ru.json'
 import KbjuDone from '@/components/kbju/KbjuDone'
 import MenuSubmissionForm from '@/components/kbju/MenuSubmissionForm'
+import PdnConsent, { usePdnConsent } from '@/components/kbju/PdnConsent'
 import PrivacyNote from '@/components/kbju/PrivacyNote'
 import { postSuggest } from '@/lib/api'
 import { errorCopyKey } from '@/lib/kbjuSubmission'
@@ -82,7 +83,8 @@ function RequestForm({ onDone }) {
   const [name, setName] = useState('')
   const [city, setCity] = useState('')
   const [email, setEmail] = useState('')
-  const { submit, submitting, error } = useSuggestSubmit('request', onDone)
+  const consent = usePdnConsent(email)
+  const { submit, submitting, error } = useSuggestSubmit('request', onDone, consent)
 
   return (
     <form
@@ -100,8 +102,9 @@ function RequestForm({ onDone }) {
       <Field label={copy.field_restaurant} value={name} onChange={setName} minLength={2} maxLength={200} required />
       <Field label={copy.field_city} value={city} onChange={setCity} minLength={2} maxLength={100} autoComplete="address-level2" />
       <Field label={copy.field_email_optional} value={email} onChange={setEmail} type="email" maxLength={255} autoComplete="email" />
+      <PdnConsent consent={consent} />
       <PrivacyNote />
-      <SubmitRow submitting={submitting} error={error} />
+      <SubmitRow submitting={submitting} error={error} blocked={consent.blocked} />
     </form>
   )
 }
@@ -111,7 +114,8 @@ function PartnerForm({ onDone }) {
   const [city, setCity] = useState('')
   const [contactName, setContactName] = useState('')
   const [contact, setContact] = useState('')
-  const { submit, submitting, error } = useSuggestSubmit('partner', onDone)
+  const consent = usePdnConsent(contact)
+  const { submit, submitting, error } = useSuggestSubmit('partner', onDone, consent)
 
   return (
     <form
@@ -132,23 +136,25 @@ function PartnerForm({ onDone }) {
       <Field label={copy.field_city} value={city} onChange={setCity} minLength={2} maxLength={100} autoComplete="address-level2" />
       <Field label={copy.field_contact_name} value={contactName} onChange={setContactName} maxLength={200} autoComplete="name" required />
       <Field label={copy.field_contact} value={contact} onChange={setContact} minLength={5} maxLength={255} required />
+      <PdnConsent consent={consent} />
       <PrivacyNote />
-      <SubmitRow submitting={submitting} error={error} />
+      <SubmitRow submitting={submitting} error={error} blocked={consent.blocked} />
     </form>
   )
 }
 
-function useSuggestSubmit(card, onDone) {
+function useSuggestSubmit(card, onDone, consent) {
   const accessToken = useAuth((state) => state.accessToken)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
   const submit = async (body) => {
-    if (submitting) return
+    if (submitting || consent.blocked) return
     setError('')
     setSubmitting(true)
     try {
-      await postSuggest(body, accessToken || undefined)
+      await postSuggest({ ...body, ...consent.fields }, accessToken || undefined)
+      consent.remember()
       analytics.track('kbju_suggest_submitted', { card })
       onDone()
     } catch (err) {
@@ -175,7 +181,7 @@ function Field({ label, onChange, ...inputProps }) {
   )
 }
 
-function SubmitRow({ submitting, error }) {
+function SubmitRow({ submitting, error, blocked }) {
   return (
     <>
       {error && (
@@ -184,7 +190,7 @@ function SubmitRow({ submitting, error }) {
         </p>
       )}
       <div className="kbju-form__actions">
-        <button type="submit" className="btn btn--primary" disabled={submitting}>
+        <button type="submit" className="btn btn--primary" disabled={submitting || blocked}>
           {submitting ? 'Отправляем…' : copy.send}
         </button>
       </div>

@@ -14,6 +14,7 @@ import { analytics } from '@/services/analytics'
 import { useAuth } from '@/store/auth'
 
 import copy from './copy.ru.json'
+import PdnConsent, { usePdnConsent } from './PdnConsent'
 import PrivacyNote from './PrivacyNote'
 import './kbju.css'
 
@@ -42,6 +43,8 @@ export default function MenuSubmissionForm({
   const uploadedRef = useRef(new Map())
 
   const hasSomething = files.length > 0 || link.trim() !== ''
+  // Почту спрашивает только страница «Предложить КБЖУ», в окнах поле всегда пустое.
+  const consent = usePdnConsent(email)
 
   const handleFiles = (event) => {
     const next = addFiles(files, Array.from(event.target.files || []))
@@ -52,7 +55,7 @@ export default function MenuSubmissionForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (submitting) return
+    if (submitting || consent.blocked) return
     const url = normalizeMenuLink(link)
     if (url === null || (!url && files.length === 0)) {
       setError(copy.need_something)
@@ -72,6 +75,7 @@ export default function MenuSubmissionForm({
             url,
             comment,
             email,
+            ...consent.fields,
           },
           files,
           uploaded: uploadedRef.current,
@@ -82,6 +86,7 @@ export default function MenuSubmissionForm({
           submit: (body) => postMenuSubmission(body, accessToken || undefined),
         },
       )
+      consent.remember()
       analytics.track('kbju_submitted', {
         source,
         restaurant_slug: restaurant?.slug,
@@ -220,6 +225,7 @@ export default function MenuSubmissionForm({
       )}
 
       <p className="kbju-form__notice">{copy.files_notice}</p>
+      <PdnConsent consent={consent} />
       {askRestaurant && <PrivacyNote />}
 
       {error && (
@@ -234,7 +240,7 @@ export default function MenuSubmissionForm({
             {copy.not_now}
           </button>
         )}
-        <button type="submit" className="btn btn--primary" disabled={submitting || !hasSomething}>
+        <button type="submit" className="btn btn--primary" disabled={submitting || !hasSomething || consent.blocked}>
           {submitting ? 'Отправляем…' : copy.send}
         </button>
       </div>
