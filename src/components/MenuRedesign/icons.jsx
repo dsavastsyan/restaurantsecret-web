@@ -60,6 +60,15 @@ export function ShareIcon({ size = 20 }) {
   )
 }
 
+export function PhotoIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx="12" cy="12.4" r="3.2" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ size = 15 }) {
   return <span style={{ fontSize: size, lineHeight: 1 }}>✕</span>
 }

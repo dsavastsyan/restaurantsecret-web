@@ -4,11 +4,14 @@
 // preview via the `readOnly` prop, which suppresses every mutating action.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MenuOutdatedModal } from '@/components/MenuOutdatedModal';
+import AddKbjuModal from '@/components/kbju/AddKbjuModal';
+import kbjuCopy from '@/components/kbju/copy.ru.json';
 import AutoUpdatedBadge from '@/components/AutoUpdatedBadge.jsx';
 import DishTileV2 from './DishTileV2';
 import DishRowV2 from './DishRowV2';
 import { KbjuTabs, PlainMenuBanner, PlainNoDataSection, PlainOfferTile } from './PlainMenuParts';
-import { HeartIcon, MapPinIcon, ShareIcon, SearchIcon, LockIcon } from './icons';
+import { HeartIcon, MapPinIcon, ShareIcon, SearchIcon, LockIcon, PhotoIcon } from './icons';
+import { analytics } from '@/services/analytics';
 import ServiceUnavailable from '@/components/ServiceUnavailable.jsx';
 import {
   MENU_SORT_OPTIONS,
@@ -145,6 +148,7 @@ export default function MenuRedesignView({
 }) {
   useFullBleedLayout();
 
+  const [isAddKbjuOpen, setIsAddKbjuOpen] = useState(false);
   const [guideStep, setGuideStep] = useState(() => getInitialGuideStep(readOnly));
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(() => Boolean(getInitialGuideStep(readOnly)));
 
@@ -474,6 +478,19 @@ export default function MenuRedesignView({
                 Меню устарело?
               </button>
             )}
+            {!readOnly && (
+              <button
+                type="button"
+                className="rsm2-hero__report rsm2-hero__add-kbju"
+                onClick={() => {
+                  analytics.track('kbju_add_opened', { restaurant_slug: slug });
+                  setIsAddKbjuOpen(true);
+                }}
+              >
+                <PhotoIcon size={17} />
+                {kbjuCopy.add_kbju}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -749,6 +766,14 @@ export default function MenuRedesignView({
           restaurantName={menu?.name || seoRestaurantName}
           isOpen={isOutdatedOpen}
           onClose={() => setIsOutdatedOpen(false)}
+        />
+      )}
+      {!readOnly && (
+        <AddKbjuModal
+          restaurantName={menu?.name || seoRestaurantName}
+          restaurantSlug={slug}
+          isOpen={isAddKbjuOpen}
+          onClose={() => setIsAddKbjuOpen(false)}
         />
       )}
     </div>
