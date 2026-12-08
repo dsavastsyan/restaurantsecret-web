@@ -337,6 +337,9 @@ export default function MenuRedesignView({
 
   // Ресторан только с обычным меню: шапка считает позиции и оценки, а не «блюда с КБЖУ».
   const isPlainOnly = plain?.mode === 'estimated' && !plain?.tabs && Boolean(plain?.counts);
+  // КБЖУ-меню от самого заведения (не расчёт по составу): единый статус с датой проверки.
+  // Откуда именно взяли меню, не показываем (решение Дарьи 08.12.2026).
+  const isFromVenue = plain?.mode !== 'estimated' && heroDishCount > 0 && Boolean(capturedAt);
   const plainNoData = plain?.noData || [];
 
   const openDish = (dish, groupIsFree = false) => {
@@ -420,7 +423,7 @@ export default function MenuRedesignView({
                     <div className="rsm2-hero__rule" />
                     <div className="rsm2-hero__stat">
                       <span className="rsm2-hero__stat-value">{capturedAt}</span>
-                      <span className="rsm2-hero__stat-label">меню обновлено</span>
+                      <span className="rsm2-hero__stat-label">{isFromVenue ? 'проверено' : 'меню обновлено'}</span>
                     </div>
                   </>
                 )}
@@ -433,6 +436,7 @@ export default function MenuRedesignView({
                 ? <span className="rsm2-est-hero-chip rsm2-est-hero-chip--soon">КБЖУ скоро появятся</span>
                 : <span className="rsm2-est-hero-chip">КБЖУ по составу</span>
             )}
+            {isFromVenue && <span className="rsm2-venue-chip">КБЖУ от заведения</span>}
             {!readOnly && (
               <button
                 type="button"
