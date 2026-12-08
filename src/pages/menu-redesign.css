@@ -2693,6 +2693,19 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   white-space: nowrap;
 }
 
+/* КБЖУ от заведения: это статус, а не кнопка и не оценка, поэтому без рамки и пунктира. */
+.rsm2-venue-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  border-radius: 999px;
+  padding: 0 12px;
+  background: rgba(124, 184, 144, 0.18);
+  color: #cfe9d8;
+  font: 600 13px/1 Inter, sans-serif;
+  white-space: nowrap;
+}
+
 /* КБЖУ ещё считаем: жёлтый вместо серого пунктира (решение 07.12). */
 .rsm2-est-hero-chip--soon {
   border: 1px solid #f2c94c;
@@ -2713,22 +2726,23 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 /* Телефон: метка статуса на своей строке над кнопками, иначе «Меню устарело?» уезжает за край. */
 @media (max-width: 640px) {
-  .rsm2-hero__actions:has(.rsm2-est-hero-chip) {
+  .rsm2-hero__actions:has(.rsm2-est-hero-chip, .rsm2-venue-chip) {
     flex-wrap: wrap;
   }
 
-  .rsm2-hero__actions:has(.rsm2-est-hero-chip) > * {
+  .rsm2-hero__actions:has(.rsm2-est-hero-chip, .rsm2-venue-chip) > * {
     order: 2;
   }
 
-  .rsm2-hero__actions:has(.rsm2-est-hero-chip)::before {
+  .rsm2-hero__actions:has(.rsm2-est-hero-chip, .rsm2-venue-chip)::before {
     content: '';
     order: 1;
     flex-basis: 100%;
     height: 0;
   }
 
-  .rsm2-hero__actions > .rsm2-est-hero-chip {
+  .rsm2-hero__actions > .rsm2-est-hero-chip,
+  .rsm2-hero__actions > .rsm2-venue-chip {
     order: 0;
     min-height: 30px;
     font-size: 12px;

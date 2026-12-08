@@ -430,7 +430,7 @@ function DishModalBodyV2({
             <HeartIcon filled={isFavorite} size={22} />
           </button>
           {data.menuCapturedAtLabel && (
-            <span className="rsm2-modal__meta">Данные ресторана от {data.menuCapturedAtLabel}</span>
+            <span className="rsm2-modal__meta">По данным заведения · проверено {data.menuCapturedAtLabel}</span>
           )}
         </div>
       )}
