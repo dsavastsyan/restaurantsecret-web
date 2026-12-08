@@ -108,6 +108,7 @@ test('places the outdated-menu action after the hero icons', async ({ page }) =>
     'Показать на карте',
     'Поделиться',
     'Меню устарело?',
+    'Добавить КБЖУ',
   ])
 })
 

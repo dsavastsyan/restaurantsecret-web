@@ -678,6 +678,17 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       }),
     },
     {
+      path: '/suggest-kbju',
+      title: 'Предложить КБЖУ — RestaurantSecret',
+      description: 'Помогите нам добавить в AnyEat больше ресторанов с актуальными КБЖУ',
+      canonical: `${BASE_URL}/suggest-kbju/`,
+      fallbackHtml: fallbackPage({
+        title: 'Предложить КБЖУ',
+        description: 'Помогите нам добавить в AnyEat больше ресторанов с актуальными КБЖУ',
+        links: [{ href: '/catalog', label: 'Посмотреть рестораны' }],
+      }),
+    },
+    {
       path: '/support',
       title: 'Поддержка веб-сервиса RestaurantSecret и мобильного приложения AnyEat',
       description: 'Контакты и реквизиты RestaurantSecret. Поддержка по подписке и общие вопросы.',
@@ -1264,6 +1275,7 @@ async function main() {
     { loc: `${BASE_URL}/catalog/`,      priority: '0.9', changefreq: 'daily',   lastmod: today },
     { loc: `${BASE_URL}/how-it-works/`, priority: '0.6', changefreq: 'monthly', lastmod: today },
     { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly', lastmod: today },
+    { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly', lastmod: today },
     { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly', lastmod: today },
   ]
 
