@@ -309,6 +309,32 @@
     box-shadow: none;
 }
 
+/* Удвоенный класс и !important: общие стили абзацев на сайте иначе делают этот текст крупным */
+p.rsTrialTerms.rsTrialTerms {
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #6b7280 !important;
+    font-size: 13px !important;
+    line-height: 1.38 !important;
+    font-weight: 500 !important;
+    text-align: left;
+}
+
+p.rsTrialTerms.rsTrialTerms a {
+    color: inherit;
+    font-size: inherit;
+    text-decoration: underline;
+}
+
+p.rsTrialPayHint.rsTrialPayHint {
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #6b7280 !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    text-align: center;
+}
+
 .rsCheckoutActions {
     display: flex;
     flex-direction: column;

@@ -4,6 +4,7 @@ import { PriceDeadlineLine } from "@/components/PriceDeadline";
 import { PromoQuote } from "@/lib/api";
 import { useSubscriptionPrices } from "@/hooks/useSubscriptionPrices";
 import { FALLBACK_ANNUAL_PRICE_RUB, trialFreeLabel } from "@/lib/subscriptionPrices";
+import { paymentConditions } from "@/lib/subscribeFlow.js";
 
 type SubscriptionPlansProps = {
     selectedPlan: "month" | "year" | null;
@@ -130,6 +131,11 @@ export default function SubscriptionPlans({
         return `Оформить ${planName} за ${priceObj.new}\u00A0₽`;
     };
 
+    // Пробный с картой: условия видно до кнопки, те же, что в окне «Вход и подписка»
+    const trialTerms = showTrialPricing && !promoQuote && selectedPlan
+        ? paymentConditions({ plan: selectedPlan === 'year' ? 'annual' : 'monthly', trial: true, prices })
+        : null;
+
     const renderPrice = (priceObj: any, period: string) => {
         if (priceObj.new === null) {
             return (
@@ -169,6 +175,73 @@ export default function SubscriptionPlans({
             </div>
         );
     };
+
+    // Промокод: при пробном периоде уходит под кнопку, чтобы условия и кнопка были выше
+    const promoBox = (
+        <div className={`rsPromoBox ${isPromoOpen ? "rsPromoBox--open" : ""}`}>
+            <div
+                className="rsPromoHeader"
+                onClick={() => setIsPromoOpen(!isPromoOpen)}
+            >
+                <div className="rsPromoTitle">Есть промокод?</div>
+                <div className={`rsPromoChevron ${isPromoOpen ? "rsPromoChevron--open" : ""}`}>
+                    ▼
+                </div>
+            </div>
+
+            {isPromoOpen && (
+                <div className="rsPromoBody">
+                    {!promoQuote ? (
+                        <div className="rsPromoRow">
+                            <input
+                                className="rsPromoInput"
+                                placeholder="Введите промокод"
+                                value={promo}
+                                onChange={(e) => setPromo(e.target.value)}
+                                disabled={loading}
+                                onKeyDown={(e) => e.key === 'Enter' && handleApply()}
+                            />
+                            <button
+                                className="rsPromoBtn"
+                                onClick={handleApply}
+                                disabled={!promo.trim() || loading}
+                            >
+                                Применить
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="rsPromoResult">
+                            <div className="rsPromoBadge rsPromoBadge--green">
+                                {promoQuote.code || promo.toUpperCase()}
+                            </div>
+                            <div className="rsPromoDesc">
+                                {isFreeAccessNoCard && <div className="rsPromoSub">Без привязки карты</div>}
+                            </div>
+
+                            <div className="rsPromoActions">
+                                <button
+                                    className="rsPromoCancel"
+                                    onClick={() => {
+                                        setPromo("");
+                                        onResetPromo?.();
+                                    }}
+                                    disabled={loading}
+                                >
+                                    Сбросить
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {promoError && (
+                        <div className="rsPromoError">
+                            {promoError}
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
 
     return (
         <div className="rsPlansContainer">
@@ -250,77 +323,23 @@ export default function SubscriptionPlans({
                             </div>
                         </div>
                     </div>
-                    <div className="rsFootnote">* Автоматическое списание, отменить можно в любой момент</div>
+                    {!trialTerms && <div className="rsFootnote">* Автоматическое списание, отменить можно в любой момент</div>}
                 </>
             )}
 
-            {/* Promo Section at Bottom (Collapsible) */}
-            <div className={`rsPromoBox ${isPromoOpen ? "rsPromoBox--open" : ""}`}>
-                <div
-                    className="rsPromoHeader"
-                    onClick={() => setIsPromoOpen(!isPromoOpen)}
-                >
-                    <div className="rsPromoTitle">Есть промокод?</div>
-                    <div className={`rsPromoChevron ${isPromoOpen ? "rsPromoChevron--open" : ""}`}>
-                        ▼
-                    </div>
-                </div>
-
-                {isPromoOpen && (
-                    <div className="rsPromoBody">
-                        {!promoQuote ? (
-                            <div className="rsPromoRow">
-                                <input
-                                    className="rsPromoInput"
-                                    placeholder="Введите промокод"
-                                    value={promo}
-                                    onChange={(e) => setPromo(e.target.value)}
-                                    disabled={loading}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleApply()}
-                                />
-                                <button
-                                    className="rsPromoBtn"
-                                    onClick={handleApply}
-                                    disabled={!promo.trim() || loading}
-                                >
-                                    Применить
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="rsPromoResult">
-                                <div className="rsPromoBadge rsPromoBadge--green">
-                                    {promoQuote.code || promo.toUpperCase()}
-                                </div>
-                                <div className="rsPromoDesc">
-                                    {isFreeAccessNoCard && <div className="rsPromoSub">Без привязки карты</div>}
-                                </div>
-
-                                <div className="rsPromoActions">
-                                    <button
-                                        className="rsPromoCancel"
-                                        onClick={() => {
-                                            setPromo("");
-                                            onResetPromo?.();
-                                        }}
-                                        disabled={loading}
-                                    >
-                                        Сбросить
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {promoError && (
-                            <div className="rsPromoError">
-                                {promoError}
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
+            {!showTrialPricing && promoBox}
 
             <div className="rsCheckoutActions">
                 <PriceDeadlineLine />
+                {trialTerms && (
+                    <p className="rsTrialTerms">
+                        {trialTerms.text}{" "}
+                        <a href="https://restaurantsecret.ru/legal" target="_blank" rel="noopener noreferrer">
+                            Пользовательское соглашение
+                        </a>
+                    </p>
+                )}
+
                 {/* Main CTA */}
                 <button
                     className={`rsMainCta ${isFreeAccessNoCard ? 'rsMainCta--free' : ''}`}
@@ -329,6 +348,8 @@ export default function SubscriptionPlans({
                 >
                     {getCtaText()}
                 </button>
+
+                {trialTerms && <p className="rsTrialPayHint">Оплата на защищённой странице ЮKassa</p>}
 
                 <div className="rsCheckoutSupport">
                     Проблемы с оформлением?{" "}
@@ -341,6 +362,8 @@ export default function SubscriptionPlans({
                     </a>
                 </div>
             </div>
+
+            {showTrialPricing && promoBox}
         </div>
     );
 }
