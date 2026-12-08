@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "services": {
+    "cloudflare": {
+      "repository": "dsavastsyan/RestaurantSecret",
+      "staging_pull_request": 1148,
+      "production_pull_request": 1154
+    },
+    "pd_api": {
+      "repository": "dsavastsyan/RestaurantSecret-pd-api",
+      "staging_pull_request": 494,
+      "production_pull_request": 498
+    }
+  }
+}
