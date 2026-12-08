@@ -2693,6 +2693,37 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   white-space: nowrap;
 }
 
+/* КБЖУ от заведения: первая строка под названием. Это статус, а не кнопка и не оценка,
+   поэтому без рамки и пунктира. */
+.rsm2-venue-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: -4px 0 -4px;
+}
+
+.rsm2-hero__title:has(+ .rsm2-venue-line) {
+  padding-bottom: 8px;
+}
+
+.rsm2-venue-line__date {
+  color: var(--rsm2-on-ink-muted);
+  font: 600 13px/1.3 Inter, sans-serif;
+}
+
+.rsm2-venue-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 999px;
+  padding: 0 10px;
+  background: rgba(124, 184, 144, 0.18);
+  color: #cfe9d8;
+  font: 600 13px/1 Inter, sans-serif;
+  white-space: nowrap;
+}
+
 /* КБЖУ ещё считаем: жёлтый вместо серого пунктира (решение 07.12). */
 .rsm2-est-hero-chip--soon {
   border: 1px solid #f2c94c;

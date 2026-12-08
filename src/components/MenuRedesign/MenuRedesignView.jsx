@@ -337,6 +337,9 @@ export default function MenuRedesignView({
 
   // Ресторан только с обычным меню: шапка считает позиции и оценки, а не «блюда с КБЖУ».
   const isPlainOnly = plain?.mode === 'estimated' && !plain?.tabs && Boolean(plain?.counts);
+  // КБЖУ-меню от самого заведения (не расчёт по составу): единый статус с датой проверки.
+  // Откуда именно взяли меню, не показываем (решение Дарьи 08.12.2026).
+  const isFromVenue = plain?.mode !== 'estimated' && heroDishCount > 0 && Boolean(capturedAt);
   const plainNoData = plain?.noData || [];
 
   const openDish = (dish, groupIsFree = false) => {
@@ -381,6 +384,12 @@ export default function MenuRedesignView({
               {seoRestaurantName}
               {menu?.autoUpdated && <AutoUpdatedBadge className="rsm2-hero__auto-updated" />}
             </h1>
+            {isFromVenue && (
+              <div className="rsm2-venue-line">
+                <span className="rsm2-venue-chip">КБЖУ от заведения</span>
+                <span className="rsm2-venue-line__date">проверено {capturedAt}</span>
+              </div>
+            )}
             {/* heroDishCount falls back to the prerender's real embedded count
                 while still loading, so this never flashes a wrong "0 блюд" —
                 only hidden outright if we truly have no number at all. */}
@@ -415,7 +424,7 @@ export default function MenuRedesignView({
                   <span className="rsm2-hero__stat-value">{heroDishCount}</span>
                   <span className="rsm2-hero__stat-label">блюд с КБЖУ</span>
                 </div>
-                {!!capturedAt && (
+                {!!capturedAt && !isFromVenue && (
                   <>
                     <div className="rsm2-hero__rule" />
                     <div className="rsm2-hero__stat">
