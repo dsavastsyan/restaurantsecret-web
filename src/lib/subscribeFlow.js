@@ -88,15 +88,30 @@ export function paymentConditions({ plan, trial, prices, now = new Date() }) {
     }
   }
 
-  const trialLabel = trialDaysLabel(prices)
-  const chargeDate = formatDayMonth(firstChargeDate(prices.trialDays, now))
-  if (!trialLabel || !chargeDate) return null
-  // Что обязательно до привязки карты: проверка 1 ₽, дата и сумма первого списания, периодичность, где отменить.
-  // «3 дня бесплатно» здесь не повторяем: оно уже стоит над текстом.
+  if (!trialDaysLabel(prices)) return null
+  // Короткий текст по решению Дарьи 08.12.2026, без даты первого списания.
+  // «3 дня бесплатно» и сумму тарифа здесь не повторяем: они уже стоят на экране.
   return {
-    text: `Проверка карты: спишем и вернём 1 ₽. ${chargeDate}: спишем ${priceLabel}. Автоплатёж раз в ${periodWord}. Отмена до даты списания: личный кабинет.`,
+    text: `Проверка способа оплаты: спишем 1 ₽ и сразу вернём. Автоплатёж раз в ${periodWord}. Отмена в любой момент в личном кабинете.`,
     button: 'Оформить пробный период',
   }
+}
+
+// Что делать после возврата с ЮKassa по ответу sync-trial. Человек мог просто нажать «Назад»,
+// поэтому про полученный платёж говорим, только когда оплата действительно прошла.
+// 'active' доступ открыт · 'declined' банк или ЮKassa отказали · 'abandoned' платить не стали
+// 'unconfirmed' оплата ещё не подтверждена · 'processing' оплата прошла, доступ открывается
+export function trialReturnOutcome(sync) {
+  if (sync?.active) return 'active'
+  const status = sync?.provider_status
+  if (status === 'canceled') {
+    // Старый сервер причину не отдаёт: тогда молчим
+    const reason = sync.failure_code
+    return reason && reason !== 'expired_on_confirmation' ? 'declined' : 'abandoned'
+  }
+  if (status === 'succeeded' || status === 'waiting_for_capture') return 'processing'
+  if (sync?.reason === 'payment_not_found') return 'abandoned'
+  return 'unconfirmed'
 }
 
 // Пока идут повторы автосписания, человек платит по своей цене: сервер отдаёт её в retry_pay_price_rub

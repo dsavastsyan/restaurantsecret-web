@@ -359,11 +359,13 @@
 .rsa-plan__badge {
   position: absolute;
   top: -9px;
-  right: 10px;
-  padding: 2px 8px;
-  font-size: 10.5px;
+  right: 6px;
+  /* В одну строку: на узком телефоне перенос накрывал название тарифа */
+  white-space: nowrap;
+  padding: 2px 7px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: #fff;
   background: var(--rsa-orange);

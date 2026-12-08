@@ -59,6 +59,15 @@ export function showSubscriptionPending(onCheck: () => void) {
   });
 }
 
+export function showTrialDeclined(onRetry: () => void) {
+  toast.error("Оплата не прошла. Деньги не списаны. Попробуйте ещё раз или выберите другой способ оплаты", {
+    title: "Не удалось начать пробный период",
+    icon: "error",
+    actions: [{ label: "Попробовать ещё раз", onClick: onRetry }],
+    duration: 15000,
+  });
+}
+
 export function showSubscriptionError(onCheck: () => void, onRetry: () => void) {
   toast.error("Проверьте статус или попробуйте ещё раз", {
     title: "Не удалось подтвердить подписку",

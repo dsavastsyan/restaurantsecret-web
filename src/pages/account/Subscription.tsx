@@ -11,7 +11,7 @@ import {
 } from "@/store/subscription";
 import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 import { analytics } from "@/services/analytics";
-import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialStarted } from "@/lib/subscriptionFeedback";
+import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialDeclined, showTrialStarted } from "@/lib/subscriptionFeedback";
 import { trialChargeInfo } from "@/lib/trialCharge";
 import ServiceUnavailable from "@/components/ServiceUnavailable.jsx";
 import { isServiceUnavailableError } from "@/lib/serviceUnavailable.js";
@@ -22,7 +22,7 @@ import {
 } from "@/lib/subscriptionCta";
 
 import { LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
-import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, paymentConditions, retryOffer, storeSubscriptionSource, withRetryPrice } from "@/lib/subscribeFlow.js";
+import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, paymentConditions, retryOffer, storeSubscriptionSource, trialReturnOutcome, withRetryPrice } from "@/lib/subscribeFlow.js";
 import subscriptionExpiredPng from "@/assets/subscription/subscription-expired.png";
 
 type SubscriptionStatusResponse = {
@@ -255,6 +255,7 @@ export default function AccountSubscription() {
   const resumingRef = useRef(false);
   const pollTrialActivationRef = useRef<((options?: { maxAttempts?: number; showPending?: boolean }) => Promise<boolean>) | null>(null);
   const pendingPollStartedRef = useRef<string | null>(null);
+  const startIntroTrialRef = useRef<((plan: UiPlan) => void) | null>(null);
   const latestStatusRef = useRef<SubscriptionStatusResponse | null>(null);
 
   const fetchStatus = useCallback(async () => {
@@ -387,6 +388,11 @@ export default function AccountSubscription() {
       const pendingPaymentId = window.sessionStorage.getItem(PENDING_TRIAL_PAYMENT_KEY) || "";
       if (!pendingPaymentId) return false;
 
+      // Ошибку в конце показываем, если оплата прошла или проверить её не вышло ни разу
+      let paymentPassed = false;
+      let checked = false;
+      let pendingShown = false;
+
       for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
         try {
           const syncRes = await syncTrialPayment(accessToken, {
@@ -394,13 +400,30 @@ export default function AccountSubscription() {
           });
           const isActive = await fetchStatus();
 
-          if (syncRes?.active || isActive) {
+          const outcome = trialReturnOutcome({ ...syncRes, active: syncRes?.active || isActive });
+          checked = true;
+
+          if (outcome === "active") {
             forgetPendingTrialPayment();
             showSuccessAndReturn();
             return true;
           }
 
-          if (showPending && attempt === 0) {
+          if (outcome === "declined" || outcome === "abandoned") {
+            forgetPendingTrialPayment();
+            if (outcome === "declined") {
+              showTrialDeclined(() => {
+                const plan = window.sessionStorage.getItem("rs_checkout_plan");
+                startIntroTrialRef.current?.(plan === "month" ? "month" : "year");
+              });
+            }
+            return false;
+          }
+
+          if (outcome === "processing") paymentPassed = true;
+
+          if (showPending && paymentPassed && !pendingShown) {
+            pendingShown = true;
             showSubscriptionPending(() => {
               void pollTrialActivationRef.current?.({ maxAttempts: 1 });
             });
@@ -417,6 +440,8 @@ export default function AccountSubscription() {
           await new Promise((resolve) => window.setTimeout(resolve, 1500));
         }
       }
+
+      if (checked && !paymentPassed) return false;
 
       showSubscriptionError(
         () => {
@@ -726,6 +751,8 @@ export default function AccountSubscription() {
     },
     [accessToken, logout, paymentPlan],
   );
+
+  startIntroTrialRef.current = startIntroTrial;
 
   const handleSelectPlan = useCallback((plan: UiPlan) => {
     setSelectedPlan(plan);
