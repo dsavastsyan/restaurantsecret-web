@@ -35,9 +35,8 @@ export default function SuggestKbju() {
 
   return (
     <div className="kbju-page">
-      <header className="feedback-hero">
+      <header className="feedback-hero kbju-page__hero">
         <h1 className="feedback-hero__title">{copy.page_title}</h1>
-        <p className="feedback-hero__subtitle">{copy.page_lead}</p>
       </header>
 
       <div className="kbju-page__cards">
