@@ -97,7 +97,7 @@ test('menu opens on all sections, then narrows to food or drinks in curated cate
   await expect(headings).toHaveText(['Кофе', 'Холодные напитки'])
 })
 
-test('places the outdated-menu action after the hero icons', async ({ page }) => {
+test('places the update-KBJU action after the hero icons', async ({ page }) => {
   await mockMenu(page, mixedMenu)
   await page.goto('/restaurants/test-menu/menu')
 
@@ -107,7 +107,7 @@ test('places the outdated-menu action after the hero icons', async ({ page }) =>
     'Добавить ресторан в избранное',
     'Показать на карте',
     'Поделиться',
-    'Меню устарело?',
+    'Обновить КБЖУ?',
   ])
 })
 

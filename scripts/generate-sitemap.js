@@ -397,7 +397,7 @@ function fallbackPage({ title, description, links = [] }) {
 
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>${escapeHtml(title)}</h1>
-  <p>${escapeHtml(description)}</p>
+  ${description ? `<p>${escapeHtml(description)}</p>` : ''}
   ${linkHtml ? `<nav><ul>${linkHtml}</ul></nav>` : ''}
 </main>`
 }
@@ -675,6 +675,16 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       fallbackHtml: fallbackPage({
         title: 'Подписка и тарифы',
         description: 'Бесплатный и премиум-доступ к КБЖУ блюд ресторанов Москвы. Попробуйте премиум бесплатно.',
+      }),
+    },
+    {
+      path: '/suggest-kbju',
+      title: 'Предложить КБЖУ — RestaurantSecret',
+      description: 'Помогите нам добавить в AnyEat больше ресторанов с актуальными КБЖУ',
+      canonical: `${BASE_URL}/suggest-kbju/`,
+      fallbackHtml: fallbackPage({
+        title: 'Предложить КБЖУ',
+        links: [{ href: '/catalog', label: 'Посмотреть рестораны' }],
       }),
     },
     {
@@ -1264,6 +1274,7 @@ async function main() {
     { loc: `${BASE_URL}/catalog/`,      priority: '0.9', changefreq: 'daily',   lastmod: today },
     { loc: `${BASE_URL}/how-it-works/`, priority: '0.6', changefreq: 'monthly', lastmod: today },
     { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly', lastmod: today },
+    { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly', lastmod: today },
     { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly', lastmod: today },
   ]
 

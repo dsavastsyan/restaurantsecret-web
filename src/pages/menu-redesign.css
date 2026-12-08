@@ -2524,11 +2524,14 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: none;
   background: none;
   cursor: pointer;
-  font: 700 12.5px/1 Inter, sans-serif;
+  min-height: 32px;
+  padding: 0;
+  font: 600 12.5px/1.3 Inter, sans-serif;
   color: var(--rsm2-text-2);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--rsm2-dashed);
+  text-underline-offset: 3px;
 }
 
 .rsm2-modal__paywall {
@@ -2742,7 +2745,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   color: #4a3700;
 }
 
-/* Телефон: метка статуса на своей строке над кнопками, иначе «Меню устарело?» уезжает за край. */
+/* Телефон: метка статуса на своей строке над кнопками, иначе кнопка справа уезжает за край. */
 @media (max-width: 640px) {
   .rsm2-hero__actions:has(.rsm2-est-hero-chip) {
     flex-wrap: wrap;
@@ -2986,5 +2989,21 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 @media (max-width: 900px) {
   .rsm2-plain-head {
     padding: 14px 16px 0;
+  }
+}
+
+/* ---------- Шапка с кнопкой «Обновить КБЖУ?» ---------- */
+
+.rsm2-hero__update-kbju {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* На самых узких телефонах кнопка уходит на вторую строку, а не за край. */
+@media (max-width: 860px) {
+  .rsm2-hero__actions {
+    flex-wrap: wrap;
   }
 }

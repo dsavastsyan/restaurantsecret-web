@@ -225,7 +225,6 @@ export default function Menu({
   useEffect(() => {
     if (!previewMode) rememberSignupMenuSlug(slug)
   }, [previewMode, slug])
-  const [isOutdatedOpen, setIsOutdatedOpen] = useState(false)
   const [restaurantPoint, setRestaurantPoint] = useState(null)
 
   const [query, setQuery] = useState('')
@@ -758,8 +757,6 @@ export default function Menu({
       handleShare={handleShare}
       openMapInBrowser={openMapInBrowser}
       openMobileMapInBrowser={openMobileMapInBrowser}
-      isOutdatedOpen={isOutdatedOpen}
-      setIsOutdatedOpen={setIsOutdatedOpen}
       openDishCard={open}
       openPreviewDishCard={openPreview}
       readOnly={previewMode}

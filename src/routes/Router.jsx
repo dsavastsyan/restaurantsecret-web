@@ -66,6 +66,7 @@ const AccountOverview = lazy(() => import('../pages/account/Overview.tsx'))
 const AccountSubscription = lazy(() => import('../pages/account/Subscription.tsx'))
 const Feedback = lazy(() => import('../pages/Feedback.jsx'))
 const HowItWorks = lazy(() => import('../pages/HowItWorks.jsx'))
+const SuggestKbju = lazy(() => import('../pages/SuggestKbju.jsx'))
 const SubscriptionHistoryPage = lazy(() => import('../pages/account/SubscriptionHistoryPage.tsx'))
 const Favorites = lazy(() => import('../pages/account/Favorites.tsx'))
 const AnyEatComingSoon = lazy(() => import('../pages/account/AnyEatComingSoon.tsx'))
@@ -125,6 +126,7 @@ function AppRoutes({ onReady }) {
           <Route path="contact" element={<Navigate to="/support" replace />} />
           <Route path="feedback" element={<Feedback />} />
           <Route path="how-it-works" element={<HowItWorks />} />
+          <Route path="suggest-kbju" element={<SuggestKbju />} />
           {import.meta.env.DEV && <Route path="anyeat-account-preview" element={<AnyEatComingSoon />} />}
           <Route path="account" element={<AccountLayout />}>
             <Route index element={<AccountOverview />} />

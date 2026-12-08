@@ -260,6 +260,7 @@ export default function AppShell() {
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/'
   const isContact = normalizedPath.startsWith('/support')
   const isFeedbackPage = normalizedPath === '/feedback'
+  const isSuggestKbjuPage = normalizedPath === '/suggest-kbju'
   const isLanding = normalizedPath === '/'
   const isTariffsPage = normalizedPath === '/tariffs'
   const isHowItWorksPage = normalizedPath === '/how-it-works'
@@ -366,7 +367,7 @@ export default function AppShell() {
           <div className={showPaywall ? 'contact-wrapper locked' : 'contact-wrapper'}>
             <Outlet context={outletContext} />
           </div>
-        ) : isFeedbackPage ? (
+        ) : isFeedbackPage || isSuggestKbjuPage ? (
           <Outlet context={outletContext} />
         ) : (
           <div className={`${showPaywall ? 'container locked' : 'container'}${isRestaurantMenuPage ? ' container--menu' : ''}${isRestaurantsCatalogPage ? ' container--catalog' : ''}${isChainHubPage ? ' container--chain-hub' : ''}${isSearchPage ? ' container--search' : ''}`}>
