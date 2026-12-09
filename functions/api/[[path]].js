@@ -8,7 +8,14 @@ const FORWARDED_REQUEST_HEADERS = [
   'authorization',
   'content-type',
   'if-none-match',
+  // The Worker counts abuse per address + browser, and every subrequest from
+  // Pages arrives from one Cloudflare address. Without the browser name all
+  // preview visitors and CI runs share a single «not a robot» counter.
+  'user-agent',
   'x-actor-ref',
+  // The solved «not a robot» check. Without it the Worker never sees the answer
+  // and keeps asking: the block cannot be lifted on a preview site.
+  'x-captcha-token',
   'x-catalog-token',
   'x-request-id',
 ]

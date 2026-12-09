@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "./SubscriptionPlans.css";
-import { PriceDeadlineLine } from "@/components/PriceDeadline";
+import { PriceDeadlineHint } from "@/components/PriceDeadline";
 import { PromoQuote } from "@/lib/api";
 import { useSubscriptionPrices } from "@/hooks/useSubscriptionPrices";
 import { FALLBACK_ANNUAL_PRICE_RUB, trialFreeLabel } from "@/lib/subscriptionPrices";
@@ -292,6 +292,7 @@ export default function SubscriptionPlans({
                                     <div className="rsPlanRadio" />
                                 </div>
                                 {renderPrice(monthPrice, "/мес*")}
+                                <PriceDeadlineHint />
                                 <div className="rsPlanDesc rsPlanDesc--coffee">
                                     <span>дешевле стаканчика кофе</span>
                                 </div>
@@ -330,7 +331,6 @@ export default function SubscriptionPlans({
             {!showTrialPricing && promoBox}
 
             <div className="rsCheckoutActions">
-                <PriceDeadlineLine />
                 {trialTerms && (
                     <p className="rsTrialTerms">
                         {trialTerms.text}{" "}
