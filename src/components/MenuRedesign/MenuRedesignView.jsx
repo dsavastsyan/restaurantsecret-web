@@ -9,6 +9,7 @@ import AutoUpdatedBadge from '@/components/AutoUpdatedBadge.jsx';
 import DishTileV2 from './DishTileV2';
 import DishRowV2 from './DishRowV2';
 import { KbjuTabs, PlainMenuBanner, PlainNoDataSection, PlainOfferTile } from './PlainMenuParts';
+import PartnerButtons from './PartnerButtons';
 import { HeartIcon, MapPinIcon, ShareIcon, SearchIcon, LockIcon, PhotoIcon } from './icons';
 import { analytics } from '@/services/analytics';
 import ServiceUnavailable from '@/components/ServiceUnavailable.jsx';
@@ -435,6 +436,7 @@ export default function MenuRedesignView({
                 )}
               </div>
             )}
+            {!readOnly && <PartnerButtons links={menu?.partnerLinks} slug={slug} />}
           </div>
           <div className="rsm2-hero__actions">
             {isPlainOnly && (
