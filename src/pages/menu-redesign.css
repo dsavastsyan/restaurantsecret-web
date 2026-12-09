@@ -3007,3 +3007,68 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Кнопки «Заказать» и «Забронировать» ---------- */
+
+.rsm2-partner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.rsm2-partner__item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 220px;
+}
+
+.rsm2-partner__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 600 14px/1 Inter, sans-serif;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.rsm2-partner__button:hover {
+  transform: translateY(-1px);
+}
+
+.rsm2-partner__button--order,
+.rsm2-partner__button--order:visited {
+  background: var(--rsm2-on-ink);
+  color: var(--rsm2-ink);
+}
+
+.rsm2-partner__button--booking,
+.rsm2-partner__button--booking:visited {
+  border-color: rgba(244, 239, 228, 0.5);
+  color: var(--rsm2-on-ink);
+}
+
+.rsm2-partner__ad {
+  font: 400 10.5px/1.35 Inter, sans-serif;
+  color: rgba(244, 239, 228, 0.6);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .rsm2-partner {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .rsm2-partner__item {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}

@@ -28,7 +28,7 @@ import { rememberSignupMenuSlug } from '@/lib/signupMenu.js'
 import MenuOfferNotice from '@/components/MenuOfferNotice'
 import MenuRedesignView from '@/components/MenuRedesign/MenuRedesignView'
 import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
-import { isPlainMenusEnabled } from '@/lib/featureFlags.js'
+import { isPartnerLinksEnabled, isPlainMenusEnabled } from '@/lib/featureFlags.js'
 import {
   plainMenuCounts,
   plainMenuToCategories,
@@ -302,7 +302,9 @@ export default function Menu({
       ; (async () => {
         try {
           // Флаг читается параллельно со статусом подписки: лишнего ожидания нет.
-          const [, plainEnabled] = await Promise.all([fetchStatus(accessToken), isPlainMenusEnabled()])
+          const [, plainEnabled, partnerLinksEnabled] = await Promise.all([
+            fetchStatus(accessToken), isPlainMenusEnabled(), isPartnerLinksEnabled(),
+          ])
           setLoading(true)
           setError(null)
           setRestaurantPoint(null)
@@ -313,7 +315,7 @@ export default function Menu({
           const data = raw?.categories ? raw : { ...(raw || {}), name: raw?.name || slug, categories: [] }
           if (!aborted) {
             const normalizedMenu = normalizeMenu(data)
-            setMenu(normalizedMenu)
+            setMenu(partnerLinksEnabled ? normalizedMenu : { ...normalizedMenu, partnerLinks: undefined })
             // The menu response carries the restaurant's own map point, so the
             // page no longer downloads the whole city's map to find it.
             const pointLat = Number(raw?.mapPoint?.lat)

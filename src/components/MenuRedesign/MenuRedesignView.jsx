@@ -9,6 +9,7 @@ import AutoUpdatedBadge from '@/components/AutoUpdatedBadge.jsx';
 import DishTileV2 from './DishTileV2';
 import DishRowV2 from './DishRowV2';
 import { KbjuTabs, PlainMenuBanner, PlainNoDataSection, PlainOfferTile } from './PlainMenuParts';
+import PartnerButtons from './PartnerButtons';
 import { HeartIcon, MapPinIcon, ShareIcon, SearchIcon, LockIcon, PhotoIcon } from './icons';
 import { analytics } from '@/services/analytics';
 import ServiceUnavailable from '@/components/ServiceUnavailable.jsx';
@@ -33,6 +34,12 @@ function useFullBleedLayout() {
       document.body.removeAttribute('data-rs-menu-v2');
     };
   }, []);
+}
+
+// «Заказать» и «Забронировать» работают с первого нажатия и во время подсказок:
+// иначе тур съедает клик и человек не попадает к партнёру.
+function isPartnerClick(event) {
+  return Boolean(event.target?.closest?.('.rsm2-partner__button'));
 }
 
 function buildDishAccessKey(dish) {
@@ -227,6 +234,7 @@ export default function MenuRedesignView({
     // Capture the click before React's button handlers, then move straight to
     // the next hint after collapsing the panel.
     const handleFirstGuideClick = (event) => {
+      if (isPartnerClick(event)) return;
       const dismissButton = document.querySelector('.rsm2-guide--filters .rsm2-guide__dismiss');
       const clickedDismiss = dismissButton?.contains(event.target)
         || event.composedPath?.().some((target) => (
@@ -247,6 +255,7 @@ export default function MenuRedesignView({
     if (guideStep !== 'dish' && guideStep !== 'restaurants') return undefined;
 
     const handleGuideClick = (event) => {
+      if (isPartnerClick(event)) return;
       if (guideStep === 'dish') {
         const dismissButton = document.querySelector('.rsm2-guide--dish .rsm2-guide__dismiss');
         const clickedDismiss = dismissButton?.contains(event.target)
@@ -435,6 +444,7 @@ export default function MenuRedesignView({
                 )}
               </div>
             )}
+            {!readOnly && <PartnerButtons links={menu?.partnerLinks} slug={slug} />}
           </div>
           <div className="rsm2-hero__actions">
             {isPlainOnly && (
