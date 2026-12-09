@@ -36,6 +36,12 @@ function useFullBleedLayout() {
   }, []);
 }
 
+// «Заказать» и «Забронировать» работают с первого нажатия и во время подсказок:
+// иначе тур съедает клик и человек не попадает к партнёру.
+function isPartnerClick(event) {
+  return Boolean(event.target?.closest?.('.rsm2-partner__button'));
+}
+
 function buildDishAccessKey(dish) {
   if (dish?.id != null && dish?.id !== '') return `id:${dish.id}`;
   return `name:${String(dish?.name || '').trim().toLowerCase()}`;
@@ -228,6 +234,7 @@ export default function MenuRedesignView({
     // Capture the click before React's button handlers, then move straight to
     // the next hint after collapsing the panel.
     const handleFirstGuideClick = (event) => {
+      if (isPartnerClick(event)) return;
       const dismissButton = document.querySelector('.rsm2-guide--filters .rsm2-guide__dismiss');
       const clickedDismiss = dismissButton?.contains(event.target)
         || event.composedPath?.().some((target) => (
@@ -248,6 +255,7 @@ export default function MenuRedesignView({
     if (guideStep !== 'dish' && guideStep !== 'restaurants') return undefined;
 
     const handleGuideClick = (event) => {
+      if (isPartnerClick(event)) return;
       if (guideStep === 'dish') {
         const dismissButton = document.querySelector('.rsm2-guide--dish .rsm2-guide__dismiss');
         const clickedDismiss = dismissButton?.contains(event.target)
