@@ -444,9 +444,9 @@ export default function MenuRedesignView({
                 )}
               </div>
             )}
-            {!readOnly && <PartnerButtons links={menu?.partnerLinks} slug={slug} />}
           </div>
           <div className="rsm2-hero__actions">
+            {!readOnly && <PartnerButtons links={menu?.partnerLinks} slug={slug} />}
             {isPlainOnly && (
               plain.counts.pending > 0
                 ? <span className="rsm2-est-hero-chip rsm2-est-hero-chip--soon">КБЖУ скоро появятся</span>
