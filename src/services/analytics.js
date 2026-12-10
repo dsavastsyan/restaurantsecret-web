@@ -7,6 +7,8 @@ const CONSENT_KEY = "rs_consent_v1";
 const ANON_ID_KEY = "rs_anon_id";
 const ATTRIBUTION_KEY = "rs_landing_attribution_v1";
 const ATTRIBUTION_EVENT_SENT_KEY = "rs_attribution_event_signature_v1";
+// Визит этой вкладки уже посчитан обезличенно (без согласия).
+const VISIT_COUNTED_KEY = "rs_visit_counted";
 const ANALYTICS_SCHEMA_VERSION = "2026-02-20-utm-fix-v3";
 const YANDEX_METRIKA_COUNTER_ID = 108992733;
 
@@ -138,6 +140,7 @@ class AnalyticsService {
             // New UTM in the same tab should start a fresh attribution boundary.
             sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(current));
             sessionStorage.removeItem("rs_session_started");
+            sessionStorage.removeItem(VISIT_COUNTED_KEY);
             sessionStorage.removeItem(ATTRIBUTION_EVENT_SENT_KEY);
         }
     }
@@ -216,18 +219,9 @@ class AnalyticsService {
         };
         localStorage.setItem(CONSENT_KEY, JSON.stringify(consentData));
 
-        // Handle Anon ID
-        let anonId = null;
-        if (status === "granted") {
-            anonId = this.ensureAnonId();
-        } else {
-            // Optional: remove anon ID if denied?
-            // For now, metrics usually require keeping it or rotating.
-            // User requested: "(optional) delete rs_anon_id".
-            // Let's keep it simple: if denied, we just don't send events.
-            // But for the CONSENT call, we can send it if we have it, or not.
-            anonId = this.getAnonId();
-        }
+        // The id is needed to record the decision itself, a refusal included.
+        // Events sent without consent never carry it.
+        const anonId = this.ensureAnonId();
 
         // Call Backend
         try {
@@ -301,6 +295,7 @@ class AnalyticsService {
             sessionId = uuidv4();
             sessionStorage.setItem("rs_session_id", sessionId);
             sessionStorage.removeItem("rs_session_started"); // Reset flag for new session
+            sessionStorage.removeItem(VISIT_COUNTED_KEY);
         }
 
         localStorage.setItem("rs_last_activity", now.toString());
@@ -313,6 +308,15 @@ class AnalyticsService {
 
         if (sessionStorage.getItem("rs_session_started")) return;
 
+        // Without consent only the fact of the visit is counted. The full record
+        // follows if the visitor accepts later in the same session.
+        if (this.getConsentStatus() !== "granted") {
+            if (sessionStorage.getItem(VISIT_COUNTED_KEY)) return;
+            const counted = await this.track("session_start", {}, { countWithoutConsent: true });
+            if (counted) sessionStorage.setItem(VISIT_COUNTED_KEY, "true");
+            return;
+        }
+
         // Gather props
         const props = {
             ...this.getInitialAttribution(),
@@ -323,11 +327,10 @@ class AnalyticsService {
             device_pixel_ratio: window.devicePixelRatio,
             selected_city: localStorage.getItem("catalog_city") || "Москва",
         };
+        // Tells the backend and the dashboard not to count this visit twice.
+        if (sessionStorage.getItem(VISIT_COUNTED_KEY)) props.counted_anonymously = true;
 
-        const sent = await this.track("session_start", props, {
-            ignoreConsent: true,
-            withAttribution: false,
-        });
+        const sent = await this.track("session_start", props, { withAttribution: false });
         if (sent) {
             sessionStorage.setItem("rs_session_started", "true");
         }
@@ -353,8 +356,10 @@ class AnalyticsService {
         if (!ANALYTICS_ENABLED) return false;
         if (isCrawlerUserAgent()) return false;
 
-        const { ignoreConsent = false, withAttribution = true } = options;
-        if (!ignoreConsent && this.getConsentStatus() !== "granted") return false;
+        const { countWithoutConsent = false, withAttribution = true } = options;
+        if (this.getConsentStatus() !== "granted") {
+            return countWithoutConsent ? this.sendWithoutIdentifiers(eventName, props) : false;
+        }
 
         const anonId = this.ensureAnonId();
         const sessionId = this.getSessionId();
@@ -403,6 +408,23 @@ class AnalyticsService {
                     });
                 }
             }
+            return Boolean(res?.ok);
+        } catch (err) {
+            if (import.meta.env.DEV) console.warn("[Analytics] Track failed", err);
+            return false;
+        }
+    }
+
+    // No visitor or session id, no account token, no attribution.
+    async sendWithoutIdentifiers(eventName, props) {
+        try {
+            const res = await fetch(`${this.apiUrl}/api/analytics/event`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ event_name: eventName, props }),
+                credentials: "omit",
+                keepalive: true,
+            });
             return Boolean(res?.ok);
         } catch (err) {
             if (import.meta.env.DEV) console.warn("[Analytics] Track failed", err);
