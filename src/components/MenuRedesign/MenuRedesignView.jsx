@@ -10,6 +10,8 @@ import DishTileV2 from './DishTileV2';
 import DishRowV2 from './DishRowV2';
 import { KbjuTabs, PlainMenuBanner, PlainNoDataSection, PlainOfferTile } from './PlainMenuParts';
 import PartnerButtons from './PartnerButtons';
+import AppMenuBlock from './AppMenuBlock';
+import { appBlockIndex } from '@/lib/appLinks.js';
 import { HeartIcon, MapPinIcon, ShareIcon, SearchIcon, LockIcon, PhotoIcon } from './icons';
 import { analytics } from '@/services/analytics';
 import ServiceUnavailable from '@/components/ServiceUnavailable.jsx';
@@ -148,8 +150,11 @@ export default function MenuRedesignView({
   openDishCard,
   openPreviewDishCard,
   readOnly = false,
+  appBlock = null,
 }) {
   useFullBleedLayout();
+  // Показ блока приложения пишется один раз за просмотр меню этого ресторана.
+  const appBlockSeen = useRef(null);
 
   const [isUpdateKbjuOpen, setIsUpdateKbjuOpen] = useState(false);
   const [guideStep, setGuideStep] = useState(() => getInitialGuideStep(readOnly));
@@ -666,7 +671,16 @@ export default function MenuRedesignView({
             </div>
           ) : (groupedDishes.length || plainNoData.length) ? (
             <>
-              {groupedDishes.map((section, sectionIndex) => (
+              {groupedDishes.map((section, sectionIndex) => {
+              // Место блока считается по всему показанному списку, а не внутри категории.
+              const dishesBefore = groupedDishes.slice(0, sectionIndex).reduce((sum, item) => sum + item.dishes.length, 0);
+              const appBlockAfter = appBlock && !readOnly
+                ? appBlockIndex(groupedDishes.reduce((sum, item) => sum + item.dishes.length, 0))
+                : null;
+              const withAppBlock = (node, dishIndex) => (dishesBefore + dishIndex === appBlockAfter
+                ? [node, <AppMenuBlock key="app-block" slug={slug} seen={appBlockSeen} {...appBlock} />]
+                : node);
+              return (
               <div key={section.name}>
                 <div className="rsm2-section__head">
                   <div className="rsm2-section__heading">
@@ -691,9 +705,9 @@ export default function MenuRedesignView({
                   {section.dishes.map((dish, dishIndex) => {
                     const isFreeAccess = freeDishKeys.has(buildDishAccessKey(dish));
                     if (dish.isEstimate) {
-                      return <PlainOfferTile key={`${section.name}-${dish.id}`} dish={dish} isFreeAccess={isFreeAccess} readOnly={readOnly} />;
+                      return withAppBlock(<PlainOfferTile key={`${section.name}-${dish.id}`} dish={dish} isFreeAccess={isFreeAccess} readOnly={readOnly} />, dishIndex);
                     }
-                    return (
+                    return withAppBlock((
                       <DishTileV2
                         key={`${section.name}-${dish.name}`}
                         dish={dish}
@@ -706,7 +720,7 @@ export default function MenuRedesignView({
                         onGuideFavorite={guideStep === 'dish' ? advanceGuide : undefined}
                         onClick={(selectedDish) => openDish(selectedDish, isFreeAccess)}
                       />
-                    );
+                    ), dishIndex);
                   })}
                 </div>
 
@@ -714,9 +728,9 @@ export default function MenuRedesignView({
                   {section.dishes.map((dish, dishIndex) => {
                     const isFreeAccess = freeDishKeys.has(buildDishAccessKey(dish));
                     if (dish.isEstimate) {
-                      return <PlainOfferTile key={`${section.name}-${dish.id}`} dish={dish} isFreeAccess={isFreeAccess} readOnly={readOnly} compact />;
+                      return withAppBlock(<PlainOfferTile key={`${section.name}-${dish.id}`} dish={dish} isFreeAccess={isFreeAccess} readOnly={readOnly} compact />, dishIndex);
                     }
-                    return (
+                    return withAppBlock((
                       <DishRowV2
                         key={`${section.name}-${dish.name}`}
                         dish={dish}
@@ -729,11 +743,12 @@ export default function MenuRedesignView({
                         onGuideFavorite={guideStep === 'dish' ? advanceGuide : undefined}
                         onClick={(selectedDish) => openDish(selectedDish, isFreeAccess)}
                       />
-                    );
+                    ), dishIndex);
                   })}
                 </div>
               </div>
-              ))}
+              );
+              })}
               <PlainNoDataSection dishes={plainNoData} />
             </>
           ) : (
