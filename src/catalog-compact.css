@@ -11,7 +11,10 @@
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-.catalog-page::before {
+/* Фон каталога красит обёртку всей страницы. Отдельный фиксированный слой
+   внутри .catalog-page (isolation: isolate) рисовался поверх соседей без
+   позиционирования и прятал баннер приложения и подвал. */
+.app-theme:has(.catalog-page) {
   background: #fafbf8;
 }
 
@@ -805,6 +808,11 @@
   .catalog-mobile-view-toggle.is-hidden {
     opacity: 0;
     pointer-events: none;
+  }
+
+  /* Кнопка «Список / Карта» не должна накрывать ссылки подвала. */
+  .app-theme:has(.catalog-page) .site-footer {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
 
