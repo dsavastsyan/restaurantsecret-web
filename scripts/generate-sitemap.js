@@ -230,6 +230,8 @@ function writeRouteHtml(pathname, html) {
   writeFileSync(filePath, html, 'utf-8')
 }
 
+const APP_STORE_ID = '6799767816'
+
 function upsertHeadTag(html, pattern, tag) {
   if (pattern.test(html)) {
     return html.replace(pattern, tag)
@@ -291,6 +293,16 @@ function applySeoTags(baseHtml, route) {
       html,
       /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
       `<meta name="robots" content="${robots}" />`,
+    )
+  }
+
+  // Баннер Apple: адрес страницы читает приложение и открывает это заведение
+  // (в ссылке приложения те же символы slug, что и здесь).
+  if (route.appBannerSlug && /^[A-Za-z0-9_-]{1,128}$/.test(route.appBannerSlug)) {
+    html = upsertHeadTag(
+      html,
+      /<meta\s+name="apple-itunes-app"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=https://restaurantsecret.ru/restaurants/${route.appBannerSlug}/menu/" />`,
     )
   }
 
@@ -819,6 +831,7 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
         title,
         description,
         canonical: `${BASE_URL}${canonicalPath}`,
+        appBannerSlug: slug,
         schema: restaurantSchema(restaurant, dishes),
         fallbackHtml: restaurantFallback(restaurant, dishes, seo, plain),
         seoHint: {

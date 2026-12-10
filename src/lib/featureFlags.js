@@ -5,6 +5,8 @@ const GOAL_CALC_V2 = 'goal_calc_v2'
 const PLAIN_MENUS = 'plain_menus'
 // Кнопки «Заказать» и «Забронировать», pd-api lib/partner-links-flags.js.
 const PARTNER_LINKS = 'partner_links'
+// Блок «в приложение AnyEat» на странице меню, pd-api lib/site-link-flags.js.
+const SITE_APP_BLOCK = 'site_app_block'
 // A timeout caches empty flags for the whole session; staging often takes over 1.5s.
 const REQUEST_TIMEOUT_MS = 5000
 
@@ -60,4 +62,12 @@ export function isPartnerLinksEnabledForFlags(flags) {
 
 export async function isPartnerLinksEnabled() {
   return isPartnerLinksEnabledForFlags(await fetchFeatureFlags())
+}
+
+export function isSiteAppBlockEnabledForFlags(flags) {
+  return flags?.[SITE_APP_BLOCK] === true
+}
+
+export async function isSiteAppBlockEnabled() {
+  return isSiteAppBlockEnabledForFlags(await fetchFeatureFlags())
 }

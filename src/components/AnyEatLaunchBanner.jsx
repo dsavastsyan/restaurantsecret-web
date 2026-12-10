@@ -3,6 +3,8 @@ import { Rocket } from 'lucide-react'
 import { useAuth } from '@/store/auth'
 import { useSubscriptionStore } from '@/store/subscription'
 import { analytics } from '@/services/analytics'
+import { createDeferredTracker } from '@/services/deferredEvents.js'
+import { taggedStoreUrl } from '@/lib/appLinks.js'
 import { ANYEAT_SITE_URL, APP_STORE_URL, APK_URL } from '@/components/AnyEatLaunchModal'
 import './AnyEatLaunchBanner.css'
 
@@ -28,8 +30,12 @@ function trackGoal(name) {
 // The counter has no goals matching the anyeat_banner_* names above, so
 // impressions and clicks never reach a report; analytics_event keeps them
 // queryable next to the anyeat_modal_* funnel.
+const trackDeferred = createDeferredTracker({ analytics, target: typeof window === 'undefined' ? null : window })
+
 function trackBannerEvent(eventName, segment) {
-  analytics.track(eventName, { segment })
+  // Показ случается раньше ответа про cookie, поэтому его запоминаем.
+  if (eventName === 'anyeat_banner_viewed') trackDeferred(eventName, { segment })
+  else analytics.track(eventName, { segment })
 }
 
 // The CTA goes straight to the store build for the visitor's OS: App Store on
@@ -43,8 +49,10 @@ function detectIos() {
 }
 
 function getCtaUrl(isIos) {
-  if (isIos) return APP_STORE_URL
-  if (typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent || '')) return APK_URL
+  if (isIos) return taggedStoreUrl({ directUrl: APP_STORE_URL, store: 'ios', tag: 'site_banner' })
+  if (typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent || '')) {
+    return taggedStoreUrl({ directUrl: APK_URL, store: 'android', tag: 'site_banner' })
+  }
   return ANYEAT_SITE_URL
 }
 
