@@ -10,7 +10,7 @@ type Phase = "loading" | "ready" | "sending" | "done" | "already" | "invalid" | 
 
 const TEXT = {
   title: "Отписаться от рекламных писем AnyEat",
-  sub: "Письма о вашем аккаунте и подписке будут приходить как раньше",
+  sub: "Письма о Вашем аккаунте и подписке будут приходить как раньше",
   account: "Адрес",
   button: "Отписаться",
   doneTitle: "Готово",

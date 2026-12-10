@@ -114,7 +114,7 @@ const buildMenuError = (err) => {
   if (err?.code === 'captcha_cancelled' || err?.code === 'captcha_error' || err?.code === 'captcha_required') {
     return {
       kind: 'blocked',
-      message: 'Не удалось подтвердить, что вы не робот. Обновите страницу, чтобы попробовать снова.',
+      message: 'Не удалось подтвердить, что Вы не робот. Обновите страницу, чтобы попробовать снова.',
     }
   }
   return {

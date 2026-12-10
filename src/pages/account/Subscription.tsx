@@ -1219,7 +1219,7 @@ export default function AccountSubscription() {
           </p>
         )}
         {showAnnualOffer && (
-          <p className="account-panel-v2__subtitle">Сейчас у вас месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
+          <p className="account-panel-v2__subtitle">Сейчас у Вас месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
         )}
       </header>
 
@@ -1400,7 +1400,7 @@ export default function AccountSubscription() {
                           <p className="account-subscription-v2__retry-description">
                             Мы повторим списание <strong>{formatDate(statusData?.next_charge_at) ?? "в ближайшее время"}</strong>.{" "}
                             {retryPay
-                              ? "Ждать не обязательно: вы можете оплатить сейчас, в том числе другой картой."
+                              ? "Ждать не обязательно: Вы можете оплатить сейчас, в том числе другой картой."
                               : "До этого времени можно проверить карту или отменить повторную попытку."}
                           </p>
                         )}
@@ -1564,7 +1564,7 @@ export default function AccountSubscription() {
 
             <div className="subscription-cancel-modal__header">
               <h3 id="subscription-cancel-modal-title" className="subscription-cancel-modal__title">
-                Жаль, что вы уходите 😔
+                Жаль, что Вы уходите 😔
               </h3>
               <p id="subscription-cancel-modal-description" className="subscription-cancel-modal__description">
                 Что стало основной причиной? Ответ займет всего несколько секунд

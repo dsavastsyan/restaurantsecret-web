@@ -43,7 +43,7 @@ export function ConsentBlock({ auth }: { auth: EmailCodeAuth }) {
 export function LegalLine() {
   return (
     <p className="rsa-legal">
-      Продолжая, вы принимаете{" "}
+      Продолжая, Вы принимаете{" "}
       <a href="https://restaurantsecret.ru/legal" target="_blank" rel="noopener noreferrer">
         Пользовательское соглашение
       </a>
