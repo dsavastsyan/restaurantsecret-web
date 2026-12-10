@@ -92,7 +92,7 @@ export default function AnyEatLaunchModal({ embedded = false }) {
   if (!open) return null
 
   const headline = segment === 'active'
-    ? <h2 id="rs-anyeat-title"><span>Твоя подписка</span><br />уже в приложении</h2>
+    ? <h2 id="rs-anyeat-title"><span>Ваша подписка</span><br />уже в приложении</h2>
     : <h2 id="rs-anyeat-title"><span>Вся еда</span><br />в одном месте</h2>
 
   const content = (
@@ -123,7 +123,7 @@ export default function AnyEatLaunchModal({ embedded = false }) {
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.9 15.5c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm10.2 0c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zM17.3 9.8l1.7-3c.1-.2 0-.4-.2-.5-.2-.1-.4 0-.5.2l-1.7 3.1c-1.3-.6-2.8-.9-4.4-.9-1.6 0-3.1.3-4.4.9L5.1 6.5c-.1-.2-.3-.3-.5-.2-.2.1-.3.3-.2.5l1.7 3C3.2 11.5 1.3 14.1 1 17.2h22c-.3-3.1-2.2-5.7-5.7-7.4z" /></svg>
             <span><small>Для Android</small>Скачать APK</span>
           </a>
-          <small className="rs-anyeat__fine">Вместе создаём твой идеальный трекер</small>
+          <small className="rs-anyeat__fine">Вместе создаём ваш идеальный трекер</small>
         </div>
       </section>
     </div>

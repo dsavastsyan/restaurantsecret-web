@@ -100,7 +100,7 @@ const VALUE_CARDS = [
   },
   {
     title: 'Всё в одном месте',
-    description: 'Ставь цели, добавляй любимые блюда и места в избранное, веди дневник, делись с друзьями.',
+    description: 'Ставьте цели, добавляйте любимые блюда и места в избранное, ведите дневник, делитесь с друзьями.',
     icon: 'stack',
   },
 ]
@@ -509,9 +509,9 @@ export default function Landing() {
             </aside>
           )}
           <h1 className="landing-warm__hero-title">
-            Ешь вкусно,
+            Ешьте вкусно,
             <br />
-            выбирай <em className="landing-warm__hero-focus">осознанно</em>
+            выбирайте <em className="landing-warm__hero-focus">осознанно</em>
           </h1>
 
           <p className="landing-warm__hero-subtitle">
