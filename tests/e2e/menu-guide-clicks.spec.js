@@ -117,3 +117,31 @@ for (const [width, height] of [[390, 664], [360, 560]]) {
     }
   })
 }
+
+// Встроенные браузеры (Telegram) прячут свои панели при прокрутке, и окно
+// становится выше. Прокрутка в ответ на это однажды зациклилась.
+test('@smoke menu guide does not shake when scrolling changes the window height', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.addInitScript(() => {
+    localStorage.setItem('rs_consent_v1', JSON.stringify({
+      analytics: 'denied',
+      updatedAt: new Date().toISOString(),
+      policyVersion: 'cookies_v1_2026-01-16',
+    }))
+    window.__scrollCount = 0
+    let extra = 0
+    Object.defineProperty(window.visualViewport, 'height', { get: () => window.innerHeight + extra })
+    window.addEventListener('scroll', () => {
+      window.__scrollCount += 1
+      const next = window.scrollY > 150 ? 90 : 0
+      if (next === extra) return
+      extra = next
+      window.setTimeout(() => window.dispatchEvent(new Event('resize')), 50)
+    })
+  })
+  await openMenuAsNewVisitor(page)
+
+  await expect(guide(page, 'filters')).toBeInViewport({ ratio: 1 })
+  await page.waitForTimeout(2000)
+  expect(await page.evaluate(() => window.__scrollCount)).toBeLessThanOrEqual(2)
+})
