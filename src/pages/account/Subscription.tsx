@@ -571,7 +571,7 @@ export default function AccountSubscription() {
   const showRenewCheckout = (isExpired || isCanceled) && renewPlansOpen;
 
   const pageTitle = showAnnualOffer
-    ? "Сэкономь с годовым тарифом"
+    ? "Сэкономьте с годовым тарифом"
     : showRenewCheckout
       ? "Возобновить подписку"
       : isPaymentRetryScheduled
@@ -1219,7 +1219,7 @@ export default function AccountSubscription() {
           </p>
         )}
         {showAnnualOffer && (
-          <p className="account-panel-v2__subtitle">Сейчас у тебя месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
+          <p className="account-panel-v2__subtitle">Сейчас у Вас месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
         )}
       </header>
 
@@ -1400,7 +1400,7 @@ export default function AccountSubscription() {
                           <p className="account-subscription-v2__retry-description">
                             Мы повторим списание <strong>{formatDate(statusData?.next_charge_at) ?? "в ближайшее время"}</strong>.{" "}
                             {retryPay
-                              ? "Ждать не обязательно: вы можете оплатить сейчас, в том числе другой картой."
+                              ? "Ждать не обязательно: Вы можете оплатить сейчас, в том числе другой картой."
                               : "До этого времени можно проверить карту или отменить повторную попытку."}
                           </p>
                         )}

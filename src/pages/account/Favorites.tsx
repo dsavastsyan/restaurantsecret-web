@@ -238,8 +238,8 @@ export default function Favorites() {
 
                     {!loading && dishes.length === 0 && (
                         <div className="favorites-empty">
-                            <p>У вас пока нет избранных блюд.</p>
-                            <p className="muted">Отмечайте сердечком то, что вам понравилось.</p>
+                            <p>У Вас пока нет избранных блюд.</p>
+                            <p className="muted">Отмечайте сердечком то, что Вам понравилось.</p>
                         </div>
                     )}
 
@@ -276,7 +276,7 @@ export default function Favorites() {
 
                     {!loading && restaurants.length === 0 && (
                         <div className="favorites-empty">
-                            <p>У вас пока нет избранных ресторанов.</p>
+                            <p>У Вас пока нет избранных ресторанов.</p>
                             <p className="muted">Нажимайте сердечко на карточке ресторана, чтобы не потерять его.</p>
                         </div>
                     )}

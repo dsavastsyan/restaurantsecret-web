@@ -61,7 +61,7 @@ export function ConsentBanner() {
         <div className="rs-banner">
             <div className="rs-banner__inner">
                 <div className="rs-banner__content">
-                    <strong className="rs-banner__title">Мы ценим вашу приватность</strong>
+                    <strong className="rs-banner__title">Мы ценим Вашу приватность</strong>
                     <p className="rs-banner__text">
                         Мы используем cookies для улучшения работы сайта и аналитики.{" "}
                         <Link to="/privacy" className="underline hover:text-white transition-colors">

@@ -157,7 +157,7 @@ export default function PaySuccess() {
   return (
     <div className="page">
       <h1>Оплата прошла успешно</h1>
-      <p>Если вы уже завершили оплату, подтвердите подписку, чтобы снять ограничения и получить доступ к каталогу.</p>
+      <p>Если Вы уже завершили оплату, подтвердите подписку, чтобы снять ограничения и получить доступ к каталогу.</p>
       {queryMessage && <p className="err" role="alert">{queryMessage}</p>}
       {message && (
         <p className={status === 'error' ? 'err' : 'muted'} role={status === 'error' ? 'alert' : undefined}>

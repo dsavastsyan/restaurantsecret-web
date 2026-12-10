@@ -137,7 +137,7 @@ export default function Goals() {
         // State 1: No body parameters
         buttonText = 'Заполнить параметры';
         buttonAction = handleProfileClick;
-        hintText = 'Заполните Ваши параметры в Профиле, для расчета вашей нормы';
+        hintText = 'Заполните Ваши параметры в Профиле, для расчета Вашей нормы';
     } else if (isAutoCalculated) {
         // State 2: Has parameters, auto-calculated
         buttonText = 'Ввести свои значения';
@@ -147,7 +147,7 @@ export default function Goals() {
         // State 3: Has parameters, manually entered
         buttonText = 'Авто определить цели';
         buttonAction = handleAutoRecalculate;
-        hintText = 'Используются ваши цели. Можно вернуться к автоматическому расчёту.';
+        hintText = 'Используются Ваши цели. Можно вернуться к автоматическому расчёту.';
     }
 
     return (

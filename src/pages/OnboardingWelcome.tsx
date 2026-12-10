@@ -215,7 +215,7 @@ export default function OnboardingWelcomePage() {
 
           <div className="intro__form-panel">
             <form className="intro__form" onSubmit={handleSubmit}>
-              <label className="intro__field" aria-label="Как к тебе обращаться?">
+              <label className="intro__field" aria-label="Как к Вам обращаться?">
                 <svg className="intro__field-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"
@@ -234,7 +234,7 @@ export default function OnboardingWelcomePage() {
                     setName(event.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="Как к тебе обращаться?"
+                  placeholder="Как к Вам обращаться?"
                   autoComplete="given-name"
                   autoFocus={shouldAutoFocus}
                   disabled={isSubmitting || isSkipping}
