@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PD_API_BASE } from "@/config/api";
 import "./PromoLink.css";
+import { taggedStoreUrl } from "@/lib/appLinks.js";
 
 const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env;
 // Те же ссылки, что на лендинге anyeat.ru (beta.js)
@@ -149,10 +150,10 @@ function trackStore(token: string, letter: number | null, store: "ios" | "androi
 function Stores({ onClick }: { onClick: (store: "ios" | "android") => void }) {
   return (
     <div className="pl-stores">
-      <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="pl-store" onClick={() => onClick("ios")}>
+      <a href={taggedStoreUrl({ directUrl: APP_STORE_URL, store: "ios", tag: "site_promo" })} target="_blank" rel="noopener noreferrer" className="pl-store" onClick={() => onClick("ios")}>
         <img src="/assets/promo/badge_appstore.png" alt="Загрузите в App Store" width={172} height={52} />
       </a>
-      <a href={ANDROID_APK_URL} target="_blank" rel="noopener noreferrer" className="pl-store" onClick={() => onClick("android")}>
+      <a href={taggedStoreUrl({ directUrl: ANDROID_APK_URL, store: "android", tag: "site_promo" })} target="_blank" rel="noopener noreferrer" className="pl-store" onClick={() => onClick("android")}>
         <img src="/assets/promo/badge_android.png" alt="Скачать APK для Android" width={172} height={52} />
       </a>
     </div>
