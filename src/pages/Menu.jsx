@@ -28,7 +28,7 @@ import { rememberSignupMenuSlug } from '@/lib/signupMenu.js'
 import MenuOfferNotice from '@/components/MenuOfferNotice'
 import MenuRedesignView from '@/components/MenuRedesign/MenuRedesignView'
 import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
-import { isPartnerLinksEnabled, isPlainMenusEnabled } from '@/lib/featureFlags.js'
+import { isPartnerLinksEnabled, isPlainMenusEnabled, isSiteAppBlockEnabled } from '@/lib/featureFlags.js'
 import {
   plainMenuCounts,
   plainMenuToCategories,
@@ -173,8 +173,9 @@ export default function Menu({
   const city = routeSearchParams.get('city') || 'Москва'
   const navigate = useNavigate()
   const accessToken = useAuth((state) => state.accessToken)
-  const { hasActiveSub, fetchStatus } = useSubscriptionStore((state) => ({
+  const { hasActiveSub, isStatusLoaded, fetchStatus } = useSubscriptionStore((state) => ({
     hasActiveSub: state.hasActiveSub,
+    isStatusLoaded: state.isStatusLoaded,
     fetchStatus: state.fetchStatus,
   }))
   const open = useDishCardStore((state) => state.open)
@@ -287,6 +288,15 @@ export default function Menu({
     setRange(nextMenuFilters.range)
     setKbjuTab('restaurant')
   }, [city, routeFilterKey, slug])
+
+  // Блок «в приложение AnyEat»: до загрузки флага его нет.
+  const [appBlockEnabled, setAppBlockEnabled] = useState(false)
+  useEffect(() => {
+    if (previewMode) return undefined
+    let aborted = false
+    isSiteAppBlockEnabled().then((enabled) => { if (!aborted) setAppBlockEnabled(enabled) })
+    return () => { aborted = true }
+  }, [previewMode])
 
   // Fetch the menu.
   useEffect(() => {
@@ -427,6 +437,11 @@ export default function Menu({
     )
   }, [ingredientFilter.selected.length, presets, query, range, selectedCategory])
   const hasFullDishAccess = previewMode || hasActiveSub || hasQrMenuAccess(slug) || menuPass.active
+  // При поиске и фильтрах блок не показываем; строку о подписке — только после ответа о статусе.
+  const showAppBlock = appBlockEnabled && !previewMode && !hasRestrictedMenuFilters && selectedSection === 'all'
+  const appBlock = showAppBlock
+    ? { restaurantName: menu?.name?.trim() || '', subscribed: Boolean(accessToken && isStatusLoaded && hasActiveSub) }
+    : null
   const isFilteredResultsLocked = hasRestrictedMenuFilters && !hasFullDishAccess
 
   // The ingredient control only makes sense when the restaurant actually filled
@@ -762,6 +777,7 @@ export default function Menu({
       openDishCard={open}
       openPreviewDishCard={openPreview}
       readOnly={previewMode}
+      appBlock={appBlock}
     />
     <MenuOfferNotice
       offer={offerOutcome}

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { fetchRestaurantMenus, generateStaticRoutes } from '../scripts/generate-sitemap.js'
+import { applySeoTags, fetchRestaurantMenus, generateStaticRoutes } from '../scripts/generate-sitemap.js'
 
 const restaurant = { slug: 'bar', name: 'Бар', city: 'Москва', kbjuKind: 'estimated', kbjuPending: true, menuPositions: 2 }
 const menu = {
@@ -45,8 +45,23 @@ test('страница без расчёта попадает в сборку с
     assert.match(html, /<li>Борщ<\/li>/)
     assert.doesNotMatch(html, /с полным КБЖУ/)
     assert.match(html, /"plain":\{"total":2,"pending":true\}/)
+    assert.match(html, /app-argument=https:\/\/restaurantsecret\.ru\/restaurants\/bar\/menu\//)
   } finally {
     process.chdir(previous)
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('страница меню получает баннер Apple с адресом этого заведения', () => {
+  const html = applySeoTags('<html><head><title></title></head><body><div id="root"></div></body></html>', {
+    title: 't', description: 'd', canonical: 'https://restaurantsecret.ru/x/', appBannerSlug: 'varenichnaya_No1',
+  })
+  assert.match(
+    html,
+    /<meta name="apple-itunes-app" content="app-id=6799767816, app-argument=https:\/\/restaurantsecret\.ru\/restaurants\/varenichnaya_No1\/menu\/" \/>/,
+  )
+  const other = applySeoTags('<html><head><title></title></head></html>', {
+    title: 't', description: 'd', canonical: 'https://restaurantsecret.ru/x/',
+  })
+  assert.doesNotMatch(other, /apple-itunes-app/)
 })

@@ -3103,3 +3103,86 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
     text-align: left;
   }
 }
+
+/* ── Блок «в приложение AnyEat» после трёх блюд ───────────────────────────── */
+.rsm2-grid:has(> .rsm2-appblock) {
+  grid-auto-flow: row dense;
+}
+
+.rsm2-appblock {
+  grid-column: 1 / -1;
+  position: relative;
+  min-width: 0;
+  border-radius: 20px;
+  background: #25221d;
+  padding: 18px;
+  color: #f7f2e7;
+}
+
+.rsm2-appblock__label {
+  display: block;
+  margin-bottom: 9px;
+  color: #b9c398;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rsm2-appblock .rsm2-appblock__title {
+  margin: 0 0 8px;
+  color: #f7f2e7;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 25px;
+  overflow-wrap: anywhere;
+}
+
+.rsm2-appblock__text {
+  margin: 0 0 14px;
+  color: #cfc9bd;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.rsm2-appblock__sub {
+  margin: -2px 0 14px;
+  border-top: 1px solid rgba(247, 242, 231, 0.14);
+  padding-top: 11px;
+  color: #b9c398;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.rsm2-appblock__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 460px;
+  min-height: 46px;
+  box-sizing: border-box;
+  border-radius: 30px;
+  background: #f7f2e7;
+  padding: 8px 12px;
+  color: #25221d;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.rsm2-appblock__button:visited,
+.rsm2-appblock__button:hover {
+  color: #25221d;
+}
+
+.rsm2-appblock__measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+}
