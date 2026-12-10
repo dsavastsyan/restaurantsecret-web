@@ -46,33 +46,6 @@ function isGuidePassThroughClick(event) {
   return Boolean(event.target?.closest?.(GUIDE_PASS_THROUGH_SELECTOR));
 }
 
-// Запас снизу под подсказкой: у телефонных и встроенных браузеров поверх
-// нижней части страницы лежит своя панель.
-const GUIDE_BOTTOM_GAP_MOBILE = 96;
-const GUIDE_BOTTOM_GAP_DESKTOP = 16;
-const GUIDE_TOP_GAP = 12;
-
-// Пока идут подсказки, листать страницу нельзя, поэтому она сама прокручивается
-// так, чтобы подсказка и то, на что она показывает, оказались на экране.
-// `elements` идут сверху вниз: если всё не помещается, верхний не уезжает.
-function scrollGuideIntoView(elements) {
-  const rects = elements.filter(Boolean).map((element) => element.getBoundingClientRect());
-  if (!rects.length) return;
-  const viewportHeight = window.visualViewport?.height || window.innerHeight;
-  const gap = window.innerWidth <= 760 ? GUIDE_BOTTOM_GAP_MOBILE : GUIDE_BOTTOM_GAP_DESKTOP;
-  const top = Math.min(...rects.map((rect) => rect.top)) + window.scrollY;
-  const bottom = Math.max(...rects.map((rect) => rect.bottom)) + window.scrollY;
-  const target = Math.max(0, Math.min(bottom + gap - viewportHeight, top - GUIDE_TOP_GAP));
-  if (Math.abs(target - window.scrollY) > 1) window.scrollTo({ top: target, behavior: 'instant' });
-}
-
-function findVisibleTarget(selector) {
-  return Array.from(document.querySelectorAll(selector)).find((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
-  });
-}
-
 function buildDishAccessKey(dish) {
   if (dish?.id != null && dish?.id !== '') return `id:${dish.id}`;
   return `name:${String(dish?.name || '').trim().toLowerCase()}`;
@@ -998,6 +971,11 @@ function MenuGuide({ step, onDismiss, restaurantCount, cityCount }) {
       return undefined;
     }
 
+    const findVisibleTarget = (selector) => Array.from(document.querySelectorAll(selector)).find((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+
     let frameId = 0;
     const updateGeometry = () => {
       cancelAnimationFrame(frameId);
@@ -1097,6 +1075,11 @@ function MenuGuide({ step, onDismiss, restaurantCount, cityCount }) {
     }
 
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const findVisibleTarget = (selector) => Array.from(document.querySelectorAll(selector)).find((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+
     let frameId = 0;
     const updateGeometry = () => {
       cancelAnimationFrame(frameId);
@@ -1151,43 +1134,6 @@ function MenuGuide({ step, onDismiss, restaurantCount, cityCount }) {
       window.removeEventListener('load', updateGeometry);
     };
   }, [isRestaurantsStep]);
-
-  // Второй шаг сначала получает своё место (dishGuideGeometry), потом прокрутку.
-  const isPlaced = !isDishStep || Boolean(dishGuideGeometry);
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-
-    let frameId = 0;
-    const reveal = () => {
-      cancelAnimationFrame(frameId);
-      frameId = requestAnimationFrame(() => {
-        // Третий шаг показывает на меню сайта вверху страницы.
-        if (isRestaurantsStep) {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          return;
-        }
-        // Пока сердечки не найдены, карточка стоит вверху и показываем только её.
-        scrollGuideIntoView(isDishStep && isPlaced
-          ? [
-            findVisibleTarget('.rsm2-icon-btn.is-guide-target'),
-            guideRef.current,
-            findVisibleTarget('.rsm2-fav.is-guide-target'),
-          ]
-          : [guideRef.current]);
-      });
-    };
-
-    reveal();
-    // Плашка приложения и шрифты догружаются позже и сдвигают подсказку.
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
-    observer?.observe(document.body);
-    window.addEventListener('resize', reveal);
-    return () => {
-      cancelAnimationFrame(frameId);
-      observer?.disconnect();
-      window.removeEventListener('resize', reveal);
-    };
-  }, [isPlaced, isDishStep, isRestaurantsStep]);
 
   const guideStyle = isDishStep && dishGuideGeometry
     ? {
