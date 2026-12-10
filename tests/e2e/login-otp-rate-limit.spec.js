@@ -18,18 +18,21 @@ test('shows a Russian rate-limit message and locks OTP controls after 429', asyn
   })
 
   await page.goto('/login')
-  await page.getByPlaceholder('Введите email...').fill('otp-rate-limit@example.com')
-  await page.getByRole('button', { name: 'Продолжить' }).click()
+  await page.getByLabel('Ваша почта').fill('otp-rate-limit@example.com')
+  await page.getByRole('checkbox', { name: /Даю согласие/ }).check()
+  await page.getByRole('button', { name: 'Получить код' }).click()
 
-  await expect(page.getByText('Отправили код на почту')).toBeVisible()
-  await page.getByPlaceholder('Введите код').fill('000000')
-  await page.getByRole('button', { name: 'Войти' }).click()
+  await expect(page.getByText('Код отправили на')).toBeVisible()
+  const codeInput = page.getByLabel('Введите код из письма')
+  await codeInput.fill('000000')
+  const submit = page.getByRole('button', { name: 'Войти', exact: true })
+  await submit.click()
 
-  await expect(page.locator('.login__alert')).toHaveText(
+  await expect(page.getByRole('alert')).toHaveText(
     'Слишком много попыток. Попробуйте снова через 10 мин.',
   )
-  await expect(page.getByPlaceholder('Введите код')).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Войти' })).toBeDisabled()
+  await expect(codeInput).toBeDisabled()
+  await expect(submit).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Повторная отправка временно заблокирована' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Назад к email' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Не та почта?' })).toBeEnabled()
 })

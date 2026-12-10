@@ -143,7 +143,7 @@ test('@smoke landing to restaurant flow is gated by paywall', async ({ page }) =
   // Assert the user-facing paywall marker rather than an implementation CSS
   // class so a visual refactor cannot silently invalidate this smoke check.
   const lockedDishes = page.getByRole('button').filter({ hasText: 'КБЖУ и состав — по подписке' })
-  expect(await lockedDishes.count()).toBeGreaterThan(0)
+  await expect.poll(() => lockedDishes.count()).toBeGreaterThan(0)
 
   // NOTE: this used to also simulate an activated subscription (via a
   // `rs_access_state` localStorage flag + `rs-access-update` event) and
