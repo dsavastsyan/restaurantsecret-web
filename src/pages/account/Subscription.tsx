@@ -981,15 +981,11 @@ export default function AccountSubscription() {
         accessToken,
       );
       if (res?.ok) {
-        analytics.track(
-          "subscription_canceled",
-          {
-            plan: statusData?.plan || "unknown",
-            cancel_reason: selectedReason,
-            cancel_reason_details: selectedReasonDetails || undefined,
-          },
-          { ignoreConsent: true },
-        );
+        analytics.track("subscription_canceled", {
+          plan: statusData?.plan || "unknown",
+          cancel_reason: selectedReason,
+          cancel_reason_details: selectedReasonDetails || undefined,
+        });
         setIsCancelReasonOpen(false);
         await fetchStatus();
       } else {
@@ -1021,7 +1017,7 @@ export default function AccountSubscription() {
       const res = await apiPost<{ ok: boolean; error?: string }>("/api/subscriptions/resume", {}, accessToken);
       if (res?.ok) {
         forgetResumeAfterCardBind();
-        analytics.track("subscription_resumed", { plan: statusData?.plan || "unknown" }, { ignoreConsent: true });
+        analytics.track("subscription_resumed", { plan: statusData?.plan || "unknown" });
         await fetchStatus();
         return "resumed" as const;
       }
