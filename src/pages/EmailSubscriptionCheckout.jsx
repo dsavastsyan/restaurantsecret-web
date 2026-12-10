@@ -172,7 +172,7 @@ export default function EmailSubscriptionCheckout() {
                 {paymentError && <p className="email-checkout__error" role="alert">{paymentError}</p>}
                 {trial && <p className="email-checkout__check">Для проверки списания ЮKassa спишет 1 ₽ и вернёт его.</p>}
                 <p className="email-checkout__terms">
-                  Оформляя подписку, вы соглашаетесь на автоматические списания в соответствии с{' '}
+                  Оформляя подписку, Вы соглашаетесь на автоматические списания в соответствии с{' '}
                   <a href="/legal" target="_blank" rel="noopener noreferrer">Пользовательским соглашением</a>{' '}
                   и{' '}
                   <a href="/privacy" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a>.

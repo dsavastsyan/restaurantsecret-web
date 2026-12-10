@@ -382,7 +382,7 @@ export default function AccountOverview() {
 
           <article className="account-about-card" aria-labelledby="account-about-heading">
             <div className="account-about-card__header">
-              <h3 id="account-about-heading">О вас</h3>
+              <h3 id="account-about-heading">О Вас</h3>
               <div className="account-about-card__actions">
                 {saveStatus === 'saved' && <span className="text-success">Сохранено</span>}
                 {isFormDirty && (

@@ -69,7 +69,7 @@ export default function Feedback() {
     <main className="contact-page contact-page--feedback">
       <section className="feedback-hero" aria-labelledby="feedback-title">
         <p className="feedback-hero__eyebrow">Обратная связь</p>
-        <h1 className="feedback-hero__title" id="feedback-title">Мы ценим ваше мнение</h1>
+        <h1 className="feedback-hero__title" id="feedback-title">Мы ценим Ваше мнение</h1>
         <p className="feedback-hero__subtitle">
           Расскажите нам, что можно улучшить, или поделитесь своими идеями.
           <span>Мы внимательно читаем каждое сообщение.</span>
@@ -87,7 +87,7 @@ export default function Feedback() {
                   type="text"
                   value={form.name}
                   onChange={updateField('name')}
-                  placeholder="Как к вам обращаться"
+                  placeholder="Как к Вам обращаться"
                   autoComplete="name"
                 />
               </label>

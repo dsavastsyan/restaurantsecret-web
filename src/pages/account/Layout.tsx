@@ -173,8 +173,8 @@ export default function AccountLayout() {
               <div className="account-brand__copy">
                 <span className="account-brand__name">RestSecret</span>
                 <span className="account-brand__tagline">
-                  <span className="account-brand__tagline-line">Ешьте вкусно -</span>
-                  <span className="account-brand__tagline-line">выбирайте осознанно</span>
+                  <span className="account-brand__tagline-line">Ешь вкусно -</span>
+                  <span className="account-brand__tagline-line">выбирай осознанно</span>
                 </span>
               </div>
             </Link>

@@ -131,7 +131,7 @@ export function withRetryPrice(prices, offer) {
 export const STORE_SUBSCRIPTIONS = {
   app_store: {
     title: 'Подписка в App Store',
-    hint: 'Управляйте подпиской на iPhone или iPad: Настройки → ваше имя → Подписки',
+    hint: 'Управляйте подпиской на iPhone или iPad: Настройки → Ваше имя → Подписки',
     linkLabel: 'Открыть подписки',
     linkUrl: 'https://apps.apple.com/account/subscriptions',
   },
