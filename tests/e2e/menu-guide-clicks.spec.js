@@ -96,3 +96,24 @@ test('@smoke menu guide still goes through its three steps', async ({ page }) =>
   await guide(page, 'restaurants').locator('.rsm2-guide__text').first().click()
   await expect(page.locator('.rsm2-guide-scrim')).toHaveCount(0)
 })
+
+// Листать во время подсказок нельзя, поэтому каждая должна сама оказаться на экране.
+for (const [width, height] of [[390, 664], [360, 560]]) {
+  test(`menu guide cards fit a ${width}x${height} phone screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.addInitScript(() => {
+      localStorage.setItem('rs_consent_v1', JSON.stringify({
+        analytics: 'denied',
+        updatedAt: new Date().toISOString(),
+        policyVersion: 'cookies_v1_2026-01-16',
+      }))
+    })
+    await openMenuAsNewVisitor(page)
+
+    const title = page.getByRole('heading', { level: 1 })
+    for (const step of ['filters', 'dish', 'restaurants']) {
+      await expect(guide(page, step)).toBeInViewport({ ratio: 1 })
+      if (step !== 'restaurants') await title.click({ force: true })
+    }
+  })
+}
