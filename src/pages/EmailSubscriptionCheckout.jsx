@@ -85,9 +85,9 @@ export default function EmailSubscriptionCheckout() {
       } else if (error.status === 401) {
         setState({ status: 'invalid' })
       } else if (error.status === 429) {
-        setPaymentError('Слишком много попыток. Подожди несколько минут и попробуй снова.')
+        setPaymentError('Слишком много попыток. Подождите несколько минут и попробуйте снова.')
       } else {
-        setPaymentError('Не удалось открыть ЮKassa. Попробуй ещё раз или напиши в поддержку.')
+        setPaymentError('Не удалось открыть ЮKassa. Попробуйте ещё раз или напишите в поддержку.')
       }
       setPendingPlan(null)
     }
@@ -105,14 +105,14 @@ export default function EmailSubscriptionCheckout() {
         {state.status === 'invalid' && (
           <section className="email-checkout__state" role="alert">
             <h1>Ссылка больше не работает</h1>
-            <p>Она могла истечь. Напиши в поддержку, и мы поможем оформить подписку.</p>
+            <p>Она могла истечь. Напишите в поддержку, и мы поможем оформить подписку.</p>
             <a href="mailto:support@restaurantsecret.ru">Написать в поддержку</a>
           </section>
         )}
         {state.status === 'error' && (
           <section className="email-checkout__state" role="alert">
             <h1>Не удалось загрузить тарифы</h1>
-            <p>Проверь подключение и обнови страницу. Если ошибка повторится, напиши в поддержку.</p>
+            <p>Проверьте подключение и обновите страницу. Если ошибка повторится, напишите в поддержку.</p>
           </section>
         )}
 
@@ -126,11 +126,11 @@ export default function EmailSubscriptionCheckout() {
             {info.has_active_subscription ? (
               <section className="email-checkout__state" role="status">
                 <h1>Подписка уже активна</h1>
-                <p>Доступ открыт для указанного аккаунта. Войди в AnyEat на iPhone с этой же почтой.</p>
+                <p>Доступ открыт для указанного аккаунта. Войдите в AnyEat на iPhone с этой же почтой.</p>
               </section>
             ) : (
               <>
-                <h1 className="email-checkout__heading">Выбери подписку</h1>
+                <h1 className="email-checkout__heading">Выберите подписку</h1>
                 <section className="email-checkout__benefits" aria-label="Что даёт подписка">
                   <h2>Что входит в подписку</h2>
                   <ul>

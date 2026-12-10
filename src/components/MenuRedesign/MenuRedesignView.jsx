@@ -1181,7 +1181,7 @@ function MenuGuide({ step, onDismiss, restaurantCount, cityCount }) {
           </div>
           <h2 className="rsm2-guide__title">
             {isFiltersStep
-              ? 'Попробуй быстрые фильтры'
+              ? 'Попробуйте быстрые фильтры'
               : isDishStep
                 ? 'Добавляйте любимые блюда и рестораны в избранное'
                 : 'Выбирайте заранее без стресса'}

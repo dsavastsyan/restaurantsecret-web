@@ -343,8 +343,8 @@ export default function OnboardingProfilePage() {
 
         <p className="onboarding-flow__subtitle">
           {step === "step-1"
-            ? "Чтобы я был тебе полезнее, расскажи о себе"
-            : "Добавь параметры, для персонального расчета КБЖУ"}
+            ? "Чтобы я был вам полезнее, расскажите о себе"
+            : "Добавьте параметры для персонального расчета КБЖУ"}
         </p>
 
         <form className="onboarding-flow__form" onSubmit={(event) => event.preventDefault()}>

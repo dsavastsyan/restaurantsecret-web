@@ -571,7 +571,7 @@ export default function AccountSubscription() {
   const showRenewCheckout = (isExpired || isCanceled) && renewPlansOpen;
 
   const pageTitle = showAnnualOffer
-    ? "Сэкономь с годовым тарифом"
+    ? "Сэкономьте с годовым тарифом"
     : showRenewCheckout
       ? "Возобновить подписку"
       : isPaymentRetryScheduled
@@ -1219,7 +1219,7 @@ export default function AccountSubscription() {
           </p>
         )}
         {showAnnualOffer && (
-          <p className="account-panel-v2__subtitle">Сейчас у тебя месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
+          <p className="account-panel-v2__subtitle">Сейчас у вас месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
         )}
       </header>
 
@@ -1564,7 +1564,7 @@ export default function AccountSubscription() {
 
             <div className="subscription-cancel-modal__header">
               <h3 id="subscription-cancel-modal-title" className="subscription-cancel-modal__title">
-                Жаль, что Вы уходите 😔
+                Жаль, что вы уходите 😔
               </h3>
               <p id="subscription-cancel-modal-description" className="subscription-cancel-modal__description">
                 Что стало основной причиной? Ответ займет всего несколько секунд

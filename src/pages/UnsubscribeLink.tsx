@@ -10,7 +10,7 @@ type Phase = "loading" | "ready" | "sending" | "done" | "already" | "invalid" | 
 
 const TEXT = {
   title: "Отписаться от рекламных писем AnyEat",
-  sub: "Письма о твоём аккаунте и подписке будут приходить как раньше",
+  sub: "Письма о вашем аккаунте и подписке будут приходить как раньше",
   account: "Адрес",
   button: "Отписаться",
   doneTitle: "Готово",
@@ -18,9 +18,9 @@ const TEXT = {
   alreadyTitle: "Рассылка уже отключена",
   alreadyText: "Рекламных писем больше не будет",
   invalidTitle: "Ссылка недействительна",
-  invalidText: "Возможно, она устарела. Напиши нам — поможем",
+  invalidText: "Возможно, она устарела. Напишите нам — поможем",
   support: "Написать в поддержку",
-  error: "Не удалось отписаться. Попробуй ещё раз",
+  error: "Не удалось отписаться. Попробуйте ещё раз",
 };
 
 async function api(path: string, init?: RequestInit) {
