@@ -305,7 +305,7 @@ export default function HowItWorks() {
       <section className="hiw__steps" aria-labelledby="steps-title">
         <div className="hiw__section-head hiw__section-head--dark">
           <h2 id="steps-title">Три шага к понятному выбору</h2>
-          <p>Без потери времени. Открыл — нашёл — выбрал</p>
+          <p>Без потери времени. Открыли — нашли — выбрали</p>
         </div>
 
         <div className="hiw__steps-list">
