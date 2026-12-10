@@ -1,12 +1,9 @@
-import { buildSubscribeLink } from "./subscribeFlow.js";
+import { buildSubscribeLink, normalizeAppPath } from "./subscribeFlow.js";
 
 export const SUBSCRIPTION_CHECKOUT_PATH = "/account/subscription";
 export const SUBSCRIPTION_RETURN_TO_KEY = "rs_subscription_return_to";
 
-const normalizeSourcePath = (sourcePath?: string) => {
-  if (!sourcePath || !sourcePath.startsWith("/") || sourcePath.startsWith("//")) return undefined;
-  return sourcePath;
-};
+const normalizeSourcePath = (sourcePath?: string) => normalizeAppPath(sourcePath) ?? undefined;
 
 export function rememberSubscriptionReturnTo(sourcePath?: string) {
   const returnTo = normalizeSourcePath(sourcePath);

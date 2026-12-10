@@ -39,6 +39,9 @@
     "vite": "^5.4.0"
   },
   "overrides": {
-    "@mapbox/jsonlint-lines-primitives": "2.0.2"
+    "@mapbox/jsonlint-lines-primitives": "2.0.2",
+    "@sentry/bundler-plugins": {
+      "glob": "^14.0.6"
+    }
   }
 }
