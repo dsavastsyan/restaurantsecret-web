@@ -298,7 +298,7 @@ function applySeoTags(baseHtml, route) {
 
   // Баннер Apple: адрес страницы читает приложение и открывает это заведение
   // (в ссылке приложения те же символы slug, что и здесь).
-  if (route.appBannerSlug && /^[A-Za-z0-9_-]{1,80}$/.test(route.appBannerSlug)) {
+  if (route.appBannerSlug && /^[A-Za-z0-9_-]{1,128}$/.test(route.appBannerSlug)) {
     html = upsertHeadTag(
       html,
       /<meta\s+name="apple-itunes-app"\s+content="[^"]*"\s*\/?>/i,
