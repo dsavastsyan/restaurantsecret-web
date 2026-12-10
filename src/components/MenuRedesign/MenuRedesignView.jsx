@@ -51,6 +51,7 @@ function isGuidePassThroughClick(event) {
 const GUIDE_BOTTOM_GAP_MOBILE = 96;
 const GUIDE_BOTTOM_GAP_DESKTOP = 16;
 const GUIDE_TOP_GAP = 12;
+const GUIDE_SCROLL_DELAY_MS = 500;
 
 // Пока идут подсказки, листать страницу нельзя, поэтому она сама прокручивается
 // так, чтобы подсказка и то, на что она показывает, оказались на экране.
@@ -1152,41 +1153,31 @@ function MenuGuide({ step, onDismiss, restaurantCount, cityCount }) {
     };
   }, [isRestaurantsStep]);
 
-  // Второй шаг сначала получает своё место (dishGuideGeometry), потом прокрутку.
+  // Страница прокручивается ровно один раз на шаг. На изменение размера окна и
+  // сдвиги страницы не реагируем: встроенные браузеры (например, в Telegram)
+  // меняют высоту окна при прокрутке, повторная прокрутка зацикливалась и экран
+  // дрожал. Второй шаг сначала получает своё место (dishGuideGeometry).
   const isPlaced = !isDishStep || Boolean(dishGuideGeometry);
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
-    let frameId = 0;
-    const reveal = () => {
-      cancelAnimationFrame(frameId);
-      frameId = requestAnimationFrame(() => {
-        // Третий шаг показывает на меню сайта вверху страницы.
-        if (isRestaurantsStep) {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          return;
-        }
-        // Пока сердечки не найдены, карточка стоит вверху и показываем только её.
-        scrollGuideIntoView(isDishStep && isPlaced
-          ? [
-            findVisibleTarget('.rsm2-icon-btn.is-guide-target'),
-            guideRef.current,
-            findVisibleTarget('.rsm2-fav.is-guide-target'),
-          ]
-          : [guideRef.current]);
-      });
-    };
+    const timerId = window.setTimeout(() => {
+      // Третий шаг показывает на меню сайта вверху страницы.
+      if (isRestaurantsStep) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
+      // Пока сердечки не найдены, карточка стоит вверху и показываем только её.
+      scrollGuideIntoView(isDishStep && isPlaced
+        ? [
+          findVisibleTarget('.rsm2-icon-btn.is-guide-target'),
+          guideRef.current,
+          findVisibleTarget('.rsm2-fav.is-guide-target'),
+        ]
+        : [guideRef.current]);
+    }, GUIDE_SCROLL_DELAY_MS);
 
-    reveal();
-    // Плашка приложения и шрифты догружаются позже и сдвигают подсказку.
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
-    observer?.observe(document.body);
-    window.addEventListener('resize', reveal);
-    return () => {
-      cancelAnimationFrame(frameId);
-      observer?.disconnect();
-      window.removeEventListener('resize', reveal);
-    };
+    return () => window.clearTimeout(timerId);
   }, [isPlaced, isDishStep, isRestaurantsStep]);
 
   const guideStyle = isDishStep && dishGuideGeometry
