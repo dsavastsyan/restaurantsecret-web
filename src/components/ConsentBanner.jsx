@@ -45,13 +45,18 @@ export function ConsentBanner() {
         };
     }, []);
 
-    const handleAccept = () => {
-        analytics.setConsent("granted");
+    const handleAccept = async () => {
+        // Сначала сервер должен узнать о согласии, иначе он обезличит событие.
+        await analytics.setConsent("granted");
         analytics.track("cookie_banner_action", { action: "accept", source: "banner" });
     };
 
     const handleDecline = () => {
-        analytics.track("cookie_banner_action", { action: "decline", source: "banner" }, { ignoreConsent: true });
+        analytics.track(
+            "cookie_banner_action",
+            { action: "decline", source: "banner" },
+            { countWithoutConsent: true },
+        );
         analytics.setConsent("denied");
     };
 
