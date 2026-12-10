@@ -162,7 +162,8 @@ function AppRoutes({ onReady }) {
             <Route path="search" element={<Search />} />
             <Route path="favorites" element={<div>TODO: Favorites</div>} />
             <Route path="profile" element={<div>TODO: Profile</div>} />
-            <Route path="*" element={<Navigate to="catalog" replace />} />
+            {/* Только полный путь: внутри `*` относительный адрес в react-router 7 дописывается к неизвестному пути и зацикливает редирект. */}
+            <Route path="*" element={<Navigate to="/app/catalog" replace />} />
           </Route>
 
           {/* Легаси-ссылки */}
@@ -287,7 +288,9 @@ export default function Router({ children, onReady, onRouteStart }) {
   const RouterImpl = inTelegram ? HashRouter : BrowserRouter
 
   return (
-    <RouterImpl>
+    // useTransitions={false}: с переходами React старая страница держится, пока грузится код новой,
+    // и заставка (RouteSplashController) появляется только после загрузки, а клик выглядит мёртвым.
+    <RouterImpl useTransitions={false}>
       <RouteSplashController onRouteStart={onRouteStart} />
       <MetrikaRouteTracker />
       <AppRoutes onReady={onReady} />
