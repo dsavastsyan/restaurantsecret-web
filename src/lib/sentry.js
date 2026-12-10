@@ -4,6 +4,7 @@ import {
     ASSET_RECOVERY_ACTIVE_FLAG,
     isAssetPreloadErrorEvent,
 } from "@/lib/assetRecovery";
+import { scrubEvent, SENTRY_PRIVACY_OPTIONS } from "@/lib/sentryScrub";
 
 // Sentry DSNs are meant to ship in client bundles — they only let this project
 // receive events, not read anything back — so it's fine as a plain literal
@@ -14,6 +15,7 @@ export function initSentry() {
     Sentry.init({
         dsn: SENTRY_DSN,
         environment: IS_PREVIEW ? "preview" : "production",
+        ...SENTRY_PRIVACY_OPTIONS,
         beforeSend(event) {
             // Vite emits these when a tab has an old app shell while a deploy
             // has already removed its hashed chunks. assetRecovery handles the
@@ -26,7 +28,7 @@ export function initSentry() {
             ) {
                 return null;
             }
-            return event;
+            return scrubEvent(event);
         },
         // Preview builds still report crashes (catching bugs before they
         // reach prod is the point), just tagged separately so a flood of
