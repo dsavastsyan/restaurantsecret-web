@@ -3768,20 +3768,6 @@ html[data-rs-theme="night"] .navbar.navbar--guest .navbar__brand--guest {
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
-/* Тёплый амбиентный фон, на котором работает стекло */
-.catalog-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(900px 520px at 4% -12%, rgba(233, 214, 186, 0.55), transparent 62%),
-    radial-gradient(820px 500px at 99% -6%, rgba(238, 219, 191, 0.6), transparent 64%),
-    radial-gradient(700px 460px at 50% 108%, rgba(232, 216, 192, 0.45), transparent 64%),
-    linear-gradient(180deg, #fdfaf5 0%, #f5efe5 100%);
-}
-
 .catalog-heading {
   display: block;
   min-height: auto;
