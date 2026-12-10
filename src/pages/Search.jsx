@@ -213,7 +213,7 @@ export default function Search() {
         },
         accessTokenOrUndefined,
       )
-      toast.success('Спасибо, ваш запрос принят!')
+      toast.success('Спасибо, Ваш запрос принят!')
       analytics.track('search_restaurant_suggestion_submitted', {
         selected_city: selectedCity,
         query: trimmedQuery,
@@ -246,7 +246,7 @@ export default function Search() {
           Найдите любимые рестораны
           <span>и блюда</span>
         </h1>
-        <p className="search-page__hint">Ищите рестораны и блюда с учетом состава, КБЖУ и ваших целей</p>
+        <p className="search-page__hint">Ищите рестораны и блюда с учетом состава, КБЖУ и Ваших целей</p>
       </div>
 
       <div className="search-page__city-context">

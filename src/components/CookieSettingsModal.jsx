@@ -55,7 +55,7 @@ export function CookieSettingsModal({ isOpen, onClose }) {
                         <div className="rs-modal__item-info">
                             <h3 className="rs-modal__item-label">Аналитика</h3>
                             <p className="rs-modal__item-desc">
-                                Помогают нам понимать, как вы используете сайт, чтобы улучшать его. Мы собираем только анонимные данные.
+                                Помогают нам понимать, как Вы используете сайт, чтобы улучшать его. Мы собираем только анонимные данные.
                             </p>
                         </div>
                         <label className="rs-toggle">

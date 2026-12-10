@@ -343,7 +343,7 @@ export default function OnboardingProfilePage() {
 
         <p className="onboarding-flow__subtitle">
           {step === "step-1"
-            ? "Чтобы я был вам полезнее, расскажите о себе"
+            ? "Чтобы я был Вам полезнее, расскажите о себе"
             : "Добавьте параметры для персонального расчета КБЖУ"}
         </p>
 

@@ -61,7 +61,7 @@ export function solveCaptcha(sitekey) {
           'background:#fdf8f1;border-radius:16px;padding:24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center;font-family:inherit;'
 
         const title = document.createElement('p')
-        title.textContent = 'Подтвердите, что вы не робот'
+        title.textContent = 'Подтвердите, что Вы не робот'
         title.style.cssText = 'margin:0 0 16px;font-size:15px;font-weight:600;color:#2a2118;'
         card.appendChild(title)
 

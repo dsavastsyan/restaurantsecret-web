@@ -95,7 +95,7 @@ const VALUE_CARDS = [
   },
   {
     title: 'Цели без компромиссов',
-    description: 'Выбирайте меню под вашу норму по фильтрам в 2 клика.',
+    description: 'Выбирайте меню под Вашу норму по фильтрам в 2 клика.',
     icon: 'target',
   },
   {
@@ -509,13 +509,13 @@ export default function Landing() {
             </aside>
           )}
           <h1 className="landing-warm__hero-title">
-            Ешьте вкусно,
+            Ешь вкусно,
             <br />
-            выбирайте <em className="landing-warm__hero-focus">осознанно</em>
+            выбирай <em className="landing-warm__hero-focus">осознанно</em>
           </h1>
 
           <p className="landing-warm__hero-subtitle">
-            Все меню ресторанов с КБЖУ и составом блюд - выбирайте то, что подходит именно вам
+            Все меню ресторанов с КБЖУ и составом блюд - выбирайте то, что подходит именно Вам
           </p>
 
           <div className="landing-warm__search-shell">
