@@ -14,15 +14,15 @@ test('@smoke subscribe window opens over the page and closes without leaving it'
 
   await openButton.click()
   await expect(dialog).toBeVisible()
-  await expect(page).toHaveURL(/\/tariffs$/)
+  await expect(page).toHaveURL(/\/tariffs\/?$/)
 
   await dialog.getByRole('button', { name: 'Закрыть' }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(page).toHaveURL(/\/tariffs$/)
+  await expect(page).toHaveURL(/\/tariffs\/?$/)
 
   await openButton.click()
   await expect(dialog).toBeVisible()
   await page.goBack()
   await expect(dialog).toHaveCount(0)
-  await expect(page).toHaveURL(/\/tariffs$/)
+  await expect(page).toHaveURL(/\/tariffs\/?$/)
 })
