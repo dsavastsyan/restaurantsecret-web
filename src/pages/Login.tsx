@@ -7,13 +7,8 @@ import { useEmailCodeAuth } from "@/hooks/useEmailCodeAuth";
 import { rememberSubscriptionReturnTo, SUBSCRIPTION_CHECKOUT_PATH } from "@/lib/subscriptionCta";
 import { useSubscriptionStore, selectFetchStatus } from "@/store/subscription";
 import { CodeStep, EmailStep } from "@/components/auth/EmailCodeSteps";
+import { normalizeAppPath } from "@/lib/subscribeFlow.js";
 import loginArt from "@/assets/login/login-art-app.jpg";
-
-const normalizeAppPath = (value: unknown) => {
-  if (typeof value !== "string") return null;
-  if (!value.startsWith("/") || value.startsWith("//")) return null;
-  return value;
-};
 
 const toPathFromLocationState = (value: unknown) => {
   if (value && typeof value === "object" && "pathname" in value) {
