@@ -25,6 +25,8 @@ test('страница соглашения — готовый документ 
   assert.ok(html.includes('<link rel="canonical" href="https://restaurantsecret.ru/legal/" />'))
   assert.ok(html.includes('href="/assets/index-DvCb2_l3.css"'))
   assert.ok(html.includes('<h1>Условия</h1>'))
+  assert.ok(!html.includes('favicon.svg'), 'favicon.svg весит 1,4 МБ: на него не ссылаемся')
+  assert.ok(html.includes('href="/favicon-96x96.png"'))
   assert.ok(html.includes('<a class="sl-brand" href="/">RestaurantSecret</a>'))
 })
 
