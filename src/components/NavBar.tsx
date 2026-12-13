@@ -6,6 +6,7 @@ import { readIsReturningUser, useAuth } from "@/store/auth";
 import { useSubscriptionStore } from "@/store/subscription";
 
 import AccountButton from "./AccountButton";
+import GuestEntryButton from "./GuestEntryButton";
 import kbjuCopy from "./kbju/copy.ru.json";
 import HomeIcon from "./HomeIcon";
 
@@ -16,6 +17,8 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
     isSubscriptionStatusLoaded: state.isStatusLoaded,
   }));
   const isReturningUser = readIsReturningUser();
+  // Вошёл, подписки нет: на телефоне вместо двух кнопок одна «Личный кабинет»
+  const noSubscription = isSubscriptionStatusLoaded && !showAccountAction;
   const location = useLocation();
   const navigate = useNavigate();
   const isLoginPage = location.pathname === "/login";
@@ -96,11 +99,12 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
                       <Link
                         to={subscriptionCheckoutLink.to}
                         state={subscriptionCheckoutLink.state}
-                        className="navbar__trial-link"
+                        className="navbar__trial-link rs-hide-mobile"
                         onClick={() => analytics.track("cta_clicked", { location: "nav", text: "Попробовать бесплатно" })}
                       >
                         Попробовать бесплатно
                       </Link>
+                      <GuestEntryButton className="navbar__trial-link rs-show-mobile" />
                     </>
                   )}
                 </div>
@@ -108,12 +112,17 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
             ) : (
               <div className="navbar__guest-actions">
                 {/* Вход в кабинет есть всегда: и без подписки, и с истёкшей */}
-                <AccountButton />
-                {!showAccountAction && isSubscriptionStatusLoaded && (
+                <AccountButton className={noSubscription ? "rs-hide-mobile" : undefined} />
+                {noSubscription && (
+                  <Link to="/account" className="navbar__trial-link rs-show-mobile">
+                    Личный кабинет
+                  </Link>
+                )}
+                {noSubscription && (
                   <Link
                     to={subscriptionCheckoutLink.to}
                     state={subscriptionCheckoutLink.state}
-                    className="navbar__trial-link"
+                    className="navbar__trial-link rs-hide-mobile"
                     onClick={() => analytics.track("cta_clicked", { location: "nav", text: "Попробовать бесплатно" })}
                   >
                     Попробовать бесплатно
@@ -159,7 +168,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
             <Link
               to={subscriptionCheckoutLink.to}
               state={subscriptionCheckoutLink.state}
-              className="navbar__trial-link"
+              className="navbar__trial-link rs-hide-mobile"
               onClick={() => analytics.track("cta_clicked", { location: "nav", text: "Попробовать бесплатно" })}
             >
               Попробовать бесплатно

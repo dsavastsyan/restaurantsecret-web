@@ -28884,3 +28884,92 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
     font-size: 11px;
   }
 }
+
+/* Шапка на телефоне: одна кнопка вместо двух (GuestEntryButton) и «Личный кабинет» для вошедшего без подписки. */
+@media (max-width: 768px) {
+  .rs-hide-mobile {
+    display: none !important;
+  }
+
+  .rs-show-mobile {
+    display: inline-flex !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .rs-show-mobile {
+    display: none !important;
+  }
+}
+
+.rs-entry__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 96px 16px 16px;
+  background: rgba(37, 34, 29, 0.45);
+}
+
+.rs-entry__sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 360px);
+  padding: 44px 20px 20px;
+  border-radius: 24px;
+  background: #fffdf8;
+  box-shadow: 0 24px 60px rgba(37, 34, 29, 0.28);
+}
+
+.rs-entry__close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: #6b655a;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rs-entry__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 600 16px/1.2 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  text-align: center;
+  text-decoration: none !important;
+}
+
+.rs-entry__btn--primary,
+.rs-entry__btn--primary:visited,
+.rs-entry__btn--primary:hover {
+  background: #25221d;
+  color: #fff !important;
+}
+
+.rs-entry__btn--secondary,
+.rs-entry__btn--secondary:visited,
+.rs-entry__btn--secondary:hover {
+  background: #fff;
+  border: 1.5px solid #d9d2c3;
+  color: #25221d !important;
+}
+
+button.navbar__trial-link,
+button.landing-warm__nav-cta,
+button.tariffs-nav__cta {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}

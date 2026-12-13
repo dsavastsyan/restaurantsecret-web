@@ -5,6 +5,7 @@ import BotanicDecor from '@/components/BotanicDecor'
 import CityMapBackground from '@/components/CityMapBackground'
 import SearchInput from '@/components/SearchInput'
 import { CookieSettingsModal } from '@/components/CookieSettingsModal'
+import GuestEntryButton from '@/components/GuestEntryButton'
 import PublicAccountLink from '@/components/PublicAccountLink'
 import TelegramFooterLink from '@/components/TelegramFooterLink'
 import { getLandingStats, getRestaurants, postSuggest } from '@/lib/api'
@@ -450,7 +451,8 @@ export default function Landing() {
             ) : (
               <>
                 {/* Вошедшему без подписки вход в кабинет нужен всегда, рядом с пробным периодом */}
-                {accessToken && <PublicAccountLink className="landing-warm__login-link" />}
+                {accessToken && <PublicAccountLink className="landing-warm__login-link rs-hide-mobile" />}
+                {accessToken && <PublicAccountLink className="landing-warm__nav-cta rs-show-mobile" />}
                 {!accessToken && !isReturningUser && (
                   <Link
                     to="/login"
@@ -460,11 +462,12 @@ export default function Landing() {
                     Войти
                   </Link>
                 )}
+                {!accessToken && !isReturningUser && <GuestEntryButton className="landing-warm__nav-cta rs-show-mobile" />}
                 {showTrialAction && (
                   <Link
                     to={isReturningUser ? '/login' : subscriptionCheckoutLink.to}
                     state={isReturningUser ? { from: location.pathname + location.search } : subscriptionCheckoutLink.state}
-                    className="landing-warm__nav-cta"
+                    className={isReturningUser ? "landing-warm__nav-cta" : "landing-warm__nav-cta rs-hide-mobile"}
                     onClick={() => analytics.track('cta_clicked', { location: 'nav', text: isReturningUser ? 'Войти' : 'Попробовать бесплатно' })}
                   >
                     {isReturningUser ? 'Войти' : 'Попробовать бесплатно'}

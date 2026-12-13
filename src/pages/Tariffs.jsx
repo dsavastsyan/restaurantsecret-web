@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 import Footer from '@/components/Footer'
 import HomeIcon from '@/components/HomeIcon'
+import GuestEntryButton from '@/components/GuestEntryButton'
 import PublicAccountLink from '@/components/PublicAccountLink'
 import { analytics } from '@/services/analytics'
 import { readIsReturningUser, useAuth } from '@/store/auth'
@@ -85,7 +86,8 @@ export default function Tariffs() {
           ) : (
             <>
               {/* Вошедшему без подписки вход в кабинет нужен всегда, рядом с пробным периодом */}
-              {accessToken && <PublicAccountLink className="tariffs-nav__login-link" />}
+              {accessToken && <PublicAccountLink className="tariffs-nav__login-link rs-hide-mobile" />}
+              {accessToken && <PublicAccountLink className="tariffs-nav__cta rs-show-mobile" />}
               {!accessToken && !isReturningUser && (
                 <Link
                   to="/login"
@@ -95,11 +97,12 @@ export default function Tariffs() {
                   Войти
                 </Link>
               )}
+              {!accessToken && !isReturningUser && <GuestEntryButton className="tariffs-nav__cta rs-show-mobile" />}
               {showTrialAction && (
                 <Link
                   to={isReturningUser ? '/login' : subscriptionCheckoutLink.to}
                   state={isReturningUser ? { from: location.pathname + location.search } : subscriptionCheckoutLink.state}
-                  className="tariffs-nav__cta"
+                  className={isReturningUser ? "tariffs-nav__cta" : "tariffs-nav__cta rs-hide-mobile"}
                   onClick={handleTrialClick}
                 >
                   {isReturningUser ? 'Войти' : 'Попробовать бесплатно'}
