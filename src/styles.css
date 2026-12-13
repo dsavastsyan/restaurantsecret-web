@@ -28958,12 +28958,20 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
   cursor: pointer;
 }
 
-.rs-entry__logo {
-  width: 44px;
-  height: 44px;
+.rs-entry__logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   margin-top: 6px;
-  border-radius: 12px;
+}
+
+.rs-entry__logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
   object-fit: cover;
+  box-shadow: 0 2px 8px rgba(60, 50, 30, 0.12);
 }
 
 .rs-entry__title {

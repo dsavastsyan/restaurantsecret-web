@@ -32,5 +32,6 @@ test('окошко выбора ведёт в окно триала и на вх
   assert.match(source, /to="\/login"/)
   assert.match(source, /Попробовать бесплатно/)
   assert.match(source, /Уже есть аккаунт\?/)
-  assert.match(source, /Откройте RestaurantSecret/)
+  assert.match(source, /Откройте RestaurantSecret и AnyEat/)
+  assert.match(source, /anyeat-icon-120\.png/)
 })
