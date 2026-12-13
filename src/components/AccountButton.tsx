@@ -10,9 +10,9 @@ import { Link } from 'react-router-dom';
  * - Icon color: .account-button__inner color (#2F5D4A)
  * - Size: Responsive (36px on mobile, 40px on desktop) via CSS
  */
-export default function AccountButton() {
+export default function AccountButton({ className = '' }: { className?: string }) {
     return (
-        <Link to="/account" className="nav-account-button" aria-label="Личный кабинет">
+        <Link to="/account" className={`nav-account-button ${className}`.trim()} aria-label="Личный кабинет">
             <div className="nav-account-button__inner">
                 <svg
                     viewBox="0 0 24 24"
