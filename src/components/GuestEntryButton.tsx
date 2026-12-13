@@ -53,16 +53,22 @@ export default function GuestEntryButton({ className }: Props) {
               className="rs-entry__sheet"
               role="dialog"
               aria-modal="true"
-              aria-label="Вход"
+              aria-labelledby="rs-entry-title"
               onClick={(event) => event.stopPropagation()}
             >
+              <span className="rs-entry__grab" aria-hidden="true" />
               <button type="button" className="rs-entry__close" onClick={close} aria-label="Закрыть">
                 ×
               </button>
+              <img className="rs-entry__logo" src="/assets/logo-64.png" width="44" height="44" alt="" aria-hidden="true" />
+              <h2 className="rs-entry__title" id="rs-entry-title">
+                Откройте RestaurantSecret
+              </h2>
+              <p className="rs-entry__text">3 дня бесплатно: весь каталог и дневник</p>
               <Link
                 to={trialLink.to}
                 state={trialLink.state}
-                className="rs-entry__btn rs-entry__btn--primary"
+                className="rs-entry__primary"
                 onClick={() => {
                   analytics.track("cta_clicked", { location: "nav_entry", text: "Попробовать бесплатно" });
                   close();
@@ -70,17 +76,19 @@ export default function GuestEntryButton({ className }: Props) {
               >
                 Попробовать бесплатно
               </Link>
-              <Link
-                to="/login"
-                state={{ from: currentPath }}
-                className="rs-entry__btn rs-entry__btn--secondary"
-                onClick={() => {
-                  analytics.track("cta_clicked", { location: "nav_entry", text: "Войти" });
-                  close();
-                }}
-              >
-                Уже есть аккаунт? Войти
-              </Link>
+              <p className="rs-entry__login">
+                Уже есть аккаунт?{" "}
+                <Link
+                  to="/login"
+                  state={{ from: currentPath }}
+                  onClick={() => {
+                    analytics.track("cta_clicked", { location: "nav_entry", text: "Войти" });
+                    close();
+                  }}
+                >
+                  Войти
+                </Link>
+              </p>
             </div>
           </div>,
           document.body,
