@@ -84,6 +84,8 @@ export default function Tariffs() {
             <PublicAccountLink className="tariffs-nav__cta" />
           ) : (
             <>
+              {/* Вошедшему без подписки вход в кабинет нужен всегда, рядом с пробным периодом */}
+              {accessToken && <PublicAccountLink className="tariffs-nav__login-link" />}
               {!accessToken && !isReturningUser && (
                 <Link
                   to="/login"

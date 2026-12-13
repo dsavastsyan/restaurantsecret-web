@@ -449,6 +449,8 @@ export default function Landing() {
               <PublicAccountLink className="landing-warm__nav-cta" />
             ) : (
               <>
+                {/* Вошедшему без подписки вход в кабинет нужен всегда, рядом с пробным периодом */}
+                {accessToken && <PublicAccountLink className="landing-warm__login-link" />}
                 {!accessToken && !isReturningUser && (
                   <Link
                     to="/login"

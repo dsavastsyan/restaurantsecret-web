@@ -107,19 +107,17 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
               )
             ) : (
               <div className="navbar__guest-actions">
-                {showAccountAction ? (
-                  <AccountButton />
-                ) : (
-                  isSubscriptionStatusLoaded && (
-                    <Link
-                      to={subscriptionCheckoutLink.to}
-                      state={subscriptionCheckoutLink.state}
-                      className="navbar__trial-link"
-                      onClick={() => analytics.track("cta_clicked", { location: "nav", text: "Попробовать бесплатно" })}
-                    >
-                      Попробовать бесплатно
-                    </Link>
-                  )
+                {/* Вход в кабинет есть всегда: и без подписки, и с истёкшей */}
+                <AccountButton />
+                {!showAccountAction && isSubscriptionStatusLoaded && (
+                  <Link
+                    to={subscriptionCheckoutLink.to}
+                    state={subscriptionCheckoutLink.state}
+                    className="navbar__trial-link"
+                    onClick={() => analytics.track("cta_clicked", { location: "nav", text: "Попробовать бесплатно" })}
+                  >
+                    Попробовать бесплатно
+                  </Link>
                 )}
               </div>
             )}
@@ -154,7 +152,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
         </Link>
 
         <div className="navbar__right">
-          {token && showAccountAction && !location.pathname.startsWith("/account") && !isOnboardingPage && (
+          {token && !location.pathname.startsWith("/account") && !isOnboardingPage && (
             <AccountButton />
           )}
           {token && isSubscriptionStatusLoaded && !showAccountAction && !isOnboardingPage && (
