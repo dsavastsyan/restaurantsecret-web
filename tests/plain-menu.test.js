@@ -13,7 +13,9 @@ import {
   plainWeightText,
   resolvePlainView,
   plainMenuNotice,
+  splitPlainDrinks,
 } from '../src/lib/plainMenu.js'
+import { flattenMenuDishes, formatDishPriceRub } from '../src/lib/nutrition.js'
 
 const hachapuri = {
   id: 'pofr_11',
@@ -138,4 +140,59 @@ test('меню без расчёта обещает КБЖУ, а меню без
   assert.equal(plainMenuNotice({ estimated: 0, pending: 1 }), 'Ресторан не поделился КБЖУ. Мы рассчитываем их и скоро добавим')
   assert.match(plainMenuNotice({ estimated: 3, pending: 1 }), /Для части блюд КБЖУ уже рассчитаны/)
   assert.match(plainMenuNotice({ estimated: 3, pending: 0 }), /посчитали его по составу/)
+})
+
+// Два меню у ресторана (13.12.2026, задача №119).
+test('цена из обычного меню у КБЖУ-блюда с уверенной парой', () => {
+  const menu = {
+    categories: [{
+      name: 'Супы',
+      dishes: [
+        { id: 1, name: 'Борщ', kcal: 300, plainOffer: { id: 'pofr_1', price_rub: 990, price_from: false, source: 'plain_menu' } },
+        { id: 2, name: 'Пицца', kcal: 800, plainOffer: { id: 'pofr_2', price_rub: 700, price_from: true, source: 'plain_menu' } },
+        { id: 3, name: 'Бургер', kcal: 900 },
+        { id: 4, name: 'Салат', kcal: 200, price: 450, plainOffer: { price_rub: 999 } },
+      ],
+    }],
+  }
+  const [borsch, pizza, burger, salad] = flattenMenuDishes(menu)
+  assert.equal(formatDishPriceRub(borsch), '990 ₽')
+  assert.equal(formatDishPriceRub(pizza), 'от 700 ₽')
+  assert.equal(formatDishPriceRub(burger), null)
+  assert.equal(formatDishPriceRub(salad), '450 ₽')
+})
+
+test('напитки вкладки «По составу» уходят в отдельную группу, еда остаётся', () => {
+  const drink = (id, section, extra = {}) => ({ ...whisky, id, section, is_drink: true, ...extra })
+  const tab = {
+    sections: [
+      { title: 'Закуски', items: [{ ...hachapuri, is_drink: false }] },
+      { title: 'Кофе', items: [drink('pofr_21', 'Кофе'), drink('pofr_22', 'Кофе')] },
+      { title: 'Чай', items: [drink('pofr_23', 'Чай')] },
+    ],
+    no_data: [
+      { ...mangal, is_drink: false },
+      { ...mangal, id: 'pofr_24', name: 'Чай в чайнике', section: 'Чай', is_drink: true },
+    ],
+    counts: { total: 6, estimated: 4, no_data: 2, drinks: 4 },
+  }
+  const { food, drinkGroups, drinkCount } = splitPlainDrinks(tab)
+  assert.deepEqual(food.sections.map((section) => section.title), ['Закуски'])
+  assert.equal(food.no_data.length, 1)
+  assert.equal(food.counts, undefined)
+  assert.deepEqual(drinkGroups.map((group) => [group.title, group.dishes.length]), [['Кофе', 2], ['Чай', 2]])
+  assert.equal(drinkCount, 4)
+  assert.equal(drinkGroups[1].dishes[1].noData, true)
+  assert.equal(drinkGroups[1].dishes[0].isEstimate, true)
+
+  const view = resolvePlainView({ kbjuKind: 'restaurant', estimatedTab: tab }, 'estimated')
+  assert.equal(view.drinkCount, 4)
+  assert.equal(view.tabs.estimatedCount, 6)
+  assert.equal(resolvePlainView({ kbjuKind: 'restaurant', estimatedTab: tab }, 'restaurant').drinkGroups, undefined)
+})
+
+test('меню без напитков во вкладке не получает пустую группу', () => {
+  const { drinkGroups, drinkCount } = splitPlainDrinks(plainMenu)
+  assert.deepEqual(drinkGroups, [])
+  assert.equal(drinkCount, 0)
 })

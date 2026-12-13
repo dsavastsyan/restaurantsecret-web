@@ -242,6 +242,11 @@ function readNutritionValue(dish, directPaths, tokens) {
 // Enrich a dish object with normalized nutrition fields and the category it
 // belongs to.
 export function normalizeDish(dish = {}, categoryName) {
+  // Цена из обычного меню ресторана у КБЖУ-блюда с уверенной парой: `plainOffer`
+  // (сервер отдаёт его только при флаге plain_menus). Собственная цена блюда главнее.
+  const ownPrice = readNumber(dish, PRICE_PATHS)
+  const offerPrice = parseNumber(dish?.plainOffer?.price_rub)
+  const price = Number.isFinite(ownPrice) ? ownPrice : (offerPrice > 0 ? offerPrice : NaN)
   return {
     ...dish,
     category: categoryName,
@@ -250,7 +255,8 @@ export function normalizeDish(dish = {}, categoryName) {
     fat: readNutritionValue(dish, FAT_PATHS, FAT_TOKENS),
     carbs: readNutritionValue(dish, CARB_PATHS, CARB_TOKENS),
     weight: readNumber(dish, WEIGHT_PATHS),
-    price: readNumber(dish, PRICE_PATHS)
+    price,
+    priceFrom: dish?.priceFrom ?? Boolean(dish?.plainOffer?.price_from),
   }
 }
 
@@ -311,6 +317,13 @@ export function formatPriceRub(value) {
   if (!Number.isFinite(value)) return null
   if (value <= 0) return null
   return `${Math.round(value).toLocaleString('ru-RU')} ₽`
+}
+
+// Цена блюда для карточки: «650 ₽», у блюда с несколькими размерами «от 650 ₽».
+export function formatDishPriceRub(dish) {
+  const price = formatPriceRub(dish?.price)
+  if (!price) return null
+  return dish?.priceFrom ? `от ${price}` : price
 }
 
 // Format the portion size shown on a dish card. The API exposes `portion_g`

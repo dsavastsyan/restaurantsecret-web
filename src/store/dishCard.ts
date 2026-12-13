@@ -12,6 +12,11 @@ type DishCardDraft = {
   restaurantSlug: string;
   restaurantName?: string;
   isFreeAccess?: boolean;
+  // Что страница меню уже знает о блюде. Карточка перечитывает меню без `plain=1`,
+  // поэтому цена и состав из обычного меню ресторана приходят отсюда.
+  plainOffer?: { price_rub?: number | string | null; price_from?: boolean } | null;
+  composition?: string | null;
+  compositionSource?: string | null;
 };
 
 type DishCardData = {
@@ -26,7 +31,9 @@ type DishCardData = {
   fats_g?: number | null;
   carbs_g?: number | null;
   price?: number | null;
+  priceFrom?: boolean;
   composition_text?: string | null;
+  compositionSource?: string | null;
   allergensList: string[];
   weight?: number | null;
   menuCapturedAtLabel?: string;
@@ -224,6 +231,26 @@ const buildDishAccessKey = (dish: Record<string, unknown>) => {
   return `name:${String(dish?.name || "").trim().toLowerCase()}`;
 };
 
+// Цена и состав из обычного меню ресторана добавляются к блюду, только если в ответе
+// сервера их нет: собственные данные блюда главнее.
+const withPlainOffer = (dish: Record<string, unknown>, draft: DishCardDraft) => {
+  const merged: Record<string, unknown> = { ...dish };
+  const offerPrice = parseNumeric(draft.plainOffer?.price_rub);
+  if (merged.price == null || !Number.isFinite(Number(merged.price))) {
+    if (offerPrice !== null && offerPrice > 0) {
+      merged.price = offerPrice;
+      merged.priceFrom = Boolean(draft.plainOffer?.price_from);
+    }
+  }
+  const hasComposition = [merged.composition_text, merged.composition, merged.ingredients, merged.description]
+    .some((value) => typeof value === "string" && value.trim().length > 0);
+  if (!hasComposition && draft.composition && draft.compositionSource === "plain_menu") {
+    merged.composition = draft.composition;
+    merged.compositionSource = "plain_menu";
+  }
+  return merged;
+};
+
 const resolveRestaurantName = (menu: Record<string, unknown>, draft: DishCardDraft) => {
   const restaurantFromMenu =
     (menu?.name as string) ||
@@ -269,7 +296,9 @@ const deriveCardData = (
     fats_g: fats,
     carbs_g: carbs,
     price: pickNumber(dish, ["price", "price_rub", "priceRub", "cost"]),
+    priceFrom: Boolean(dish?.priceFrom),
     composition_text: composition,
+    compositionSource: composition && dish?.compositionSource === "plain_menu" ? "plain_menu" : null,
     allergensList: normalizeAllergens(dish),
     weight: pickNumber(dish, ["weight", "weight_g", "weightGrams", "portion_weight", "serving_weight", "grammage", "portion_size", "portionSize"]),
     menuCapturedAtLabel: formatMenuCapturedAt(capturedAt),
@@ -285,17 +314,18 @@ async function openDishCard(draft: DishCardDraft) {
       accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {},
     );
     const dishes = flattenMenuDishes(menu);
-    const match = findDishInMenu(dishes, draft);
+    const found = findDishInMenu(dishes, draft);
 
-    if (!match) {
+    if (!found) {
       throw new Error("Блюдо не найдено в меню ресторана");
     }
+    const match = withPlainOffer(found as Record<string, unknown>, draft);
 
     const freeDishKeys = new Set(dishes.slice(0, 3).map((dish) => buildDishAccessKey(dish)));
     const isFreeAccess = Boolean(draft.isFreeAccess) || freeDishKeys.has(buildDishAccessKey(match));
 
     const data = deriveCardData(
-      match as Record<string, unknown>,
+      match,
       draft,
       resolveRestaurantName(menu, draft),
       (menu as any)?.menuCapturedAt as string | null,

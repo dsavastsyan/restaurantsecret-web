@@ -2,7 +2,7 @@
 // Утверждённый макет: product/solutions/plain-menus/design (веб-раздел), решения 27.11:
 // бейдж «≈ примерно» только у оценок, пунктирное кольцо, штрихованная полоска БЖУ,
 // напитки — только калории, позиции без КБЖУ — серым блоком в самом конце.
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { computeMacroGeometry, formatNumeric, formatPriceRub } from '@/lib/nutrition';
 import { plainMenuNotice } from '@/lib/plainMenu';
 import { Clock } from 'lucide-react';
@@ -314,6 +314,57 @@ export function PlainNoDataSection({ dishes }) {
       <div className="rsm2-grid rsm2-mobile-only">
         {dishes.map((dish) => <PlainNoDataTile key={dish.id || dish.name} dish={dish} compact />)}
       </div>
+    </div>
+  );
+}
+
+// Все напитки и бар вкладки «По составу» одной свёрнутой группой в конце списка.
+// Поиск и фильтры раскрывают её сами, иначе найденный напиток остался бы спрятанным.
+export function PlainDrinksSection({ groups, autoOpen = false, isFreeAccess = false, readOnly = false }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  useEffect(() => {
+    if (autoOpen) setOpen(true);
+  }, [autoOpen]);
+  if (!Array.isArray(groups) || !groups.length) return null;
+  const total = groups.reduce((sum, group) => sum + group.dishes.length, 0);
+  const renderDish = (dish, compact) => (dish.noData
+    ? <PlainNoDataTile key={dish.id || dish.name} dish={dish} compact={compact} />
+    : <PlainOfferTile key={dish.id || dish.name} dish={dish} isFreeAccess={isFreeAccess} readOnly={readOnly} compact={compact} />);
+  return (
+    <div className="rsm2-drinks">
+      <button
+        type="button"
+        className="rsm2-drinks__toggle"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="rsm2-section__heading">
+          <span className="rsm2-section__title">Напитки и бар</span>
+          <span className="rsm2-section__count">{total} {pluralPositions(total)}</span>
+        </span>
+        <span className="rsm2-section__rule" />
+        <span className={`rsm2-drinks__chevron ${open ? 'is-open' : ''}`} aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div id={panelId}>
+          {groups.map((group) => (
+            <div key={group.title} className="rsm2-drinks__group">
+              <h3 className="rsm2-drinks__subtitle">
+                {group.title}
+                <span>{group.dishes.length}</span>
+              </h3>
+              <div className="rsm2-grid rsm2-desktop-only">
+                {group.dishes.map((dish) => renderDish(dish, false))}
+              </div>
+              <div className="rsm2-grid rsm2-mobile-only">
+                {group.dishes.map((dish) => renderDish(dish, true))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
