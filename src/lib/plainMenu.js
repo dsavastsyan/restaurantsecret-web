@@ -140,6 +140,52 @@ export function plainMenuCounts(plainMenu) {
   return { total: num(plainMenu?.counts?.total) ?? estimated + noData, estimated, noData, pending }
 }
 
+// Вкладка «По составу»: напитки (`is_drink`) уходят из разделов в одну группу
+// «Напитки и бар» в конце, чтобы сотни позиций бара не закрывали блюда.
+// Возвращает меню без напитков и группы напитков по разделам, порядок разделов сохраняется.
+export function splitPlainDrinks(plainMenu) {
+  const sections = Array.isArray(plainMenu?.sections) ? plainMenu.sections : []
+  const noData = Array.isArray(plainMenu?.no_data) ? plainMenu.no_data : []
+  const groups = new Map()
+  const group = (title) => {
+    const key = title || 'Напитки'
+    if (!groups.has(key)) groups.set(key, { title: key, dishes: [] })
+    return groups.get(key)
+  }
+
+  const foodSections = sections
+    .map((section) => {
+      const items = []
+      for (const offer of section?.items || []) {
+        if (offer?.is_drink) group(section?.title || offer?.section).dishes.push(plainOfferToDish(offer, section?.title))
+        else items.push(offer)
+      }
+      return { ...section, items }
+    })
+    .filter((section) => section.items.length)
+
+  const foodNoData = []
+  for (const offer of noData) {
+    if (offer?.is_drink) {
+      group(offer?.section).dishes.push({
+        ...plainOfferToDish(offer, offer?.section),
+        noData: true,
+        pending: isPendingKbju(offer?.kbju),
+        reasonText: noDataReasonText(offer?.kbju),
+      })
+    } else {
+      foodNoData.push(offer)
+    }
+  }
+
+  const drinkGroups = Array.from(groups.values())
+  return {
+    food: { ...plainMenu, sections: foodSections, no_data: foodNoData, counts: undefined },
+    drinkGroups,
+    drinkCount: drinkGroups.reduce((total, item) => total + item.dishes.length, 0),
+  }
+}
+
 // Какое меню показывать: своё КБЖУ ресторана, обычное меню или вкладку «По составу».
 // kbjuKind 'estimated' — у ресторана только обычное меню; вкладка — только при estimatedTab.
 export function resolvePlainView(raw, activeTab) {
@@ -150,9 +196,9 @@ export function resolvePlainView(raw, activeTab) {
   if (hasPlainMenu(raw?.estimatedTab)) {
     const restaurantCount = num(raw?.dishCount) ?? null
     const tabs = { active: activeTab === 'estimated' ? 'estimated' : 'restaurant', restaurantCount, estimatedCount: plainMenuCounts(raw.estimatedTab).total }
-    return tabs.active === 'estimated'
-      ? { mode: 'estimated', plainMenu: raw.estimatedTab, tabs }
-      : { mode: 'restaurant', plainMenu: null, tabs }
+    if (tabs.active !== 'estimated') return { mode: 'restaurant', plainMenu: null, tabs }
+    const { food, drinkGroups, drinkCount } = splitPlainDrinks(raw.estimatedTab)
+    return { mode: 'estimated', plainMenu: food, tabs, drinkGroups, drinkCount }
   }
   return { mode: 'restaurant', plainMenu: null, tabs: null }
 }

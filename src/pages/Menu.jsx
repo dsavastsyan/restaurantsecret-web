@@ -411,13 +411,7 @@ export default function Menu({
       const matchingVariants = variants.filter((dish) => {
         const searchableComposition = formatDescription(dish.ingredients ?? dish.description, '')
         if (q && !groupNameMatches && !matchesSearchQuery(dish.name, q) && !matchesSearchQuery(searchableComposition, q)) return false
-        if (presets.highProtein && !(dish.protein >= 25)) return false
-        if (presets.lowFat && !(dish.fat <= 10)) return false
-        if (presets.lowKcal && !(dish.kcal <= 400)) return false
-        if (!inRange(dish.kcal, range.kcal.min, range.kcal.max)) return false
-        if (!inRange(dish.protein, range.protein.min, range.protein.max)) return false
-        if (!inRange(dish.fat, range.fat.min, range.fat.max)) return false
-        if (!inRange(dish.carbs, range.carbs.min, range.carbs.max)) return false
+        if (!dishPassesNutritionFilters(dish, presets, range)) return false
         if (!dishMatchesIngredients(dish, ingredientFilter.selected, ingredientFilter.mode)) return false
         return true
       })
@@ -561,8 +555,25 @@ export default function Menu({
         return dishMatchesIngredients(dish, ingredientFilter.selected, ingredientFilter.mode)
       })
       : []
+    // Напитки вкладки «По составу»: те же поиск и фильтры, что у блюд. Выбранный раздел еды
+    // напитки скрывает; при поиске или фильтре группа раскрывается сама.
+    const drinkGroups = (plainView.drinkGroups || [])
+      .map((group) => ({
+        ...group,
+        dishes: group.dishes.filter((dish) => {
+          if (selectedCategory !== 'all') return false
+          if (q && !matchesSearchQuery(dish.name, q) && !matchesSearchQuery(dish.ingredients, q)) return false
+          if (hasNutritionFilters && (dish.noData || !dishPassesNutritionFilters(dish, presets, range))) return false
+          return dishMatchesIngredients(dish, ingredientFilter.selected, ingredientFilter.mode)
+        }),
+      }))
+      .filter((group) => group.dishes.length)
     return {
       mode: plainView.mode,
+      drinkGroups,
+      // Напитки лежат в конце и не входят в первые бесплатные блюда: открыты только при полном доступе.
+      drinksOpenAccess: hasFullDishAccess,
+      drinksAutoOpen: Boolean(q) || hasNutritionFilters || ingredientFilter.selected.length > 0,
       counts: plainView.mode === 'estimated' ? plainMenuCounts(plainView.plainMenu) : null,
       tabs: plainView.tabs
         ? { ...plainView.tabs, restaurantCount: restaurantGroupCount }
@@ -574,7 +585,7 @@ export default function Menu({
       },
       noData,
     }
-  }, [ingredientFilter, plainView, presets, query, range, restaurantGroupCount, selectedCategory])
+  }, [hasFullDishAccess, ingredientFilter, plainView, presets, query, range, restaurantGroupCount, selectedCategory])
   const restaurantLinkUrl = useMemo(() => normalizeRestaurantLinkUrl(menu?.instagramUrl), [menu?.instagramUrl])
   // A slug ("horoshaya-devochka-nan") must never stand in for a real name —
   // fall back to a generic word instead of leaking the URL to the reader.
@@ -729,7 +740,7 @@ export default function Menu({
       dishes={dishes}
       filtered={filtered}
       groupedDishes={groupedDishesSorted}
-      filteredDishCount={filtered.length}
+      filteredDishCount={filtered.length + (plain?.drinkGroups || []).reduce((total, group) => total + group.dishes.length, 0)}
       isFilteredResultsLocked={isFilteredResultsLocked}
       onViewFilteredDishes={handleViewFilteredDishes}
       capturedAt={capturedAt}
@@ -798,6 +809,18 @@ export default function Menu({
 // Preserve nullish menus but ensure we always return an object.
 function normalizeMenu(raw) {
   return raw || {}
+}
+
+// Быстрые фильтры и диапазоны КБЖУ: одни и те же для блюд и для напитков вкладки «По составу».
+function dishPassesNutritionFilters(dish, presets, range) {
+  if (presets.highProtein && !(dish.protein >= 25)) return false
+  if (presets.lowFat && !(dish.fat <= 10)) return false
+  if (presets.lowKcal && !(dish.kcal <= 400)) return false
+  if (!inRange(dish.kcal, range.kcal.min, range.kcal.max)) return false
+  if (!inRange(dish.protein, range.protein.min, range.protein.max)) return false
+  if (!inRange(dish.fat, range.fat.min, range.fat.max)) return false
+  if (!inRange(dish.carbs, range.carbs.min, range.carbs.max)) return false
+  return true
 }
 
 // Inclusive range check that treats empty fields as unbounded.

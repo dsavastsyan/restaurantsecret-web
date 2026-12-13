@@ -7,7 +7,7 @@ import { useAuth } from "@/store/auth";
 import { useSubscriptionStore } from "@/store/subscription";
 import { useFavoritesStore } from "@/store/favorites";
 import { openAnyEatLaunchModal } from "@/components/AnyEatLaunchModal";
-import { computeMacroGeometry, formatNumeric, formatPriceRub } from "@/lib/nutrition";
+import { computeMacroGeometry, formatDishPriceRub, formatNumeric } from "@/lib/nutrition";
 import { analytics } from "@/services/analytics";
 import MacroRing from "@/components/MenuRedesign/MacroRing";
 import { HeartIcon } from "@/components/MenuRedesign/icons";
@@ -194,7 +194,7 @@ function DishModalBodyV2({
     () => computeMacroGeometry(data.proteins_g, data.fats_g, data.carbs_g),
     [data.proteins_g, data.fats_g, data.carbs_g],
   );
-  const price = formatPriceRub(data.price);
+  const price = formatDishPriceRub({ price: data.price, priceFrom: data.priceFrom });
   // `portionLabel` is already derived in the dishCard store (falls back to
   // "1 порция" when the restaurant gave us no weight), so we only surface it
   // when it carries a real number.
@@ -220,6 +220,9 @@ function DishModalBodyV2({
           {hasDishAccess
             ? data.composition_text || "Ресторан не поделился данными о составе"
             : "Состав доступен по подписке."}
+          {hasDishAccess && data.compositionSource === "plain_menu" && data.composition_text && (
+            <span className="rsm2-modal__composition-src">по меню ресторана</span>
+          )}
         </p>
       </div>
 

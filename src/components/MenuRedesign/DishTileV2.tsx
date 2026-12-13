@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { computeMacroGeometry, formatNumeric, formatPortionLabel, formatPriceRub } from '@/lib/nutrition';
+import { computeMacroGeometry, formatDishPriceRub, formatNumeric, formatPortionLabel } from '@/lib/nutrition';
 import { useAuth } from '@/store/auth';
 import { useSubscriptionStore } from '@/store/subscription';
 import { useFavoritesStore } from '@/store/favorites';
@@ -51,7 +51,7 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
   const photoUrl = selectedDish.photoUrl || selectedDish.photo_url || null;
 
   const geometry = useMemo(() => computeMacroGeometry(selectedDish.protein, selectedDish.fat, selectedDish.carbs), [selectedDish.protein, selectedDish.fat, selectedDish.carbs]);
-  const price = formatPriceRub(selectedDish.price);
+  const price = formatDishPriceRub(selectedDish);
   const portion = formatPortionLabel(selectedDish);
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
@@ -124,11 +124,9 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
             {hasDishAccess && (
               <>
                 <span className="rsm2-tile__cover-name">{dish.name}</span>
-                {(portion || price) && (
+                {portion && (
                   <div className="rsm2-tile__cover-meta">
-                    {portion && <span className="rsm2-tile__portion">{portion}</span>}
-                    {portion && price && <span className="rsm2-tile__meta-sep" aria-hidden="true">·</span>}
-                    {price && <span className="rsm2-tile__cover-price">{price}</span>}
+                    <span className="rsm2-tile__portion">{portion}</span>
                   </div>
                 )}
               </>
@@ -155,16 +153,16 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
             onChange={(variant) => setSelectedVariantId(variant.id)}
           />
         )}
-        {hasDishAccess ? (
-          <button type="button" className="rsm2-composition-btn" onClick={handleTileClick}>
-            Посмотреть состав
-          </button>
-        ) : (
-          <div className="rsm2-tile__composition-row">
+        <div className="rsm2-tile__composition-row">
+          {hasDishAccess ? (
+            <button type="button" className="rsm2-composition-btn" onClick={handleTileClick}>
+              Посмотреть состав
+            </button>
+          ) : (
             <span className="rsm2-composition-btn rsm2-composition-btn--locked">Состав</span>
-            {price && <span className="rsm2-tile__price">{price}</span>}
-          </div>
-        )}
+          )}
+          {price && <span className="rsm2-tile__price">{price}</span>}
+        </div>
 
         <div className={`rsm2-nutrition ${hasDishAccess ? '' : 'rsm2-nutrition--teaser'}`}>
             <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="tile" concealed={!hasDishAccess} />

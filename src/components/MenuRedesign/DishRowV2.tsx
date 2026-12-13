@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { computeMacroGeometry, formatNumeric, formatPortionLabel, formatPriceRub } from '@/lib/nutrition';
+import { computeMacroGeometry, formatDishPriceRub, formatNumeric, formatPortionLabel } from '@/lib/nutrition';
 import { useAuth } from '@/store/auth';
 import { useSubscriptionStore } from '@/store/subscription';
 import { useFavoritesStore } from '@/store/favorites';
@@ -48,7 +48,7 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
   void hasSubscriptionHistory;
 
   const geometry = useMemo(() => computeMacroGeometry(selectedDish.protein, selectedDish.fat, selectedDish.carbs), [selectedDish.protein, selectedDish.fat, selectedDish.carbs]);
-  const price = formatPriceRub(selectedDish.price);
+  const price = formatDishPriceRub(selectedDish);
   const portion = formatPortionLabel(selectedDish);
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
