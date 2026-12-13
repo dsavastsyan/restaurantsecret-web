@@ -30,6 +30,7 @@ import MenuRedesignView from '@/components/MenuRedesign/MenuRedesignView'
 import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
 import { isPartnerLinksEnabled, isPlainMenusEnabled, isSiteAppBlockEnabled } from '@/lib/featureFlags.js'
 import {
+  mergeEstimatedCategories,
   plainMenuCounts,
   plainMenuToCategories,
   plainNoDataDishes,
@@ -191,13 +192,21 @@ export default function Menu({
   }))
 
   const [loadedMenu, setMenu] = useState(() => previewMode ? normalizeMenu(previewMenu) : null)
-  // Вкладка у ресторана с КБЖУ-меню и обычным меню рядом: 'restaurant' | 'estimated'.
-  const [kbjuTab, setKbjuTab] = useState('restaurant')
-  const plainView = useMemo(() => resolvePlainView(loadedMenu, kbjuTab), [kbjuTab, loadedMenu])
-  // Обычное меню с оценкой КБЖУ подменяет категории: дальше страница работает как с любым меню.
+  const plainView = useMemo(() => resolvePlainView(loadedMenu), [loadedMenu])
+  // Обычное меню с оценкой КБЖУ подменяет категории, а у ресторана с КБЖУ-меню его блюда
+  // встают в общий список: дальше страница работает как с любым меню.
   const menu = useMemo(() => {
-    if (!loadedMenu || plainView.mode !== 'estimated') return loadedMenu
-    return { ...loadedMenu, categories: plainMenuToCategories(plainView.plainMenu) }
+    if (!loadedMenu) return loadedMenu
+    if (plainView.mode === 'estimated') {
+      return { ...loadedMenu, categories: plainMenuToCategories(plainView.plainMenu) }
+    }
+    if (plainView.mode === 'mixed') {
+      return {
+        ...loadedMenu,
+        categories: mergeEstimatedCategories(loadedMenu.categories, plainMenuToCategories(plainView.plainMenu)),
+      }
+    }
+    return loadedMenu
   }, [loadedMenu, plainView])
   const [seoHint] = useState(() => (previewMode ? null : readSeoHint()))
   const [guideCatalogStats, setGuideCatalogStats] = useState(null)
@@ -286,7 +295,6 @@ export default function Menu({
     const nextMenuFilters = createMenuFiltersFromCatalog(routeSearchParams)
     setPresets(nextMenuFilters.presets)
     setRange(nextMenuFilters.range)
-    setKbjuTab('restaurant')
   }, [city, routeFilterKey, slug])
 
   // Блок «в приложение AnyEat»: до загрузки флага его нет.
@@ -537,18 +545,19 @@ export default function Menu({
     [categorySorts, groupedDishes, menuSort]
   )
   // Вкладка «По составу» не меняет число блюд с КБЖУ ресторана в шапке и SEO.
+  // Позиций в шапке и в подписях для поисковиков столько, сколько у ресторана своих КБЖУ-блюд.
   const restaurantGroupCount = useMemo(
-    () => (plainView.tabs ? flattenMenuGroups(loadedMenu).length : menuGroups.length),
-    [loadedMenu, menuGroups.length, plainView.tabs],
+    () => (plainView.mode === 'mixed' ? flattenMenuGroups(loadedMenu).length : menuGroups.length),
+    [loadedMenu, menuGroups.length, plainView.mode],
   )
   // Позиции обычного меню без оценки: серым блоком в самом конце (решение 27.11).
   // Фильтры по КБЖУ им не подходят по определению, поэтому при них блок скрыт.
   const plain = useMemo(() => {
-    if (!plainView.tabs && plainView.mode !== 'estimated') return null
+    if (plainView.mode === 'restaurant') return null
     const hasNutritionFilters = Object.values(presets).some(Boolean)
       || Object.values(range).some((bounds) => bounds.min !== '' || bounds.max !== '')
     const q = query.trim()
-    const noData = plainView.mode === 'estimated' && !hasNutritionFilters
+    const noData = !hasNutritionFilters
       ? plainNoDataDishes(plainView.plainMenu).filter((dish) => {
         if (selectedCategory !== 'all' && dish.category !== selectedCategory) return false
         if (q && !matchesSearchQuery(dish.name, q) && !matchesSearchQuery(dish.ingredients, q)) return false
@@ -575,17 +584,9 @@ export default function Menu({
       drinksOpenAccess: hasFullDishAccess,
       drinksAutoOpen: Boolean(q) || hasNutritionFilters || ingredientFilter.selected.length > 0,
       counts: plainView.mode === 'estimated' ? plainMenuCounts(plainView.plainMenu) : null,
-      tabs: plainView.tabs
-        ? { ...plainView.tabs, restaurantCount: restaurantGroupCount }
-        : null,
-      onTabChange: (tab) => {
-        setKbjuTab(tab)
-        setSelectedCategory('all')
-        setAllCategoriesExpanded(false)
-      },
       noData,
     }
-  }, [hasFullDishAccess, ingredientFilter, plainView, presets, query, range, restaurantGroupCount, selectedCategory])
+  }, [hasFullDishAccess, ingredientFilter, plainView, presets, query, range, selectedCategory])
   const restaurantLinkUrl = useMemo(() => normalizeRestaurantLinkUrl(menu?.instagramUrl), [menu?.instagramUrl])
   // A slug ("horoshaya-devochka-nan") must never stand in for a real name —
   // fall back to a generic word instead of leaking the URL to the reader.
@@ -604,7 +605,7 @@ export default function Menu({
   // До ответа сервера то же самое говорит подсказка из готовой страницы.
   const plainSeo = useMemo(() => {
     if (!menu) return seoHint?.plain ?? null
-    if (plainView.mode !== 'estimated' || plainView.tabs) return null
+    if (plainView.mode !== 'estimated') return null
     const counts = plainMenuCounts(plainView.plainMenu)
     return { total: counts.total, pending: counts.pending > 0 }
   }, [menu, plainView, seoHint])
