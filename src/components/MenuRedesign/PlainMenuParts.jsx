@@ -1,6 +1,6 @@
 // Обычные меню с нашей оценкой КБЖУ по составу (флаг plain_menus).
 // Утверждённый макет: product/solutions/plain-menus/design (веб-раздел), решения 27.11:
-// бейдж «≈ примерно» только у оценок, пунктирное кольцо, штрихованная полоска БЖУ,
+// бейдж «≈ по составу» только у оценок, пунктирное кольцо, штрихованная полоска БЖУ,
 // напитки — только калории, позиции без КБЖУ — серым блоком в самом конце.
 import { useEffect, useId, useMemo, useState } from 'react';
 import { computeMacroGeometry, formatNumeric, formatPriceRub } from '@/lib/nutrition';
@@ -27,42 +27,15 @@ const priceText = (dish) => {
 };
 
 export function EstimateBadge({ className = '' }) {
-  return <span className={`rsm2-est-badge ${className}`}>≈ примерно</span>;
+  return <span className={`rsm2-est-badge ${className}`}>≈ по составу</span>;
 }
 
-const TAB_BANNER_TEXT = 'Этих блюд нет в КБЖУ-меню ресторана. Мы посчитали их примерно, по составу и весу из обычного меню';
-
-export function PlainMenuBanner({ variant = 'menu', counts }) {
-  const isPending = variant === 'menu' && counts?.pending > 0;
+export function PlainMenuBanner({ counts }) {
+  const isPending = counts?.pending > 0;
   return (
     <div className={`rsm2-est-banner ${isPending ? 'rsm2-est-banner--soon' : ''}`} role="note">
       <span className="rsm2-est-banner__icon" aria-hidden="true">{isPending ? <Clock size={16} /> : '≈'}</span>
-      <p>{variant === 'tab' ? TAB_BANNER_TEXT : plainMenuNotice(counts || {})}</p>
-    </div>
-  );
-}
-
-export function KbjuTabs({ tabs, onChange }) {
-  if (!tabs) return null;
-  const items = [
-    { key: 'restaurant', label: 'От ресторана', count: tabs.restaurantCount },
-    { key: 'estimated', label: '≈ По составу', count: tabs.estimatedCount },
-  ];
-  return (
-    <div className="rsm2-kbju-tabs" role="tablist" aria-label="Чьё КБЖУ показать">
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          role="tab"
-          aria-selected={tabs.active === item.key}
-          className={`rsm2-kbju-tab ${tabs.active === item.key ? 'is-on' : ''} ${item.key === 'estimated' ? 'rsm2-kbju-tab--est' : ''}`}
-          onClick={() => onChange?.(item.key)}
-        >
-          {item.label}
-          {Number.isFinite(item.count) && <span className="rsm2-kbju-tab__count">· {item.count}</span>}
-        </button>
-      ))}
+      <p>{plainMenuNotice(counts || {})}</p>
     </div>
   );
 }
