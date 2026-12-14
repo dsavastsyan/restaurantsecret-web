@@ -64,6 +64,9 @@ jobs:
           SITEMAP_STRICT_API_FETCH: 'true'
           SITEMAP_MIN_RESTAURANTS: '300'
           SITEMAP_MIN_MENU_RATIO: '0.99'
+          # The build only writes the list of new/changed URLs; the ping runs after the deploy.
+          INDEXNOW_DEFER: 'true'
+          SITEMAP_REQUIRE_PREVIOUS_STATE: 'true'
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
           VITE_RESTAURANT_API_BASE: https://tg.restaurantsecret.ru
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -72,6 +75,14 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+
+      - name: Upload IndexNow URL list
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-urls
+          path: indexnow-urls.json
+          if-no-files-found: ignore
+          retention-days: 3
 
   deploy:
     needs: build
@@ -83,6 +94,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Checkout (IndexNow script)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/indexnow-ping.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Download IndexNow URL list
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: indexnow-urls
+
+      - name: Ping IndexNow with new and changed URLs only
+        # Runs after the deploy so engines never fetch pages that are not live yet.
+        # Only URLs whose content changed (or that are new) are in the list; see
+        # scripts/sitemap-state.js. Best-effort, never fails the deploy.
+        continue-on-error: true
+        run: |
+          if [ -f indexnow-urls.json ]; then
+            node scripts/indexnow-ping.mjs indexnow-urls.json
+          else
+            echo "No IndexNow list from the build, skipping"
+          fi
 
       - name: Ping Google Search Console with updated sitemap
         # Google doesn't watch sitemap.xml for changes on its own — without this,
