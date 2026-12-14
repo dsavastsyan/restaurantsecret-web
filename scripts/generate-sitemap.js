@@ -9,13 +9,21 @@ import { chainHubSeoDescription, plainMenuSeoDescription, plainMenuSeoTitle, plu
 import { plainMenuCounts, plainMenuNotice } from '../src/lib/plainMenu.js'
 import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity } from '../src/lib/cityCatalog.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
+import { pingIndexNow } from './indexnow-ping.mjs'
+import {
+  STATE_FILE, contentHash, latestDate, loadPreviousState, renderSitemapIndex, renderUrlset,
+  resolveEntry, serializeState, sha1,
+} from './sitemap-state.js'
 
 const BASE_URL = (process.env.SITEMAP_BASE_URL || 'https://restaurantsecret.ru').replace(/\/+$/, '')
-// Not a secret — IndexNow keys are published at <site>/<key>.txt on purpose,
-// so engines can verify site ownership. The matching file lives at
-// public/8d5bab7bc21a1fbe825eed5f83c91fa8.txt.
-const INDEXNOW_KEY = '8d5bab7bc21a1fbe825eed5f83c91fa8'
-const INDEXNOW_ENABLED = process.env.SITEMAP_SKIP_INDEXNOW !== 'true'
+// IndexNow is opt-in, so preview/staging builds and local runs never ping search engines with
+// production URLs. Production CI sets INDEXNOW_DEFER=true: the build only writes indexnow-urls.json
+// and the workflow pings after the deploy. SITEMAP_INDEXNOW_NOW=true pings straight from the build.
+const INDEXNOW_NOW = process.env.SITEMAP_INDEXNOW_NOW === 'true'
+// Production sets SITEMAP_REQUIRE_PREVIOUS_STATE=true: if the previous deploy's state cannot be
+// read, fail the build (the nightly run retries) instead of publishing guessed dates.
+const REQUIRE_PREVIOUS_STATE = process.env.SITEMAP_REQUIRE_PREVIOUS_STATE === 'true'
+const INDEXNOW_DEFER = process.env.INDEXNOW_DEFER === 'true'
 // # Matches the API's own DEFAULT_CITY (functions/routes/restaurants.js) — a
 // # bare `/restaurants/{slug}/menu/` URL with no ?city= always resolves to
 // # this city when the slug is ambiguous, so that's the one entry we can keep
@@ -1209,36 +1217,103 @@ function resolveSlugCollisions(restaurants) {
   return { resolved, droppedSlugs }
 }
 
-// Pushes the full URL list to Yandex/Bing via IndexNow instead of waiting
-// for their next scheduled crawl (https://yandex.ru/support/webmaster/ru/indexing-options/index-now).
-// Best-effort: a network hiccup here shouldn't fail the whole build, since
-// the site still gets crawled eventually without this ping.
-async function pingIndexNow(urls) {
-  if (!INDEXNOW_ENABLED || !urls.length) return
-
-  const host = new URL(BASE_URL).host
-  const body = {
-    host,
-    key: INDEXNOW_KEY,
-    keyLocation: `${BASE_URL}/${INDEXNOW_KEY}.txt`,
-    urlList: urls,
+// # Builds the sitemap contents. <lastmod> comes from content hashes compared with the
+// # previous deploy (see sitemap-state.js), never from the build date or the API's snapshot
+// # capture time. Static pages carry no <lastmod> (unknown); cities and hubs get one only
+// # when their membership/contents really changed.
+function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, previousEntries, today }) {
+  const previousFor = (loc) => (previousEntries ? previousEntries.get(loc) : undefined)
+  const state = new Map()
+  const resolve = (loc, hash, apiDate) => {
+    const entry = resolveEntry({ previous: previousFor(loc), hash, apiDate, today })
+    state.set(loc, { hash: entry.hash, lastmod: entry.lastmod })
+    return entry
   }
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
+  const restaurantEntries = new Map()
+  for (const r of restaurants) {
+    if (!r.slug) continue
+    const loc = `${BASE_URL}/restaurants/${r.slug}/menu/`
+    const hash = contentHash(r, menuBySlug.get(r.slug))
+    restaurantEntries.set(r.slug, { ...resolve(loc, hash, restaurantLastmod(r)), loc, plain: isPlainOnly(r) })
+  }
 
-  try {
-    const res = await fetch('https://yandex.com/indexnow', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(body),
-      signal: controller.signal,
+  const changedMainUrls = []
+  const changedPlainUrls = []
+  const restaurantUrls = []
+  const plainUrls = []
+  let skippedChainBranchCount = 0
+  for (const r of restaurants) {
+    if (!r.slug) continue
+    if (hubCanonicalChainSlug(r, resolvableChainSlugs)) {
+      skippedChainBranchCount += 1
+      // # Not a URL of its own: the hub carries it, so it must not linger in the state.
+      state.delete(restaurantEntries.get(r.slug).loc)
+      continue
+    }
+    const entry = restaurantEntries.get(r.slug)
+    const url = { loc: entry.loc, priority: '0.8', changefreq: 'weekly', lastmod: entry.lastmod }
+    if (entry.plain) {
+      plainUrls.push(url)
+      if (entry.changed) changedPlainUrls.push(entry.loc)
+    } else {
+      restaurantUrls.push(url)
+      if (entry.changed) changedMainUrls.push(entry.loc)
+    }
+  }
+
+  const chainHubUrls = [...chains.keys()]
+    .filter((chainSlug) => resolvableChainSlugs.has(chainSlug))
+    .map((chainSlug) => {
+      const loc = `${BASE_URL}/restaurants/${chainSlug}/`
+      const memberHashes = chains.get(chainSlug).branches
+        .filter((b) => b.slug)
+        .map((b) => `${b.slug}:${restaurantEntries.get(b.slug).hash}`)
+        .sort()
+      const entry = resolve(loc, sha1(memberHashes.join('|')))
+      if (entry.changed) changedMainUrls.push(loc)
+      return { loc, priority: '0.85', changefreq: 'weekly', lastmod: entry.lastmod }
     })
-    console.log(`✅ IndexNow: pinged ${urls.length} URLs (HTTP ${res.status})`)
-  } catch (error) {
-    console.warn(`⚠️  IndexNow ping failed (non-fatal): ${error?.message ?? String(error)}`)
-  } finally {
-    clearTimeout(timeout)
+
+  // # Priority scales with how much real content the page has — a 1-restaurant
+  // # city is a legitimate page (real title/H1/listing, not a stub), just a
+  // # weaker one than Moscow's 450+, and the sitemap's priority field exists
+  // # precisely to say that.
+  const cityUrls = [...groupByCity(restaurants).entries()].flatMap(([cityName, cityRestaurants]) => {
+    if (!isMappedCity(cityName)) {
+      console.warn(
+        `::warning title=Unmapped city::Город "${cityName}" не добавлен в CITY_SLUGS/CITY_GENITIVE (src/lib/cityCatalog.js) — страница /catalog/... не сгенерирована`,
+      )
+      return []
+    }
+    const loc = `${BASE_URL}/catalog/${citySlug(cityName)}/`
+    const members = cityRestaurants.map((r) => r.slug).filter(Boolean).sort()
+    const entry = resolve(loc, sha1(members.join('|')))
+    if (entry.changed) changedMainUrls.push(loc)
+    return [{
+      loc,
+      priority: cityRestaurants.length >= 50 ? '0.85' : cityRestaurants.length >= 10 ? '0.7' : '0.5',
+      changefreq: 'daily',
+      lastmod: entry.lastmod,
+    }]
+  })
+
+  const staticUrls = [
+    { loc: `${BASE_URL}/`,             priority: '1.0', changefreq: 'weekly' },
+    { loc: `${BASE_URL}/catalog/`,      priority: '0.9', changefreq: 'daily' },
+    { loc: `${BASE_URL}/how-it-works/`, priority: '0.6', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly' },
+  ]
+
+  return {
+    mainUrls: [...staticUrls, ...cityUrls, ...chainHubUrls, ...restaurantUrls],
+    plainUrls,
+    changedMainUrls,
+    changedPlainUrls,
+    state,
+    skippedChainBranchCount,
   }
 }
 
@@ -1282,14 +1357,20 @@ async function main() {
 
   const today = new Date().toISOString().split('T')[0]
 
-  const staticUrls = [
-    { loc: `${BASE_URL}/`,             priority: '1.0', changefreq: 'weekly',  lastmod: today },
-    { loc: `${BASE_URL}/catalog/`,      priority: '0.9', changefreq: 'daily',   lastmod: today },
-    { loc: `${BASE_URL}/how-it-works/`, priority: '0.6', changefreq: 'monthly', lastmod: today },
-    { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly', lastmod: today },
-    { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly', lastmod: today },
-    { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly', lastmod: today },
-  ]
+  // # What the previous deploy published, so <lastmod> and IndexNow follow real changes.
+  // # Production (strict) refuses to guess when the state is unreadable: the nightly
+  // # build just retries, instead of publishing wrong dates or re-pinging every URL.
+  let previousEntries = null
+  try {
+    const previous = await loadPreviousState((process.env.SITEMAP_PREVIOUS_URL || BASE_URL).replace(/\/+$/, ''))
+    previousEntries = previous.entries
+    console.log(`ℹ️  Previous sitemap state: ${previous.entries.size} URLs (from ${previous.source})`)
+  } catch (error) {
+    if (REQUIRE_PREVIOUS_STATE) {
+      throw new Error(`Cannot read the previous sitemap state: ${error?.message ?? String(error)}`)
+    }
+    console.warn(`⚠️  Previous sitemap state unavailable, lastmod falls back to API dates and IndexNow is skipped: ${error?.message ?? String(error)}`)
+  }
 
   // # A chain's hub page (all its branches, one canonical URL) is a stronger
   // # SEO target than any single branch — give it a higher priority.
@@ -1297,69 +1378,52 @@ async function main() {
   const resolvableChainSlugs = getResolvableChainSlugs(sitemapChains, sitemapRestaurants)
   console.log('🔍 Fetching chain hub SEO for prerender...')
   const hubBySlug = await fetchChainHubs([...resolvableChainSlugs])
-  const chainHubUrls = [...sitemapChains.keys()]
-    .filter((chainSlug) => resolvableChainSlugs.has(chainSlug))
-    .map((chainSlug) => ({
-      loc: `${BASE_URL}/restaurants/${chainSlug}/`,
-      priority: '0.85',
-      changefreq: 'weekly',
-      lastmod: latestLastmod(sitemapChains.get(chainSlug).branches),
-    }))
 
-  const skippedChainBranchCount = sitemapRestaurants.filter(
-    (restaurant) => restaurant.slug && hubCanonicalChainSlug(restaurant, resolvableChainSlugs),
-  ).length
-  const restaurantUrls = sitemapRestaurants
-    .filter((restaurant) => restaurant.slug && !hubCanonicalChainSlug(restaurant, resolvableChainSlugs))
-    .map((r) => ({
-      loc: `${BASE_URL}/restaurants/${r.slug}/menu/`,
-      priority: '0.8',
-      changefreq: 'weekly',
-      lastmod: restaurantLastmod(r),
-    }))
-  console.log(`ℹ️  Sitemap: skipped ${skippedChainBranchCount} chain branches canonicalized to their hub`)
-
-  // # Priority scales with how much real content the page has — a 1-restaurant
-  // # city is a legitimate page (real title/H1/listing, not a stub), just a
-  // # weaker one than Moscow's 450+, and the sitemap's priority field exists
-  // # precisely to say that.
-  const cityUrls = [...groupByCity(sitemapRestaurants).entries()].flatMap(([cityName, cityRestaurants]) => {
-    if (!isMappedCity(cityName)) {
-      console.warn(
-        `::warning title=Unmapped city::Город "${cityName}" не добавлен в CITY_SLUGS/CITY_GENITIVE (src/lib/cityCatalog.js) — страница /catalog/... не сгенерирована`,
-      )
-      return []
-    }
-    return [{
-      loc: `${BASE_URL}/catalog/${citySlug(cityName)}/`,
-      priority: cityRestaurants.length >= 50 ? '0.85' : cityRestaurants.length >= 10 ? '0.7' : '0.5',
-      changefreq: 'daily',
-      lastmod: today,
-    }]
+  const plan = planSitemap({
+    restaurants: sitemapRestaurants,
+    menuBySlug,
+    chains: sitemapChains,
+    resolvableChainSlugs,
+    previousEntries,
+    today,
   })
+  console.log(`ℹ️  Sitemap: skipped ${plan.skippedChainBranchCount} chain branches canonicalized to their hub`)
 
-  const allUrls = [...staticUrls, ...cityUrls, ...chainHubUrls, ...restaurantUrls]
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allUrls
-  .map(
-    (u) => `  <url>
-    <loc>${escapeXml(u.loc)}</loc>
-    <changefreq>${escapeXml(u.changefreq)}</changefreq>
-    <priority>${escapeXml(u.priority)}</priority>
-${u.lastmod ? `    <lastmod>${escapeXml(u.lastmod)}</lastmod>\n` : ''}  </url>`,
+  const mainXml = renderUrlset(plan.mainUrls, escapeXml)
+  const plainXml = renderUrlset(plan.plainUrls, escapeXml)
+  const indexXml = renderSitemapIndex(
+    [
+      { loc: `${BASE_URL}/sitemap-main.xml`, lastmod: latestDate(plan.mainUrls.map((u) => u.lastmod)) },
+      { loc: `${BASE_URL}/sitemap-menu-plain.xml`, lastmod: latestDate(plan.plainUrls.map((u) => u.lastmod)) },
+    ],
+    escapeXml,
   )
-  .join('\n')}
-</urlset>`
-
-  writeFileSync('dist/sitemap.xml', xml, 'utf-8')
-  console.log(`✅ Sitemap generated: ${allUrls.length} URLs → dist/sitemap.xml`)
+  writeFileSync('dist/sitemap-main.xml', mainXml, 'utf-8')
+  writeFileSync('dist/sitemap-menu-plain.xml', plainXml, 'utf-8')
+  writeFileSync('dist/sitemap.xml', indexXml, 'utf-8')
+  writeFileSync(`dist/${STATE_FILE}`, serializeState(plan.state), 'utf-8')
+  console.log(
+    `✅ Sitemap generated: ${plan.mainUrls.length} URLs → dist/sitemap-main.xml, ` +
+      `${plan.plainUrls.length} plain-menu URLs → dist/sitemap-menu-plain.xml (index: dist/sitemap.xml)`,
+  )
 
   writeFileSync('dist/llms.txt', buildLlmsTxt(sitemapRestaurants, menuBySlug), 'utf-8')
   console.log('✅ llms.txt generated → dist/llms.txt')
 
-  await pingIndexNow(allUrls.map((u) => u.loc))
+  // # IndexNow gets only new/changed URLs. Plain-menu pages are left to the sitemap by
+  // # default (SEO plan П9: don't push low-value pages by hand); SITEMAP_INDEXNOW_PLAIN=true adds them.
+  const indexNowUrls = [
+    ...plan.changedMainUrls,
+    ...(process.env.SITEMAP_INDEXNOW_PLAIN === 'true' ? plan.changedPlainUrls : []),
+  ]
+  if (!(INDEXNOW_DEFER || INDEXNOW_NOW) || isCloudflarePagesPreview || !previousEntries) {
+    console.log('ℹ️  IndexNow skipped (not enabled for this build, or no previous state)')
+  } else if (INDEXNOW_DEFER) {
+    writeFileSync('indexnow-urls.json', JSON.stringify({ baseUrl: BASE_URL, urls: indexNowUrls }), 'utf-8')
+    console.log(`ℹ️  IndexNow: ${indexNowUrls.length} new/changed URLs saved to indexnow-urls.json for the post-deploy ping`)
+  } else {
+    await pingIndexNow(indexNowUrls, { baseUrl: BASE_URL, timeoutMs: FETCH_TIMEOUT_MS })
+  }
 
   generateStaticRoutes(sitemapRestaurants, menuBySlug, hubBySlug)
 }
@@ -1371,4 +1435,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   })
 }
 
-export { dishNamesByCategory, applySeoTags, fetchAllRestaurants, fetchRestaurantMenus, restaurantLastmod, latestLastmod, chainHubDescription, chainHubFallback, chainHubSchema, chainHubTitle, generateStaticRoutes }
+export { planSitemap, dishNamesByCategory, applySeoTags, fetchAllRestaurants, fetchRestaurantMenus, restaurantLastmod, latestLastmod, chainHubDescription, chainHubFallback, chainHubSchema, chainHubTitle, generateStaticRoutes }
