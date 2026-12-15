@@ -3,11 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PD_API_BASE } from '@/config/api'
 import { toast } from '@/lib/toast'
 import { payDoneToastContent } from '@/lib/payDoneToast'
-import { trialChargeInfo } from '@/lib/trialCharge'
+import { openTrialStarted } from '@/lib/trialStarted'
 
 const MAX_ATTEMPTS = 6
 const RETRY_MS = 2500
-const CANCEL_PATH = '/account/subscription?cancel=1'
 
 function readToken() {
   try { return window.sessionStorage.getItem('rsPayLinkToken') } catch { return null }
@@ -30,45 +29,37 @@ async function requestTrialStatus(token) {
   return response.json()
 }
 
-function showResult({ trial, info }) {
-  const content = payDoneToastContent({ trial, info })
-  const actions = content.cancel
-    ? [{ label: 'Отменить автосписание', onClick: () => window.location.assign(CANCEL_PATH) }]
-    : undefined
-  toast[content.variant](content.message, {
-    title: content.title,
-    icon: content.variant === 'success' ? 'party' : 'spinner',
-    actions,
-    duration: content.cancel ? 15000 : 10000,
-  })
+function showPending() {
+  const content = payDoneToastContent()
+  toast[content.variant](content.message, { title: content.title, icon: 'spinner', duration: 10000 })
 }
 
-// Идёт после ухода со страницы: тост появится уже на сайте, когда придёт дата первого списания.
+// Идёт после ухода со страницы: окно появится уже на сайте, когда пробный подтвердится.
 async function reportTrial() {
   const token = readToken()
+  // Без токена проверить нечем (оплата вернулась в другой вкладке): показываем окно, как раньше показывали тост.
   if (!token) {
-    showResult({ trial: true, info: null })
+    openTrialStarted()
     return
   }
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     try {
       const body = await requestTrialStatus(token)
-      const info = body.has_trial ? trialChargeInfo({ chargeAt: body.first_charge_at, amountRub: body.amount_rub }) : null
-      if (info) {
+      if (body.has_trial) {
         forgetToken()
-        showResult({ trial: true, info })
+        openTrialStarted()
         return
       }
     } catch { /* ЮKassa подтверждает не сразу, спросим ещё раз */ }
     await new Promise((resolve) => window.setTimeout(resolve, RETRY_MS))
   }
   forgetToken()
-  showResult({ trial: true, info: null })
+  showPending()
 }
 
 let started = false
 
-// Отдельного экрана «после оплаты» нет: сразу ведём на главную, итог показывает тост.
+// Отдельного экрана «после оплаты» нет: сразу ведём на главную, итог показывают окно или тост.
 export default function EmailSubscriptionDone() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -80,7 +71,7 @@ export default function EmailSubscriptionDone() {
       if (isTrial) void reportTrial()
       else {
         forgetToken()
-        showResult({ trial: false, info: null })
+        showPending()
       }
     }
     navigate('/', { replace: true })

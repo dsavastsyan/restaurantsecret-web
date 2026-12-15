@@ -11,8 +11,8 @@ import {
 } from "@/store/subscription";
 import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 import { analytics } from "@/services/analytics";
-import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialDeclined, showTrialStarted } from "@/lib/subscriptionFeedback";
-import { trialChargeInfo } from "@/lib/trialCharge";
+import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialDeclined } from "@/lib/subscriptionFeedback";
+import { openTrialStarted } from "@/lib/trialStarted";
 import ServiceUnavailable from "@/components/ServiceUnavailable.jsx";
 import { isServiceUnavailableError } from "@/lib/serviceUnavailable.js";
 import {
@@ -357,19 +357,10 @@ export default function AccountSubscription() {
     analytics.reachGoal("subscribe_payment_succeeded");
 
     const latest = latestStatusRef.current;
-    const trial = trialChargeInfo({
-      isTrial: Boolean(latest?.is_trial && latest?.auto_renewal_enabled),
-      chargeAt: latest?.next_charge_at,
-      amountRub: latest?.price_rub,
-    });
 
-    if (trial) {
-      // Пробный с картой: дата и сумма первого списания и отмена, а не просто «доступ открыт».
-      showTrialStarted({
-        ...trial,
-        onCancel: () => navigate("/account/subscription?cancel=1"),
-        onContinue: returnTo ? () => navigate(returnTo, { replace: true }) : undefined,
-      });
+    if (latest?.is_trial && latest?.auto_renewal_enabled) {
+      // Пробный с картой: окно «Пробный период начался» с переходом в приложение.
+      openTrialStarted({ returnTo });
     } else {
       showSubscriptionSuccess({
         onContinue: () => {
