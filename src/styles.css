@@ -29084,3 +29084,12 @@ button.tariffs-nav__cta {
   font-family: inherit;
   cursor: pointer;
 }
+
+/* Вкладка «Тело по фактам» (за флагом курса) делает в шапке шесть ссылок: на телефоне они идут двумя рядами по три. */
+@media (max-width: 768px) {
+  .navbar__center:has(> :nth-child(6)),
+  .landing-warm__nav-center:has(> :nth-child(6)),
+  .tariffs-nav__center:has(> :nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

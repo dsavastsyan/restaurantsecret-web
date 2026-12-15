@@ -9,6 +9,7 @@ import AccountButton from "./AccountButton";
 import GuestEntryButton from "./GuestEntryButton";
 import kbjuCopy from "./kbju/copy.ru.json";
 import HomeIcon from "./HomeIcon";
+import CourseNavLink from "./CourseNavLink";
 
 export default function NavBar({ forceGuest = false }: { forceGuest?: boolean }) {
   const token = useAuth((state) => state.accessToken);
@@ -30,6 +31,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
     location.pathname === "/restaurants" ||
     location.pathname === "/restaurants/";
   const isSuggestKbjuPage = /^\/suggest-kbju\/?$/.test(location.pathname);
+  const isCoursePage = location.pathname.startsWith("/telo-po-faktam");
   const currentPath = location.pathname + location.search;
   const subscriptionCheckoutLink = getSubscriptionCheckoutLink(token, currentPath);
   const goBackToCatalog = () => navigate("/catalog");
@@ -37,7 +39,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
   // Полная «лендинговая» шапка: для гостей везде, а для авторизованных —
   // на каталоге, в меню ресторана и в «Предложить КБЖУ», чтобы основные разделы
   // были доступны из публичного пользовательского сценария.
-  const showFullNav = forceGuest || !token || isCatalogPage || isRestaurantMenuPage || isSuggestKbjuPage;
+  const showFullNav = forceGuest || !token || isCatalogPage || isRestaurantMenuPage || isSuggestKbjuPage || isCoursePage;
 
   if (showFullNav) {
     const isGuestView = forceGuest || !token;
@@ -70,6 +72,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
             <Link to="/catalog/" data-rs-menu-nav="restaurants">Рестораны</Link>
             <Link to="/how-it-works">Как работает</Link>
             <Link to="/tariffs">Тарифы</Link>
+            <CourseNavLink current={isCoursePage} />
             <Link to="/suggest-kbju" aria-current={isSuggestKbjuPage ? "page" : undefined}>{kbjuCopy.nav}</Link>
             <a href="https://t.me/RestSecretSupport_bot" target="_blank" rel="noopener noreferrer">Поддержка</a>
           </nav>

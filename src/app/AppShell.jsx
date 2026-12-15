@@ -267,6 +267,8 @@ export default function AppShell() {
   const isLoginPage = normalizedPath === '/login'
   const isAccountPage = normalizedPath.startsWith('/account')
   const isImmersivePage = isLoginPage || isAccountPage
+  // Курс «Тело по фактам»: свои секции на всю ширину, поэтому без общего контейнера страницы
+  const isCoursePage = normalizedPath === '/telo-po-faktam' || normalizedPath.startsWith('/telo-po-faktam/')
   const isMarketingPage = isLanding || isTariffsPage || isHowItWorksPage
   const isRestaurantMenuPage = /^\/(?:restaurants|r)\/[^/]+\/menu\/?$/.test(location.pathname)
   const isRestaurantsCatalogPage =
@@ -362,6 +364,8 @@ export default function AppShell() {
         {isMarketingPage ? (
           <Outlet context={outletContext} />
         ) : isImmersivePage ? (
+          <Outlet context={outletContext} />
+        ) : isCoursePage ? (
           <Outlet context={outletContext} />
         ) : isContact ? (
           <div className={showPaywall ? 'contact-wrapper locked' : 'contact-wrapper'}>

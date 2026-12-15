@@ -8,6 +8,7 @@ import { isTelegramLaunch } from '../lib/telegram'
 import NotFound from '../pages/NotFound.jsx'
 import { analytics } from '../services/analytics'
 import { PARTNER_ADMIN_ENABLED } from '../pages/admin/adminFeatures'
+import { COURSE_ENABLED, COURSE_BASE_PATH } from '../config/course'
 
 const Landing = lazy(() => import('../pages/Landing.jsx'))
 const QrMenuAccess = lazy(() => import('../pages/QrMenuAccess.jsx'))
@@ -75,7 +76,7 @@ const EmailSubscriptionCheckout = lazy(() => import('../pages/EmailSubscriptionC
 const EmailSubscriptionDone = lazy(() => import('../pages/EmailSubscriptionDone.jsx'))
 const PromoLink = lazy(() => import('../pages/PromoLink.tsx'))
 const UnsubscribeLink = lazy(() => import('../pages/UnsubscribeLink.tsx'))
-// Курс «Наука о фитнесе»: скрытые страницы первой версии (noindex, без ссылок из навигации и вне sitemap).
+// Курс «Тело по фактам»: страницы за флагом COURSE_ENABLED (src/config/course.js), noindex, вне sitemap.
 const CoursePage = lazy(() => import('../pages/course/CoursePage.jsx'))
 const CourseFree = lazy(() => import('../pages/course/CourseFree.jsx'))
 const CourseLearn = lazy(() => import('../pages/course/CourseLearn.jsx'))
@@ -132,10 +133,16 @@ function AppRoutes({ onReady }) {
           <Route path="feedback" element={<Feedback />} />
           <Route path="how-it-works" element={<HowItWorks />} />
           <Route path="suggest-kbju" element={<SuggestKbju />} />
-          <Route path="course" element={<CoursePage />} />
-          <Route path="course/free" element={<CourseFree />} />
-          <Route path="course/learn" element={<CourseLearn />} />
-          <Route path="course/learn/:lessonId" element={<CourseLesson />} />
+          {COURSE_ENABLED && (
+            <>
+              <Route path="telo-po-faktam" element={<CoursePage />} />
+              <Route path="telo-po-faktam/free" element={<CourseFree />} />
+              <Route path="telo-po-faktam/learn" element={<CourseLearn />} />
+              <Route path="telo-po-faktam/learn/:lessonId" element={<CourseLesson />} />
+              {/* Первый адрес курса был /course: старые ссылки ведут на новые */}
+              <Route path="course/*" element={<LegacyCourseRedirect />} />
+            </>
+          )}
           {import.meta.env.DEV && <Route path="anyeat-account-preview" element={<AnyEatComingSoon />} />}
           <Route path="account" element={<AccountLayout />}>
             <Route index element={<AccountOverview />} />
@@ -383,6 +390,14 @@ function ShortRestaurantRedirect() {
 function ShortMenuRedirect() {
   const { slug = '' } = useParams()
   return <Navigate to={`/restaurants/${slug}/menu/`} replace />
+}
+
+// Старые адреса курса /course, /course/free, /course/learn, /course/learn/:id ведут на /telo-po-faktam.
+function LegacyCourseRedirect() {
+  const { '*': rest = '' } = useParams()
+  const location = useLocation()
+  const suffix = rest ? `/${rest.replace(/\/+$/, '')}` : ''
+  return <Navigate to={`${COURSE_BASE_PATH}${suffix}${location.search}${location.hash}`} replace />
 }
 
 // Redirect old `/restaurant/:slug` paths to the canonical structure.

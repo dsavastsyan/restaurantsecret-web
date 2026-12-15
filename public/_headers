@@ -12,8 +12,8 @@
   Referrer-Policy: no-referrer
   Cache-Control: no-store
 
-/course
+/telo-po-faktam
   X-Robots-Tag: noindex, nofollow
 
-/course/*
+/telo-po-faktam/*
   X-Robots-Tag: noindex, nofollow

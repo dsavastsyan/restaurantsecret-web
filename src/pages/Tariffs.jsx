@@ -14,6 +14,7 @@ import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { PriceDeadlineBlock } from '@/components/PriceDeadline'
 import { FALLBACK_ANNUAL_PRICE_RUB, formatRub } from '@/lib/subscriptionPrices'
 import kbjuCopy from '@/components/kbju/copy.ru.json'
+import CourseNavLink from '@/components/CourseNavLink'
 
 const freeFeatures = [
   {
@@ -76,6 +77,7 @@ export default function Tariffs() {
           <Link to="/catalog/">Рестораны</Link>
           <Link to="/how-it-works">Как работает</Link>
           <Link to="/tariffs" className="is-active">Тарифы</Link>
+          <CourseNavLink />
           <Link to="/suggest-kbju">{kbjuCopy.nav}</Link>
           <a href="https://t.me/RestSecretSupport_bot" target="_blank" rel="noopener noreferrer">Поддержка</a>
         </nav>
