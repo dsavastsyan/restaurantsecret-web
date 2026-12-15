@@ -75,6 +75,11 @@ const EmailSubscriptionCheckout = lazy(() => import('../pages/EmailSubscriptionC
 const EmailSubscriptionDone = lazy(() => import('../pages/EmailSubscriptionDone.jsx'))
 const PromoLink = lazy(() => import('../pages/PromoLink.tsx'))
 const UnsubscribeLink = lazy(() => import('../pages/UnsubscribeLink.tsx'))
+// Курс «Наука о фитнесе»: скрытые страницы первой версии (noindex, без ссылок из навигации и вне sitemap).
+const CoursePage = lazy(() => import('../pages/course/CoursePage.jsx'))
+const CourseFree = lazy(() => import('../pages/course/CourseFree.jsx'))
+const CourseLearn = lazy(() => import('../pages/course/CourseLearn.jsx'))
+const CourseLesson = lazy(() => import('../pages/course/CourseLesson.jsx'))
 
 // Defines the route tree shared between BrowserRouter and HashRouter. Keeping
 // this as a separate component makes it easier to unit test in isolation.
@@ -127,6 +132,10 @@ function AppRoutes({ onReady }) {
           <Route path="feedback" element={<Feedback />} />
           <Route path="how-it-works" element={<HowItWorks />} />
           <Route path="suggest-kbju" element={<SuggestKbju />} />
+          <Route path="course" element={<CoursePage />} />
+          <Route path="course/free" element={<CourseFree />} />
+          <Route path="course/learn" element={<CourseLearn />} />
+          <Route path="course/learn/:lessonId" element={<CourseLesson />} />
           {import.meta.env.DEV && <Route path="anyeat-account-preview" element={<AnyEatComingSoon />} />}
           <Route path="account" element={<AccountLayout />}>
             <Route index element={<AccountOverview />} />

@@ -11,3 +11,9 @@
 /auth/handoff*
   Referrer-Policy: no-referrer
   Cache-Control: no-store
+
+/course
+  X-Robots-Tag: noindex, nofollow
+
+/course/*
+  X-Robots-Tag: noindex, nofollow
