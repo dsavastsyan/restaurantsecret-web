@@ -1,0 +1,87 @@
+.trial-started {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgba(28, 23, 18, 0.52);
+}
+
+.trial-started__card {
+  width: min(100%, 440px);
+  margin: auto;
+  padding: 28px 22px 22px;
+  border: 1px solid #eadfce;
+  border-radius: 24px;
+  background: #fffdfb;
+  color: #25221d;
+  box-shadow: 0 18px 42px rgba(20, 14, 6, 0.28);
+  text-align: center;
+}
+
+.trial-started__title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.trial-started__text {
+  margin: 12px 0 22px;
+  color: #5b574f;
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.trial-started__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.trial-started__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.trial-started__button--stay {
+  border-color: #dcd9d2;
+  background: #ecebe7;
+  color: #45433e;
+}
+
+.trial-started__button--app,
+.trial-started__button--app:hover {
+  border-color: #75845a;
+  background: linear-gradient(180deg, #78934f 0%, #617f3a 100%);
+  color: #fffdfb;
+}
+
+.trial-started__button:hover {
+  filter: brightness(1.03);
+}
+
+.trial-started__card:focus {
+  outline: none;
+}
+
+.trial-started__button:focus-visible {
+  outline: 2px solid #25221d;
+  outline-offset: 2px;
+}
