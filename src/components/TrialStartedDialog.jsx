@@ -5,13 +5,14 @@ import './TrialStartedDialog.css'
 
 export default function TrialStartedDialog() {
   const [state, setState] = useState(null)
-  const appRef = useRef(null)
+  const cardRef = useRef(null)
 
   useEffect(() => subscribeTrialStarted(setState), [])
 
   useEffect(() => {
     if (!state) return undefined
-    appRef.current?.focus({ preventScroll: true })
+    // Фокус на окно, а не на кнопку: иначе у зелёной кнопки сразу рисуется рамка фокуса.
+    cardRef.current?.focus({ preventScroll: true })
     const onKey = (event) => {
       if (event.key === 'Escape') closeTrialStarted()
     }
@@ -25,7 +26,7 @@ export default function TrialStartedDialog() {
 
   return (
     <div className="trial-started" onMouseDown={(event) => { if (event.target === event.currentTarget) closeTrialStarted() }}>
-      <section className="trial-started__card" role="dialog" aria-modal="true" aria-labelledby="trial-started-title" aria-describedby="trial-started-text">
+      <section ref={cardRef} tabIndex={-1} className="trial-started__card" role="dialog" aria-modal="true" aria-labelledby="trial-started-title" aria-describedby="trial-started-text">
         <h2 className="trial-started__title" id="trial-started-title">Бесплатный пробный период начался</h2>
         <p className="trial-started__text" id="trial-started-text">Управлять подпиской вы можете в личном кабинете</p>
         <div className="trial-started__actions">
@@ -40,7 +41,6 @@ export default function TrialStartedDialog() {
             Остаться на сайте
           </button>
           <a
-            ref={appRef}
             className="trial-started__button trial-started__button--app"
             href={continueInAppUrl(state.returnTo)}
             onClick={() => {
