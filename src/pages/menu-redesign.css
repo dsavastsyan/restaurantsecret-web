@@ -3167,6 +3167,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   font-size: 14px;
   font-weight: 700;
 }
+<<<<<<< HEAD
 
 /* ---------- Вкладка «По составу»: группа «Напитки и бар» ---------- */
 
@@ -3226,3 +3227,5 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   font-weight: 500;
   color: var(--rsm2-muted);
 }
+=======
+>>>>>>> origin/main
