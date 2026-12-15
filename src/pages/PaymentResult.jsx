@@ -49,16 +49,23 @@ export default function PaymentResult() {
           <p className="payment-result__eyebrow">Оплата подписки</p>
           <h1 className="payment-result__title">{title}</h1>
           <p className="payment-result__text">{description}</p>
-          <div className="payment-result__actions">
-            <Link className="btn btn--primary" to="/account/subscription">
-              В личный кабинет
-            </Link>
-            {!isSuccess && (
-              <Link className="btn btn--ghost" to="/tariffs">
+          {isSuccess ? (
+            <div className="payment-result__actions">
+              <Link className="btn btn--primary" to="/account/subscription">
+                В личный кабинет
+              </Link>
+            </div>
+          ) : (
+            // Ошибка: главное действие — «Попробовать ещё раз», справа; на узком экране оно сверху.
+            <div className="payment-result__actions payment-result__actions--retry">
+              <Link className="btn btn--ghost" to="/account/subscription">
+                В личный кабинет
+              </Link>
+              <Link className="btn btn--primary" to="/tariffs">
                 Попробовать ещё раз
               </Link>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
       {!isSuccess && (
