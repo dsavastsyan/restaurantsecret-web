@@ -10413,6 +10413,17 @@ body:has(.account--sheet-open) {
   margin-top: 6px;
 }
 
+@media (max-width: 480px) {
+  .payment-result__actions--retry {
+    flex-direction: column-reverse;
+  }
+
+  .payment-result__actions--retry .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .payment-result__support {
   max-width: 640px;
   text-align: center;
