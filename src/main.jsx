@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Router from './routes/Router.jsx'
 import ToastViewport from './components/ui/ToastViewport.tsx'
+import TrialStartedDialog from './components/TrialStartedDialog.jsx'
 import MaintenanceScreen from './components/MaintenanceScreen.jsx'
 import { ConsentBanner } from './components/ConsentBanner.jsx'
 import { analytics } from './services/analytics'
@@ -355,6 +356,7 @@ function Root() {
     <Router onRouteStart={showInitialSplash} onReady={handleReady}>
       {IS_PREVIEW && <PreviewPersonaPanel />}
       {!isStandaloneIOSLegalPage && <ToastViewport />}
+      {!isStandaloneIOSLegalPage && <TrialStartedDialog />}
       {!isStandaloneIOSLegalPage && <ConsentBanner />}
     </Router>
   )
