@@ -30,6 +30,7 @@ import MenuRedesignView from '@/components/MenuRedesign/MenuRedesignView'
 import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
 import { isPartnerLinksEnabled, isPlainMenusEnabled, isSiteAppBlockEnabled } from '@/lib/featureFlags.js'
 import {
+  mergeEstimatedCategories,
   plainMenuCounts,
   plainMenuToCategories,
   plainNoDataDishes,
@@ -191,13 +192,21 @@ export default function Menu({
   }))
 
   const [loadedMenu, setMenu] = useState(() => previewMode ? normalizeMenu(previewMenu) : null)
-  // Вкладка у ресторана с КБЖУ-меню и обычным меню рядом: 'restaurant' | 'estimated'.
-  const [kbjuTab, setKbjuTab] = useState('restaurant')
-  const plainView = useMemo(() => resolvePlainView(loadedMenu, kbjuTab), [kbjuTab, loadedMenu])
-  // Обычное меню с оценкой КБЖУ подменяет категории: дальше страница работает как с любым меню.
+  const plainView = useMemo(() => resolvePlainView(loadedMenu), [loadedMenu])
+  // Обычное меню с оценкой КБЖУ подменяет категории, а у ресторана с КБЖУ-меню его блюда
+  // встают в общий список: дальше страница работает как с любым меню.
   const menu = useMemo(() => {
-    if (!loadedMenu || plainView.mode !== 'estimated') return loadedMenu
-    return { ...loadedMenu, categories: plainMenuToCategories(plainView.plainMenu) }
+    if (!loadedMenu) return loadedMenu
+    if (plainView.mode === 'estimated') {
+      return { ...loadedMenu, categories: plainMenuToCategories(plainView.plainMenu) }
+    }
+    if (plainView.mode === 'mixed') {
+      return {
+        ...loadedMenu,
+        categories: mergeEstimatedCategories(loadedMenu.categories, plainMenuToCategories(plainView.plainMenu)),
+      }
+    }
+    return loadedMenu
   }, [loadedMenu, plainView])
   const [seoHint] = useState(() => (previewMode ? null : readSeoHint()))
   const [guideCatalogStats, setGuideCatalogStats] = useState(null)
@@ -286,7 +295,6 @@ export default function Menu({
     const nextMenuFilters = createMenuFiltersFromCatalog(routeSearchParams)
     setPresets(nextMenuFilters.presets)
     setRange(nextMenuFilters.range)
-    setKbjuTab('restaurant')
   }, [city, routeFilterKey, slug])
 
   // Блок «в приложение AnyEat»: до загрузки флага его нет.
@@ -411,13 +419,7 @@ export default function Menu({
       const matchingVariants = variants.filter((dish) => {
         const searchableComposition = formatDescription(dish.ingredients ?? dish.description, '')
         if (q && !groupNameMatches && !matchesSearchQuery(dish.name, q) && !matchesSearchQuery(searchableComposition, q)) return false
-        if (presets.highProtein && !(dish.protein >= 25)) return false
-        if (presets.lowFat && !(dish.fat <= 10)) return false
-        if (presets.lowKcal && !(dish.kcal <= 400)) return false
-        if (!inRange(dish.kcal, range.kcal.min, range.kcal.max)) return false
-        if (!inRange(dish.protein, range.protein.min, range.protein.max)) return false
-        if (!inRange(dish.fat, range.fat.min, range.fat.max)) return false
-        if (!inRange(dish.carbs, range.carbs.min, range.carbs.max)) return false
+        if (!dishPassesNutritionFilters(dish, presets, range)) return false
         if (!dishMatchesIngredients(dish, ingredientFilter.selected, ingredientFilter.mode)) return false
         return true
       })
@@ -543,38 +545,48 @@ export default function Menu({
     [categorySorts, groupedDishes, menuSort]
   )
   // Вкладка «По составу» не меняет число блюд с КБЖУ ресторана в шапке и SEO.
+  // Позиций в шапке и в подписях для поисковиков столько, сколько у ресторана своих КБЖУ-блюд.
   const restaurantGroupCount = useMemo(
-    () => (plainView.tabs ? flattenMenuGroups(loadedMenu).length : menuGroups.length),
-    [loadedMenu, menuGroups.length, plainView.tabs],
+    () => (plainView.mode === 'mixed' ? flattenMenuGroups(loadedMenu).length : menuGroups.length),
+    [loadedMenu, menuGroups.length, plainView.mode],
   )
   // Позиции обычного меню без оценки: серым блоком в самом конце (решение 27.11).
   // Фильтры по КБЖУ им не подходят по определению, поэтому при них блок скрыт.
   const plain = useMemo(() => {
-    if (!plainView.tabs && plainView.mode !== 'estimated') return null
+    if (plainView.mode === 'restaurant') return null
     const hasNutritionFilters = Object.values(presets).some(Boolean)
       || Object.values(range).some((bounds) => bounds.min !== '' || bounds.max !== '')
     const q = query.trim()
-    const noData = plainView.mode === 'estimated' && !hasNutritionFilters
+    const noData = !hasNutritionFilters
       ? plainNoDataDishes(plainView.plainMenu).filter((dish) => {
         if (selectedCategory !== 'all' && dish.category !== selectedCategory) return false
         if (q && !matchesSearchQuery(dish.name, q) && !matchesSearchQuery(dish.ingredients, q)) return false
         return dishMatchesIngredients(dish, ingredientFilter.selected, ingredientFilter.mode)
       })
       : []
+    // Напитки вкладки «По составу»: те же поиск и фильтры, что у блюд. Выбранный раздел еды
+    // напитки скрывает; при поиске или фильтре группа раскрывается сама.
+    const drinkGroups = (plainView.drinkGroups || [])
+      .map((group) => ({
+        ...group,
+        dishes: group.dishes.filter((dish) => {
+          if (selectedCategory !== 'all') return false
+          if (q && !matchesSearchQuery(dish.name, q) && !matchesSearchQuery(dish.ingredients, q)) return false
+          if (hasNutritionFilters && (dish.noData || !dishPassesNutritionFilters(dish, presets, range))) return false
+          return dishMatchesIngredients(dish, ingredientFilter.selected, ingredientFilter.mode)
+        }),
+      }))
+      .filter((group) => group.dishes.length)
     return {
       mode: plainView.mode,
+      drinkGroups,
+      // Напитки лежат в конце и не входят в первые бесплатные блюда: открыты только при полном доступе.
+      drinksOpenAccess: hasFullDishAccess,
+      drinksAutoOpen: Boolean(q) || hasNutritionFilters || ingredientFilter.selected.length > 0,
       counts: plainView.mode === 'estimated' ? plainMenuCounts(plainView.plainMenu) : null,
-      tabs: plainView.tabs
-        ? { ...plainView.tabs, restaurantCount: restaurantGroupCount }
-        : null,
-      onTabChange: (tab) => {
-        setKbjuTab(tab)
-        setSelectedCategory('all')
-        setAllCategoriesExpanded(false)
-      },
       noData,
     }
-  }, [ingredientFilter, plainView, presets, query, range, restaurantGroupCount, selectedCategory])
+  }, [hasFullDishAccess, ingredientFilter, plainView, presets, query, range, selectedCategory])
   const restaurantLinkUrl = useMemo(() => normalizeRestaurantLinkUrl(menu?.instagramUrl), [menu?.instagramUrl])
   // A slug ("horoshaya-devochka-nan") must never stand in for a real name —
   // fall back to a generic word instead of leaking the URL to the reader.
@@ -593,7 +605,7 @@ export default function Menu({
   // До ответа сервера то же самое говорит подсказка из готовой страницы.
   const plainSeo = useMemo(() => {
     if (!menu) return seoHint?.plain ?? null
-    if (plainView.mode !== 'estimated' || plainView.tabs) return null
+    if (plainView.mode !== 'estimated') return null
     const counts = plainMenuCounts(plainView.plainMenu)
     return { total: counts.total, pending: counts.pending > 0 }
   }, [menu, plainView, seoHint])
@@ -627,7 +639,9 @@ export default function Menu({
         : `Меню ${seoRestaurantName} с полным КБЖУ — калории, белки, жиры, углеводы`),
     description: previewMode ? seoDescription : menu?.seo?.description || seoDescription,
     canonical: previewMode ? undefined : `https://restaurantsecret.ru${canonicalPath}`,
-    robots: !previewMode && menu?.chainHubPath ? 'noindex, follow' : undefined,
+    // Preview must say it itself: an `undefined` here makes useMeta drop the
+    // portal-wide noindex set by PartnerShell.
+    robots: previewMode ? 'noindex, nofollow' : menu?.chainHubPath ? 'noindex, follow' : undefined,
   })
 
   // Toggle a preset chip and re-run memoized filtering.
@@ -727,7 +741,7 @@ export default function Menu({
       dishes={dishes}
       filtered={filtered}
       groupedDishes={groupedDishesSorted}
-      filteredDishCount={filtered.length}
+      filteredDishCount={filtered.length + (plain?.drinkGroups || []).reduce((total, group) => total + group.dishes.length, 0)}
       isFilteredResultsLocked={isFilteredResultsLocked}
       onViewFilteredDishes={handleViewFilteredDishes}
       capturedAt={capturedAt}
@@ -796,6 +810,18 @@ export default function Menu({
 // Preserve nullish menus but ensure we always return an object.
 function normalizeMenu(raw) {
   return raw || {}
+}
+
+// Быстрые фильтры и диапазоны КБЖУ: одни и те же для блюд и для напитков вкладки «По составу».
+function dishPassesNutritionFilters(dish, presets, range) {
+  if (presets.highProtein && !(dish.protein >= 25)) return false
+  if (presets.lowFat && !(dish.fat <= 10)) return false
+  if (presets.lowKcal && !(dish.kcal <= 400)) return false
+  if (!inRange(dish.kcal, range.kcal.min, range.kcal.max)) return false
+  if (!inRange(dish.protein, range.protein.min, range.protein.max)) return false
+  if (!inRange(dish.fat, range.fat.min, range.fat.max)) return false
+  if (!inRange(dish.carbs, range.carbs.min, range.carbs.max)) return false
+  return true
 }
 
 // Inclusive range check that treats empty fields as unbounded.

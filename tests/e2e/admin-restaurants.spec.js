@@ -41,6 +41,8 @@ test('administrator configures and confirms a manual menu', async ({ page }) => 
     return route.fulfill({ json: { ok: true } })
   })
 
+  // Freshness depends on today's date: the mocked checks are fresh as of this day.
+  await page.clock.setFixedTime('2026-09-11T12:00:00Z')
   await page.goto('/admin/restaurants/freshness/manual')
   await expect(page.getByRole('link', { name: 'Ручное обновление' })).toHaveClass(/active/)
   const table = page.getByRole('table')

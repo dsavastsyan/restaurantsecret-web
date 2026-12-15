@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { computeMacroGeometry, formatNumeric, formatPortionLabel, formatPriceRub } from '@/lib/nutrition';
+import { computeMacroGeometry, formatDishPriceRub, formatNumeric, formatPortionLabel } from '@/lib/nutrition';
 import { useAuth } from '@/store/auth';
 import { useSubscriptionStore } from '@/store/subscription';
 import { useFavoritesStore } from '@/store/favorites';
@@ -9,6 +9,7 @@ import { analytics } from '@/services/analytics';
 import MacroRing from './MacroRing';
 import { HeartIcon } from './icons';
 import VariantPicker from './VariantPicker';
+import VenueBadge from './VenueBadge';
 
 type DishTileV2Props = {
   dish: any;
@@ -17,6 +18,7 @@ type DishTileV2Props = {
   isFreeAccess?: boolean;
   interactive?: boolean;
   readOnly?: boolean;
+  sourceBadge?: boolean;
   guideFavoriteTarget?: boolean;
   onGuideFavorite?: () => void;
   onClick?: (dish: any) => void;
@@ -27,7 +29,7 @@ type DishTileV2Props = {
 // the new visual language. Photos are not yet part of the data model, so
 // every card renders the "plaque" (photo-less) cover today — the photo
 // branch below is future-proofing per the design handoff.
-export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishTileV2Props) {
+export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, sourceBadge = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishTileV2Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const accessToken = useAuth((state) => state.accessToken);
@@ -51,7 +53,7 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
   const photoUrl = selectedDish.photoUrl || selectedDish.photo_url || null;
 
   const geometry = useMemo(() => computeMacroGeometry(selectedDish.protein, selectedDish.fat, selectedDish.carbs), [selectedDish.protein, selectedDish.fat, selectedDish.carbs]);
-  const price = formatPriceRub(selectedDish.price);
+  const price = formatDishPriceRub(selectedDish);
   const portion = formatPortionLabel(selectedDish);
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
@@ -106,6 +108,7 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
         {photoUrl ? (
           <div className="rsm2-tile__cover" style={{ padding: 0, background: 'none' }}>
             <img src={photoUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            {sourceBadge && <VenueBadge className="rsm2-est-badge--cover" />}
             {hasDishAccess && (
               <div style={{ position: 'absolute', left: 14, right: 14, bottom: 12, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
@@ -121,14 +124,13 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
             <div className="rsm2-tile__cover-ring" aria-hidden="true" />
             <div className="rsm2-tile__cover-ring rsm2-tile__cover-ring--inner" aria-hidden="true" />
             <span />
+            {sourceBadge && <VenueBadge className="rsm2-est-badge--cover" />}
             {hasDishAccess && (
               <>
                 <span className="rsm2-tile__cover-name">{dish.name}</span>
-                {(portion || price) && (
+                {portion && (
                   <div className="rsm2-tile__cover-meta">
-                    {portion && <span className="rsm2-tile__portion">{portion}</span>}
-                    {portion && price && <span className="rsm2-tile__meta-sep" aria-hidden="true">·</span>}
-                    {price && <span className="rsm2-tile__cover-price">{price}</span>}
+                    <span className="rsm2-tile__portion">{portion}</span>
                   </div>
                 )}
               </>
@@ -155,16 +157,16 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
             onChange={(variant) => setSelectedVariantId(variant.id)}
           />
         )}
-        {hasDishAccess ? (
-          <button type="button" className="rsm2-composition-btn" onClick={handleTileClick}>
-            Посмотреть состав
-          </button>
-        ) : (
-          <div className="rsm2-tile__composition-row">
+        <div className="rsm2-tile__composition-row">
+          {hasDishAccess ? (
+            <button type="button" className="rsm2-composition-btn" onClick={handleTileClick}>
+              Посмотреть состав
+            </button>
+          ) : (
             <span className="rsm2-composition-btn rsm2-composition-btn--locked">Состав</span>
-            {price && <span className="rsm2-tile__price">{price}</span>}
-          </div>
-        )}
+          )}
+          {price && <span className="rsm2-tile__price">{price}</span>}
+        </div>
 
         <div className={`rsm2-nutrition ${hasDishAccess ? '' : 'rsm2-nutrition--teaser'}`}>
             <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="tile" concealed={!hasDishAccess} />

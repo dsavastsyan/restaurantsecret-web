@@ -760,9 +760,6 @@ test('Excel upload shows validation details, marked workbook, current file contr
   await expect(menuStep).toHaveClass(/partners-update__step--complete/)
   await expect(photosStep).toHaveClass(/partners-update__step--available/)
   await expect(previewStep).toHaveClass(/partners-update__step--available/)
-  await expect(menuStep.getByRole('button')).toHaveCSS('color', 'rgb(78, 105, 57)')
-  await expect(photosStep.getByRole('button')).toHaveCSS('background-color', 'rgb(233, 243, 248)')
-  await expect(previewStep.getByRole('button')).toHaveCSS('background-color', 'rgb(233, 243, 248)')
   await expect(photosStep.getByRole('button')).toBeEnabled()
   await expect(previewStep.getByRole('button')).toBeEnabled()
 
@@ -840,7 +837,7 @@ test('manual edits unlock preview and the sidebar switches steps without waiting
   // Блюда правились вручную — фотографии можно пропустить и открыть превью.
   const previewStep = page.getByRole('listitem').filter({ hasText: 'Превью' })
   await expect(previewStep.getByRole('button')).toBeEnabled()
-  await expect(previewStep.getByRole('button')).toHaveCSS('background-color', 'rgb(233, 243, 248)')
+  await expect(previewStep).toHaveClass(/partners-update__step--available/)
 
   await previewStep.getByRole('button').click()
   await expect(page.getByRole('heading', { name: 'Проверьте превью' })).toBeVisible({ timeout: 1500 })

@@ -5,6 +5,7 @@ import {
   buildSubscribeLink,
   firstChargeDate,
   isFlowPath,
+  normalizeAppPath,
   paymentConditions,
   resolvePayMode,
   storeSubscriptionSource,
@@ -28,6 +29,18 @@ test('ссылка на окно без страницы или с чужим а
   assert.equal(buildSubscribeLink('//evil.example').state, undefined)
   assert.equal(buildSubscribeLink('/login').state, undefined)
   assert.equal(buildSubscribeLink('/account/subscription').state, undefined)
+})
+
+test('адрес возврата из ссылки не может увести на чужой сайт', () => {
+  const origin = 'https://restaurantsecret.ru'
+  for (const value of ['//evil.example', '/\\evil.example', '\\\\evil.example', '/\t/evil.example', '/\n\\evil.example', 'https://evil.example']) {
+    assert.equal(normalizeAppPath(value), null, JSON.stringify(value))
+  }
+  const own = '/restaurants/burger/menu?q=%5C&x=1#top'
+  assert.equal(normalizeAppPath(own), own)
+  assert.equal(new URL(own, origin).origin, origin)
+  // Так браузер прочитал бы отклонённый адрес.
+  assert.equal(new URL('/\\evil.example', origin).host, 'evil.example')
 })
 
 test('служебные страницы не считаются местом возврата', () => {

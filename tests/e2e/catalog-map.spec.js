@@ -362,7 +362,8 @@ test('shows the filtered restaurant count above the list', async ({ page }) => {
 
   await page.goto('/catalog/moskva/?view=list')
 
-  const summary = page.locator('.catalog-results__summary')
+  // The summary row also holds the sort control, so take only the counter.
+  const summary = page.locator('.catalog-results__summary > span')
   await expect(summary).toHaveText('Найдено: 1 ресторан')
 
   await page.getByRole('button', { name: /Какое место/ }).click()
@@ -472,19 +473,24 @@ test('keeps catalog nutrition filters on the restaurant menu and on return', asy
       },
     })
   })
+  // Same shapes as the API: map points carry no dishes, the menu has both `categories` and a flat `items`.
+  await page.route((url) => (
+    isCatalogApi(url) && new URL(url).pathname.endsWith('/restaurants/map')
+  ), (route) => {
+    const { dishes, ...point } = restaurant
+    return route.fulfill({ json: { items: [point] } })
+  })
+  const menuDishes = [
+    { id: 1, name: 'Белковый суп', menuSection: 'food', kcal: 220, protein: 30, fat: 8, carbs: 20 },
+    { id: 2, name: 'Паста', menuSection: 'food', kcal: 520, protein: 12, fat: 24, carbs: 60 },
+  ]
   await page.route((url) => (
     isCatalogApi(url) && new URL(url).pathname.endsWith('/restaurants/coffee-test/menu')
   ), (route) => route.fulfill({
     json: {
       name: 'Кофемания Тестовая',
-      categories: [{
-        name: 'Основные блюда',
-        menuSection: 'food',
-        dishes: [
-          { id: 1, name: 'Белковый суп', menuSection: 'food', kcal: 220, protein: 30, fat: 8, carbs: 20 },
-          { id: 2, name: 'Паста', menuSection: 'food', kcal: 520, protein: 12, fat: 24, carbs: 60 },
-        ],
-      }],
+      categories: [{ name: 'Основные блюда', menuSection: 'food', dishes: menuDishes }],
+      items: menuDishes,
     },
   }))
 
@@ -496,25 +502,25 @@ test('keeps catalog nutrition filters on the restaurant menu and on return', asy
   await expect(page).toHaveURL(/\/catalog\/moskva\/\?[^#]*catalog_calories_max=400[^#]*catalog_protein_min=25/)
   const catalogUrl = page.url()
 
-  await Promise.all([
-    page.waitForURL(/\/login$/),
-    page.locator('.catalog-card:not(.catalog-card--chain)').first().getByRole('button', { name: 'Посмотреть подходящие блюда' }).click(),
-  ])
+  // The subscription window opens over the current page, the address stays.
+  const paywall = page.getByRole('dialog', { name: 'Оформите подписку' })
+  await page.locator('.catalog-card:not(.catalog-card--chain)').first().getByRole('button', { name: 'Посмотреть подходящие блюда' }).click()
+  await expect(paywall).toBeVisible()
 
   const menuUrl = new URL('/restaurants/coffee-test/menu/', page.url())
   menuUrl.search = new URL(catalogUrl).search
   menuUrl.searchParams.set('city', 'Москва')
   await page.goto(menuUrl.toString())
+  // The first-visit menu tour takes the first click on the page, so close it first.
+  await page.locator('.rsm2-guide__dismiss').click()
   await expect(page.getByRole('button', { name: /Мало калорий/ })).toHaveClass(/is-on/)
   await expect(page.getByRole('button', { name: /Много белка/ })).toHaveClass(/is-on/)
   await expect(page.locator('.rsm2-filtered-access')).toContainText('1 ПОЗИЦИЯ')
   await expect(page.getByRole('button', { name: 'Посмотреть бесплатно' })).toBeVisible()
   await expect(page.locator('.rsm2-grid')).toHaveCount(0)
 
-  await Promise.all([
-    page.waitForURL(/\/login$/),
-    page.getByRole('button', { name: 'Посмотреть бесплатно' }).click(),
-  ])
+  await page.getByRole('button', { name: 'Посмотреть бесплатно' }).click()
+  await expect(paywall).toBeVisible()
 
   await page.goto(catalogUrl)
   await expect(page.getByRole('button', { name: /По блюдам/ })).toContainText('до 400 ккал')

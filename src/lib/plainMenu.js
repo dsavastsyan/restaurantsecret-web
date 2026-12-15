@@ -1,7 +1,7 @@
 // Обычные меню ресторанов (состав, цена, вес) с нашей оценкой КБЖУ по составу.
 // Сервер отдаёт их в `/restaurants/:slug/menu?plain=1` только при флаге `plain_menus`:
-// `plainMenu` — у ресторана без КБЖУ-меню, `estimatedTab` — вторая вкладка «По составу»
-// у ресторана с КБЖУ-меню. Контракт: product/solutions/plain-menus/API.md в корне RestSecret.
+// `plainMenu` — у ресторана без КБЖУ-меню, `estimatedTab` — блюда «По составу»
+// у ресторана с КБЖУ-меню, они идут в общий список с бейджем. Контракт: product/solutions/plain-menus/API.md в корне RestSecret.
 //
 // Позиции с оценкой превращаются в обычные «блюда» страницы меню, чтобы поиск, фильтры
 // по КБЖУ и сортировка работали без отдельной ветки (решение 27.11: фильтры учитывают
@@ -140,19 +140,90 @@ export function plainMenuCounts(plainMenu) {
   return { total: num(plainMenu?.counts?.total) ?? estimated + noData, estimated, noData, pending }
 }
 
-// Какое меню показывать: своё КБЖУ ресторана, обычное меню или вкладку «По составу».
-// kbjuKind 'estimated' — у ресторана только обычное меню; вкладка — только при estimatedTab.
-export function resolvePlainView(raw, activeTab) {
+// Вкладка «По составу»: напитки (`is_drink`) уходят из разделов в одну группу
+// «Напитки и бар» в конце, чтобы сотни позиций бара не закрывали блюда.
+// Возвращает меню без напитков и группы напитков по разделам, порядок разделов сохраняется.
+export function splitPlainDrinks(plainMenu) {
+  const sections = Array.isArray(plainMenu?.sections) ? plainMenu.sections : []
+  const noData = Array.isArray(plainMenu?.no_data) ? plainMenu.no_data : []
+  const groups = new Map()
+  const group = (title) => {
+    const key = title || 'Напитки'
+    if (!groups.has(key)) groups.set(key, { title: key, dishes: [] })
+    return groups.get(key)
+  }
+
+  const foodSections = sections
+    .map((section) => {
+      const items = []
+      for (const offer of section?.items || []) {
+        if (offer?.is_drink) group(section?.title || offer?.section).dishes.push(plainOfferToDish(offer, section?.title))
+        else items.push(offer)
+      }
+      return { ...section, items }
+    })
+    .filter((section) => section.items.length)
+
+  const foodNoData = []
+  for (const offer of noData) {
+    if (offer?.is_drink) {
+      group(offer?.section).dishes.push({
+        ...plainOfferToDish(offer, offer?.section),
+        noData: true,
+        pending: isPendingKbju(offer?.kbju),
+        reasonText: noDataReasonText(offer?.kbju),
+      })
+    } else {
+      foodNoData.push(offer)
+    }
+  }
+
+  const drinkGroups = Array.from(groups.values())
+  return {
+    food: { ...plainMenu, sections: foodSections, no_data: foodNoData, counts: undefined },
+    drinkGroups,
+    drinkCount: drinkGroups.reduce((total, item) => total + item.dishes.length, 0),
+  }
+}
+
+// Блюда «По составу» встают в тот же список, что блюда КБЖУ-меню: в раздел с тем же
+// названием — после блюд ресторана, иначе отдельным разделом в конце (решение 13.12).
+// Бейдж «от ресторана» / «по составу» различает их на карточке. Оценённые блюда получают
+// `menuSection: 'food'`, чтобы переключатель «Еда / Напитки» страницы остался на месте.
+export function mergeEstimatedCategories(categories, estimatedCategories) {
+  const base = Array.isArray(categories) ? categories : []
+  const extra = Array.isArray(estimatedCategories) ? estimatedCategories : []
+  if (!extra.length) return base
+  const merged = base.map((category) => ({ ...category }))
+  const byName = new Map(merged.map((category) => [category.name, category]))
+  for (const category of extra) {
+    const dishes = (category.dishes || []).map((dish) => ({ ...dish, menuSection: 'food' }))
+    const target = byName.get(category.name)
+    if (!target) {
+      const added = { name: category.name, menuSection: 'food', dishes }
+      merged.push(added)
+      byName.set(added.name, added)
+      continue
+    }
+    // Страница читает и `groups` (карточки с вариантами), и `dishes` (фильтр по составу): кладём в оба.
+    if (Array.isArray(target.groups)) {
+      target.groups = [...target.groups, ...dishes.map((dish) => ({ ...dish, variants: [dish], hasVariants: false, variantCount: 1 }))]
+    }
+    if (Array.isArray(target.dishes) || !Array.isArray(target.groups)) target.dishes = [...(target.dishes || []), ...dishes]
+  }
+  return merged
+}
+
+// Какое меню показывать: своё КБЖУ ресторана, обычное меню или оба в одном списке.
+// kbjuKind 'estimated' — у ресторана только обычное меню; 'mixed' — КБЖУ-меню и estimatedTab.
+export function resolvePlainView(raw) {
   const kbjuKind = raw?.kbjuKind
   if (kbjuKind === 'estimated' && hasPlainMenu(raw?.plainMenu)) {
-    return { mode: 'estimated', plainMenu: raw.plainMenu, tabs: null }
+    return { mode: 'estimated', plainMenu: raw.plainMenu }
   }
   if (hasPlainMenu(raw?.estimatedTab)) {
-    const restaurantCount = num(raw?.dishCount) ?? null
-    const tabs = { active: activeTab === 'estimated' ? 'estimated' : 'restaurant', restaurantCount, estimatedCount: plainMenuCounts(raw.estimatedTab).total }
-    return tabs.active === 'estimated'
-      ? { mode: 'estimated', plainMenu: raw.estimatedTab, tabs }
-      : { mode: 'restaurant', plainMenu: null, tabs }
+    const { food, drinkGroups, drinkCount } = splitPlainDrinks(raw.estimatedTab)
+    return { mode: 'mixed', plainMenu: food, drinkGroups, drinkCount }
   }
-  return { mode: 'restaurant', plainMenu: null, tabs: null }
+  return { mode: 'restaurant', plainMenu: null }
 }

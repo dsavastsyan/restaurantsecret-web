@@ -11,9 +11,12 @@ import {
   plainNoDataDishes,
   plainOfferToDish,
   plainWeightText,
+  mergeEstimatedCategories,
   resolvePlainView,
   plainMenuNotice,
+  splitPlainDrinks,
 } from '../src/lib/plainMenu.js'
+import { flattenMenuDishes, formatDishPriceRub } from '../src/lib/nutrition.js'
 
 const hachapuri = {
   id: 'pofr_11',
@@ -97,13 +100,39 @@ test('категории и блок без КБЖУ', () => {
 })
 
 test('какое меню показывать', () => {
-  assert.equal(resolvePlainView({ categories: [] }, 'restaurant').mode, 'restaurant')
-  assert.equal(resolvePlainView({ kbjuKind: 'estimated', plainMenu }, 'restaurant').mode, 'estimated')
-  assert.equal(resolvePlainView({ kbjuKind: 'estimated', plainMenu }, 'restaurant').tabs, null)
-  const withTab = resolvePlainView({ kbjuKind: 'restaurant', estimatedTab: plainMenu }, 'restaurant')
-  assert.equal(withTab.mode, 'restaurant')
-  assert.equal(withTab.tabs.estimatedCount, 4)
-  assert.equal(resolvePlainView({ kbjuKind: 'restaurant', estimatedTab: plainMenu }, 'estimated').mode, 'estimated')
+  assert.equal(resolvePlainView({ categories: [] }).mode, 'restaurant')
+  assert.equal(resolvePlainView({ kbjuKind: 'estimated', plainMenu }).mode, 'estimated')
+  // Вкладок нет: у ресторана с КБЖУ-меню блюда «по составу» идут в общий список.
+  const mixed = resolvePlainView({ kbjuKind: 'restaurant', estimatedTab: plainMenu })
+  assert.equal(mixed.mode, 'mixed')
+  assert.equal(mixed.tabs, undefined)
+  assert.ok(mixed.plainMenu.sections.length > 0)
+  assert.equal(resolvePlainView({ kbjuKind: 'restaurant' }).mode, 'restaurant')
+})
+
+test('блюда по составу встают в общий список: в свой раздел после блюд ресторана или новым разделом', () => {
+  const venueDish = (id, name) => ({ id, name, kcal: 300, protein: 10, fat: 10, carbs: 30 })
+  const estDish = (id, name) => ({ id, name, isEstimate: true, kcal: 400 })
+  const categories = [
+    { name: 'Закуски', menuSection: 'food', dishes: [venueDish(1, 'Салат')] },
+    { name: 'Супы', menuSection: 'food', dishes: [venueDish(2, 'Борщ')], groups: [{ ...venueDish(2, 'Борщ'), variants: [venueDish(2, 'Борщ')] }] },
+  ]
+  const merged = mergeEstimatedCategories(categories, [
+    { name: 'Закуски', dishes: [estDish('p1', 'Хумус')] },
+    { name: 'Супы', dishes: [estDish('p2', 'Харчо')] },
+    { name: 'Хинкали', dishes: [estDish('p3', 'Хинкали с говядиной')] },
+  ])
+  assert.deepEqual(merged.map((category) => category.name), ['Закуски', 'Супы', 'Хинкали'])
+  assert.deepEqual(merged[0].dishes.map((dish) => dish.name), ['Салат', 'Хумус'])
+  assert.deepEqual(merged[1].groups.map((group) => group.name), ['Борщ', 'Харчо'])
+  assert.equal(merged[1].groups[1].variants[0].isEstimate, true)
+  assert.equal(merged[2].menuSection, 'food')
+  assert.ok(merged.every((category) => (category.dishes || category.groups).every((dish) => dish.name)))
+  // Исходные разделы не меняются.
+  assert.equal(categories[0].dishes.length, 1)
+  assert.equal(mergeEstimatedCategories(categories, []), categories)
+  const flat = flattenMenuDishes({ categories: merged })
+  assert.equal(flat.filter((dish) => dish.isEstimate).length, 3)
 })
 
 test('compact map keeps the KBJU kind for plain-menu restaurants', async () => {
@@ -138,4 +167,58 @@ test('меню без расчёта обещает КБЖУ, а меню без
   assert.equal(plainMenuNotice({ estimated: 0, pending: 1 }), 'Ресторан не поделился КБЖУ. Мы рассчитываем их и скоро добавим')
   assert.match(plainMenuNotice({ estimated: 3, pending: 1 }), /Для части блюд КБЖУ уже рассчитаны/)
   assert.match(plainMenuNotice({ estimated: 3, pending: 0 }), /посчитали его по составу/)
+})
+
+// Два меню у ресторана (13.12.2026, задача №119).
+test('цена из обычного меню у КБЖУ-блюда с уверенной парой', () => {
+  const menu = {
+    categories: [{
+      name: 'Супы',
+      dishes: [
+        { id: 1, name: 'Борщ', kcal: 300, plainOffer: { id: 'pofr_1', price_rub: 990, price_from: false, source: 'plain_menu' } },
+        { id: 2, name: 'Пицца', kcal: 800, plainOffer: { id: 'pofr_2', price_rub: 700, price_from: true, source: 'plain_menu' } },
+        { id: 3, name: 'Бургер', kcal: 900 },
+        { id: 4, name: 'Салат', kcal: 200, price: 450, plainOffer: { price_rub: 999 } },
+      ],
+    }],
+  }
+  const [borsch, pizza, burger, salad] = flattenMenuDishes(menu)
+  assert.equal(formatDishPriceRub(borsch), '990 ₽')
+  assert.equal(formatDishPriceRub(pizza), 'от 700 ₽')
+  assert.equal(formatDishPriceRub(burger), null)
+  assert.equal(formatDishPriceRub(salad), '450 ₽')
+})
+
+test('напитки вкладки «По составу» уходят в отдельную группу, еда остаётся', () => {
+  const drink = (id, section, extra = {}) => ({ ...whisky, id, section, is_drink: true, ...extra })
+  const tab = {
+    sections: [
+      { title: 'Закуски', items: [{ ...hachapuri, is_drink: false }] },
+      { title: 'Кофе', items: [drink('pofr_21', 'Кофе'), drink('pofr_22', 'Кофе')] },
+      { title: 'Чай', items: [drink('pofr_23', 'Чай')] },
+    ],
+    no_data: [
+      { ...mangal, is_drink: false },
+      { ...mangal, id: 'pofr_24', name: 'Чай в чайнике', section: 'Чай', is_drink: true },
+    ],
+    counts: { total: 6, estimated: 4, no_data: 2, drinks: 4 },
+  }
+  const { food, drinkGroups, drinkCount } = splitPlainDrinks(tab)
+  assert.deepEqual(food.sections.map((section) => section.title), ['Закуски'])
+  assert.equal(food.no_data.length, 1)
+  assert.equal(food.counts, undefined)
+  assert.deepEqual(drinkGroups.map((group) => [group.title, group.dishes.length]), [['Кофе', 2], ['Чай', 2]])
+  assert.equal(drinkCount, 4)
+  assert.equal(drinkGroups[1].dishes[1].noData, true)
+  assert.equal(drinkGroups[1].dishes[0].isEstimate, true)
+
+  const view = resolvePlainView({ kbjuKind: 'restaurant', estimatedTab: tab })
+  assert.equal(view.mode, 'mixed')
+  assert.equal(view.drinkCount, 4)
+})
+
+test('меню без напитков во вкладке не получает пустую группу', () => {
+  const { drinkGroups, drinkCount } = splitPlainDrinks(plainMenu)
+  assert.deepEqual(drinkGroups, [])
+  assert.equal(drinkCount, 0)
 })

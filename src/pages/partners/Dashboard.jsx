@@ -379,7 +379,8 @@ function MenuQrCard({ restaurant }) {
     setError(null)
     restaurantPortalApi.menuPublicLink()
       .then(async (data) => {
-        if (cancelled || !data?.url) return
+        if (cancelled) return
+        if (!data?.url) throw new Error('Не получилось получить ссылку.')
         setUrl(data.url)
         const dataUrl = await QRCode.toDataURL(data.url, { width: 320, margin: 1 })
         if (!cancelled) setQrDataUrl(dataUrl)
@@ -409,7 +410,7 @@ function MenuQrCard({ restaurant }) {
         <span className="partners-dash__icon" aria-hidden="true"><QrCode size={26} strokeWidth={1.6} /></span>
         <div>
           <h2>QR и ссылка на меню</h2>
-          <p className="partners-dash__mini-status">{url ? 'Готово' : 'Загружаем…'}</p>
+          <p className="partners-dash__mini-status">{url ? 'Готово' : error ? 'Недоступно' : 'Загружаем…'}</p>
           <p className="partners-dash__mini-hint">Постоянная ссылка на ваше меню для гостей</p>
         </div>
       </div>

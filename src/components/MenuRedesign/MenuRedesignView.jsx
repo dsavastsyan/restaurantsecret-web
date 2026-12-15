@@ -8,7 +8,7 @@ import kbjuCopy from '@/components/kbju/copy.ru.json';
 import AutoUpdatedBadge from '@/components/AutoUpdatedBadge.jsx';
 import DishTileV2 from './DishTileV2';
 import DishRowV2 from './DishRowV2';
-import { KbjuTabs, PlainMenuBanner, PlainNoDataSection, PlainOfferTile } from './PlainMenuParts';
+import { PlainDrinksSection, PlainMenuBanner, PlainNoDataSection, PlainOfferTile } from './PlainMenuParts';
 import PartnerButtons from './PartnerButtons';
 import AppMenuBlock from './AppMenuBlock';
 import { appBlockIndex } from '@/lib/appLinks.js';
@@ -380,11 +380,12 @@ export default function MenuRedesignView({
   );
 
   // Ресторан только с обычным меню: шапка считает позиции и оценки, а не «блюда с КБЖУ».
-  const isPlainOnly = plain?.mode === 'estimated' && !plain?.tabs && Boolean(plain?.counts);
+  const isPlainOnly = plain?.mode === 'estimated' && Boolean(plain?.counts);
   // КБЖУ-меню от самого заведения (не расчёт по составу): единый статус с датой проверки.
   // Откуда именно взяли меню, не показываем (решение Дарьи 08.12.2026).
   const isFromVenue = plain?.mode !== 'estimated' && heroDishCount > 0 && Boolean(capturedAt);
   const plainNoData = plain?.noData || [];
+  const plainDrinkGroups = plain?.drinkGroups || [];
 
   const openDish = (dish, groupIsFree = false) => {
     const isFreeAccess = groupIsFree || freeDishKeys.has(buildDishAccessKey(dish));
@@ -394,6 +395,9 @@ export default function MenuRedesignView({
       restaurantSlug: slug,
       restaurantName: menu?.name || seoRestaurantName,
       isFreeAccess,
+      plainOffer: dish.plainOffer || null,
+      composition: dish.composition || dish.ingredients || null,
+      compositionSource: dish.compositionSource || null,
     };
     if (readOnly) {
       openPreviewDishCard(dish, draft, menu?.menuCapturedAt);
@@ -527,10 +531,9 @@ export default function MenuRedesignView({
         </div>
       </div>
 
-      {(plain?.tabs || plain?.mode === 'estimated') && (
+      {plain?.mode === 'estimated' && (
         <div className="rsm2-plain-head">
-          <KbjuTabs tabs={plain.tabs} onChange={plain.onTabChange} />
-          {plain.mode === 'estimated' && <PlainMenuBanner variant={plain.tabs ? 'tab' : 'menu'} counts={plain.counts} />}
+          <PlainMenuBanner counts={plain.counts} />
         </div>
       )}
 
@@ -699,7 +702,7 @@ export default function MenuRedesignView({
                 </button>
               )}
             </div>
-          ) : (groupedDishes.length || plainNoData.length) ? (
+          ) : (groupedDishes.length || plainNoData.length || plainDrinkGroups.length) ? (
             <>
               {groupedDishes.map((section, sectionIndex) => {
               // Место блока считается по всему показанному списку, а не внутри категории.
@@ -746,6 +749,7 @@ export default function MenuRedesignView({
                         isFreeAccess={isFreeAccess}
                         interactive
                         readOnly={readOnly}
+                        sourceBadge={plain?.mode === 'mixed'}
                         guideFavoriteTarget={guideStep === 'dish' && sectionIndex === 0 && dishIndex === 0}
                         onGuideFavorite={guideStep === 'dish' ? advanceGuide : undefined}
                         onClick={(selectedDish) => openDish(selectedDish, isFreeAccess)}
@@ -769,6 +773,7 @@ export default function MenuRedesignView({
                         isFreeAccess={isFreeAccess}
                         interactive
                         readOnly={readOnly}
+                        sourceBadge={plain?.mode === 'mixed'}
                         guideFavoriteTarget={guideStep === 'dish' && sectionIndex === 0 && dishIndex === 0}
                         onGuideFavorite={guideStep === 'dish' ? advanceGuide : undefined}
                         onClick={(selectedDish) => openDish(selectedDish, isFreeAccess)}
@@ -780,6 +785,7 @@ export default function MenuRedesignView({
               );
               })}
               <PlainNoDataSection dishes={plainNoData} />
+              <PlainDrinksSection groups={plainDrinkGroups} autoOpen={plain?.drinksAutoOpen} isFreeAccess={Boolean(plain?.drinksOpenAccess)} readOnly={readOnly} />
             </>
           ) : (
             <div className="rsm2-empty">

@@ -59,7 +59,7 @@ test('duplicate queue filters by confidence grade and records the chosen main ca
   await page.goto('/admin/products/freshness/duplicates')
 
   await expect(page.getByRole('heading', { name: 'Дубликаты карточек' })).toBeVisible()
-  await expect(page.getByText('Единственный кандидат')).toBeVisible()
+  await expect(page.getByText('Единственный кандидат', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Средняя · 4/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Низкая · 5/ })).toBeVisible()
   await expect(page.getByText('Уже склеено ещё 2 карточки')).toBeVisible()
@@ -70,15 +70,15 @@ test('duplicate queue filters by confidence grade and records the chosen main ca
 
   await page.getByRole('button', { name: /Низкая · 5/ }).click()
   await expect.poll(() => requests.some((entry) => entry.includes('grade=low'))).toBe(true)
-  await expect(page.getByText('КБЖУ расходится').first()).toBeVisible()
-  await expect(page.getByText('Единственный кандидат')).toHaveCount(0)
+  await expect(page.getByText('КБЖУ расходится', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Единственный кандидат', { exact: true })).toHaveCount(0)
 
-  // pick the left card as main, then confirm «one product»
+  // the left card is main by default: pick the right one, then confirm «one product»
   await page.getByRole('button', { name: 'Сделать главной' }).first().click()
-  await expect(page.getByRole('button', { name: 'Один товар, главная: слева' })).toBeVisible()
-  await page.getByRole('button', { name: 'Один товар, главная: слева' }).click()
+  await expect(page.getByRole('button', { name: 'Один товар, главная: справа' })).toBeVisible()
+  await page.getByRole('button', { name: 'Один товар, главная: справа' }).click()
   await expect.poll(() => decisions.length).toBe(1)
-  expect(decisions[0]).toEqual({ id: 2, body: { decision: 'same', main: 'a' } })
+  expect(decisions[0]).toEqual({ id: 2, body: { decision: 'same', main: 'b' } })
 })
 
 test('«different» is recorded without a main card choice and the previous tab stays reachable', async ({ page }) => {

@@ -47,6 +47,10 @@ test('dashboard stacks the main menu card above a row of secondary cards', async
       })
       return
     }
+    if (path === '/api/restaurant/menu/public-link') {
+      await route.fulfill({ json: { url: 'https://restaurantsecret.ru/restaurants/aero-menu/menu/' } })
+      return
+    }
     await route.fulfill({ json: { ok: true } })
   })
 

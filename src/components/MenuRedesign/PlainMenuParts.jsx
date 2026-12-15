@@ -1,8 +1,8 @@
 // Обычные меню с нашей оценкой КБЖУ по составу (флаг plain_menus).
 // Утверждённый макет: product/solutions/plain-menus/design (веб-раздел), решения 27.11:
-// бейдж «≈ примерно» только у оценок, пунктирное кольцо, штрихованная полоска БЖУ,
+// бейдж «≈ по составу» только у оценок, пунктирное кольцо, штрихованная полоска БЖУ,
 // напитки — только калории, позиции без КБЖУ — серым блоком в самом конце.
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { computeMacroGeometry, formatNumeric, formatPriceRub } from '@/lib/nutrition';
 import { plainMenuNotice } from '@/lib/plainMenu';
 import { Clock } from 'lucide-react';
@@ -27,42 +27,15 @@ const priceText = (dish) => {
 };
 
 export function EstimateBadge({ className = '' }) {
-  return <span className={`rsm2-est-badge ${className}`}>≈ примерно</span>;
+  return <span className={`rsm2-est-badge ${className}`}>≈ по составу</span>;
 }
 
-const TAB_BANNER_TEXT = 'Этих блюд нет в КБЖУ-меню ресторана. Мы посчитали их примерно, по составу и весу из обычного меню';
-
-export function PlainMenuBanner({ variant = 'menu', counts }) {
-  const isPending = variant === 'menu' && counts?.pending > 0;
+export function PlainMenuBanner({ counts }) {
+  const isPending = counts?.pending > 0;
   return (
     <div className={`rsm2-est-banner ${isPending ? 'rsm2-est-banner--soon' : ''}`} role="note">
       <span className="rsm2-est-banner__icon" aria-hidden="true">{isPending ? <Clock size={16} /> : '≈'}</span>
-      <p>{variant === 'tab' ? TAB_BANNER_TEXT : plainMenuNotice(counts || {})}</p>
-    </div>
-  );
-}
-
-export function KbjuTabs({ tabs, onChange }) {
-  if (!tabs) return null;
-  const items = [
-    { key: 'restaurant', label: 'От ресторана', count: tabs.restaurantCount },
-    { key: 'estimated', label: '≈ По составу', count: tabs.estimatedCount },
-  ];
-  return (
-    <div className="rsm2-kbju-tabs" role="tablist" aria-label="Чьё КБЖУ показать">
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          role="tab"
-          aria-selected={tabs.active === item.key}
-          className={`rsm2-kbju-tab ${tabs.active === item.key ? 'is-on' : ''} ${item.key === 'estimated' ? 'rsm2-kbju-tab--est' : ''}`}
-          onClick={() => onChange?.(item.key)}
-        >
-          {item.label}
-          {Number.isFinite(item.count) && <span className="rsm2-kbju-tab__count">· {item.count}</span>}
-        </button>
-      ))}
+      <p>{plainMenuNotice(counts || {})}</p>
     </div>
   );
 }
@@ -314,6 +287,57 @@ export function PlainNoDataSection({ dishes }) {
       <div className="rsm2-grid rsm2-mobile-only">
         {dishes.map((dish) => <PlainNoDataTile key={dish.id || dish.name} dish={dish} compact />)}
       </div>
+    </div>
+  );
+}
+
+// Все напитки и бар вкладки «По составу» одной свёрнутой группой в конце списка.
+// Поиск и фильтры раскрывают её сами, иначе найденный напиток остался бы спрятанным.
+export function PlainDrinksSection({ groups, autoOpen = false, isFreeAccess = false, readOnly = false }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  useEffect(() => {
+    if (autoOpen) setOpen(true);
+  }, [autoOpen]);
+  if (!Array.isArray(groups) || !groups.length) return null;
+  const total = groups.reduce((sum, group) => sum + group.dishes.length, 0);
+  const renderDish = (dish, compact) => (dish.noData
+    ? <PlainNoDataTile key={dish.id || dish.name} dish={dish} compact={compact} />
+    : <PlainOfferTile key={dish.id || dish.name} dish={dish} isFreeAccess={isFreeAccess} readOnly={readOnly} compact={compact} />);
+  return (
+    <div className="rsm2-drinks">
+      <button
+        type="button"
+        className="rsm2-drinks__toggle"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="rsm2-section__heading">
+          <span className="rsm2-section__title">Напитки и бар</span>
+          <span className="rsm2-section__count">{total} {pluralPositions(total)}</span>
+        </span>
+        <span className="rsm2-section__rule" />
+        <span className={`rsm2-drinks__chevron ${open ? 'is-open' : ''}`} aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div id={panelId}>
+          {groups.map((group) => (
+            <div key={group.title} className="rsm2-drinks__group">
+              <h3 className="rsm2-drinks__subtitle">
+                {group.title}
+                <span>{group.dishes.length}</span>
+              </h3>
+              <div className="rsm2-grid rsm2-desktop-only">
+                {group.dishes.map((dish) => renderDish(dish, false))}
+              </div>
+              <div className="rsm2-grid rsm2-mobile-only">
+                {group.dishes.map((dish) => renderDish(dish, true))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

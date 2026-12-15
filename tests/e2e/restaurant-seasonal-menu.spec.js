@@ -136,6 +136,8 @@ test('partner schedules a seasonal menu without replacing the main menu', async 
     await route.fulfill({ json: { ok: true } })
   })
 
+  // The publish button says «Запланировать» only while the start date is ahead.
+  await page.clock.setFixedTime('2026-07-20T12:00:00Z')
   await page.goto('/partners/dashboard')
   await expect(page.getByText('Основное меню', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Обновить меню' })).toBeVisible()

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { computeMacroGeometry, formatNumeric, formatPortionLabel, formatPriceRub } from '@/lib/nutrition';
+import { computeMacroGeometry, formatDishPriceRub, formatNumeric, formatPortionLabel } from '@/lib/nutrition';
 import { useAuth } from '@/store/auth';
 import { useSubscriptionStore } from '@/store/subscription';
 import { useFavoritesStore } from '@/store/favorites';
@@ -9,6 +9,7 @@ import { analytics } from '@/services/analytics';
 import MacroRing from './MacroRing';
 import { HeartIcon, DiaryIcon, LockIcon } from './icons';
 import VariantPicker from './VariantPicker';
+import VenueBadge from './VenueBadge';
 
 type DishRowV2Props = {
   dish: any;
@@ -17,6 +18,7 @@ type DishRowV2Props = {
   isFreeAccess?: boolean;
   interactive?: boolean;
   readOnly?: boolean;
+  sourceBadge?: boolean;
   guideFavoriteTarget?: boolean;
   onGuideFavorite?: () => void;
   onClick?: (dish: any) => void;
@@ -24,7 +26,7 @@ type DishRowV2Props = {
 
 // Redesigned mobile feed row. Same data/handlers as DishTileV2 — the two
 // only differ in markup so they read correctly at 72px-row vs. tile scale.
-export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishRowV2Props) {
+export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, sourceBadge = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishRowV2Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const accessToken = useAuth((state) => state.accessToken);
@@ -48,7 +50,7 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
   void hasSubscriptionHistory;
 
   const geometry = useMemo(() => computeMacroGeometry(selectedDish.protein, selectedDish.fat, selectedDish.carbs), [selectedDish.protein, selectedDish.fat, selectedDish.carbs]);
-  const price = formatPriceRub(selectedDish.price);
+  const price = formatDishPriceRub(selectedDish);
   const portion = formatPortionLabel(selectedDish);
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
@@ -119,6 +121,7 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
             </span>
           )}
         </div>
+        {sourceBadge && <VenueBadge className="rsm2-est-badge--row" />}
 
         {hasDishAccess && variants.length > 1 && (
           <VariantPicker

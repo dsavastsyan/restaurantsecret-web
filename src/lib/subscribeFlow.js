@@ -31,9 +31,13 @@ export function buildSubscribeLink(sourcePath) {
 
 const HOUR_MS = 60 * 60 * 1000
 
+// Только путь внутри сайта: адрес приходит из ?next и ?returnTo, то есть из чужой ссылки.
+// Браузер читает «\» как «/», а табы и переводы строк выбрасывает, поэтому «/\evil.example»
+// ведёт на чужой сайт (GHSA-wrjc-x8rr-h8h6, в react-router 6.x не исправлено).
 export function normalizeAppPath(value) {
   if (typeof value !== 'string') return null
   if (!value.startsWith('/') || value.startsWith('//')) return null
+  if (/[\\\u0000-\u001f]/.test(value)) return null
   return value
 }
 

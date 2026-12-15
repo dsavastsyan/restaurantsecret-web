@@ -367,7 +367,6 @@ test('keeps the curated order by default and sorts only after an explicit choice
     ],
   })
   await page.goto('/restaurants/test-menu/menu')
-  await dismissMenuGuide(page)
 
   const sections = page.locator('.rsm2-section__head')
   const firstSort = sections.nth(0).getByRole('button', { name: /Сортировка категории/ })
@@ -418,7 +417,8 @@ test('sends a guest to the subscription flow when sorting is attempted', async (
 
   const firstSort = page.locator('.rsm2-section__head').first().getByRole('button', { name: /Сортировка категории/ })
   await firstSort.click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('dialog', { name: 'Оформите подписку' })).toBeVisible()
+  await expect(page.getByRole('menu')).toHaveCount(0)
 })
 
 test('keeps sorting beside the category title and inside the mobile viewport', async ({ page }) => {
