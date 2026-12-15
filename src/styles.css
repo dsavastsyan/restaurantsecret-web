@@ -10335,6 +10335,11 @@ body:has(.account--sheet-open) {
   gap: 18px;
   padding: clamp(24px, 6vw, 56px) 16px;
   background: #fbf6ee;
+  /* фон на всю ширину экрана, даже если страница лежит в узком контейнере */
+  box-shadow: 0 0 0 100vmax #fbf6ee;
+  clip-path: inset(0 -100vmax);
+  /* убираем полоски по краям от внутреннего отступа контейнера */
+  margin-block: -12px -24px;
 }
 
 .payment-result__card {
