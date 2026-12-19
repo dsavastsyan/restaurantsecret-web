@@ -5,7 +5,7 @@ import { useSubscriptionStore } from '@/store/subscription'
 import { analytics } from '@/services/analytics'
 import { createDeferredTracker } from '@/services/deferredEvents.js'
 import { taggedStoreUrl } from '@/lib/appLinks.js'
-import { ANYEAT_SITE_URL, APP_STORE_URL, APK_URL } from '@/components/AnyEatLaunchModal'
+import { ANYEAT_SITE_URL, APP_STORE_URL, RUSTORE_URL } from '@/components/AnyEatLaunchModal'
 import './AnyEatLaunchBanner.css'
 
 // v2: the banner changed from "coming soon" to the beta announcement, so
@@ -39,7 +39,7 @@ function trackBannerEvent(eventName, segment) {
 }
 
 // The CTA goes straight to the store build for the visitor's OS: App Store on
-// iOS (iPadOS Safari reports itself as a touch Mac), the APK on Android, and
+// iOS (iPadOS Safari reports itself as a touch Mac), RuStore on Android, and
 // the anyeat.ru page with both buttons everywhere else (desktop).
 
 function detectIos() {
@@ -51,7 +51,7 @@ function detectIos() {
 function getCtaUrl(isIos) {
   if (isIos) return taggedStoreUrl({ directUrl: APP_STORE_URL, store: 'ios', tag: 'site_banner' })
   if (typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent || '')) {
-    return taggedStoreUrl({ directUrl: APK_URL, store: 'android', tag: 'site_banner' })
+    return taggedStoreUrl({ directUrl: RUSTORE_URL, store: 'android', tag: 'site_banner' })
   }
   return ANYEAT_SITE_URL
 }
