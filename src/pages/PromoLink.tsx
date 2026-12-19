@@ -10,7 +10,7 @@ import { taggedStoreUrl } from "@/lib/appLinks.js";
 const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env;
 // Те же ссылки, что на лендинге anyeat.ru (beta.js)
 const APP_STORE_URL = env.VITE_ANYEAT_APP_STORE_URL || "https://apps.apple.com/ru/app/id6799767816";
-const ANDROID_APK_URL = env.VITE_ANYEAT_ANDROID_APK_URL || "https://anyeat.ru/downloads/AnyEat.apk";
+const RUSTORE_URL = env.VITE_ANYEAT_RUSTORE_URL || "https://www.rustore.ru/catalog/app/ru.restaurantsecret.android";
 const SUPPORT_URL = "/support";
 
 type LinkInfo = { email: string; code: string; days: number; available: boolean; reason: string | null };
@@ -153,8 +153,8 @@ function Stores({ onClick }: { onClick: (store: "ios" | "android") => void }) {
       <a href={taggedStoreUrl({ directUrl: APP_STORE_URL, store: "ios", tag: "site_promo" })} target="_blank" rel="noopener noreferrer" className="pl-store" onClick={() => onClick("ios")}>
         <img src="/assets/promo/badge_appstore.png" alt="Загрузите в App Store" width={172} height={52} />
       </a>
-      <a href={taggedStoreUrl({ directUrl: ANDROID_APK_URL, store: "android", tag: "site_promo" })} target="_blank" rel="noopener noreferrer" className="pl-store" onClick={() => onClick("android")}>
-        <img src="/assets/promo/badge_android.png" alt="Скачать APK для Android" width={172} height={52} />
+      <a href={taggedStoreUrl({ directUrl: RUSTORE_URL, store: "android", tag: "site_promo" })} target="_blank" rel="noopener noreferrer" className="pl-store" onClick={() => onClick("android")}>
+        <img src="/assets/promo/badge_rustore.png" alt="Скачать из RuStore" width={172} height={52} />
       </a>
     </div>
   );
