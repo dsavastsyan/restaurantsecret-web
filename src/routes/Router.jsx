@@ -29,6 +29,7 @@ const LegalVersionRoute = lazy(() => import('../pages/LegalVersionRoute.jsx'))
 const PrivacyVersionRoute = lazy(() => import('../pages/PrivacyVersionRoute.jsx'))
 const AppAnalyticsConsent = lazy(() => import('../pages/AppAnalyticsConsent.jsx'))
 const Tariffs = lazy(() => import('../pages/Tariffs.jsx'))
+const Gift = lazy(() => import('../pages/Gift.jsx'))
 const Licenses = lazy(() => import('../pages/Licenses.jsx'))
 const PartnerShell = lazy(() => import('../pages/partners/PartnerShell.jsx'))
 const PartnersLogin = lazy(() => import('../pages/partners/Login.jsx'))
@@ -119,6 +120,7 @@ function AppRoutes({ onReady }) {
           <Route path="legal/versions/:date" element={<LegalVersionRoute />} />
           <Route path="legal/app-analytics-consent" element={<AppAnalyticsConsent />} />
           <Route path="tariffs" element={<Tariffs />} />
+          <Route path="gift" element={<Gift />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="privacy/versions/:date" element={<PrivacyVersionRoute />} />
           <Route path="licenses" element={<Licenses />} />

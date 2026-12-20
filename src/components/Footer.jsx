@@ -24,6 +24,7 @@ export default function Footer() {
             <Link to="/tariffs" className="site-footer__link">
               Тарифы
             </Link>
+            <Link to="/gift" className="site-footer__link">Подарить подписку</Link>
             <Link to="/licenses" className="site-footer__link">
               Лицензии
             </Link>

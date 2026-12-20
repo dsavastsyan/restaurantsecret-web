@@ -204,6 +204,7 @@ export default function Tariffs() {
               </div>
             </article>
           </div>
+          <div className="gift-promo"><div><strong>Подписка в подарок</strong><span>Открытка с кодом сразу после оплаты</span></div><Link to="/gift">Подарить</Link></div>
         </section>
       </main>
 

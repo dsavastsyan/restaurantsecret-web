@@ -41,6 +41,7 @@ type SubscriptionStatusResponse = {
   promo_requires_subscribing?: boolean | null;
   auto_renewal_enabled?: boolean;
   price_rub?: number | null;
+  gift_term_months?: number | null;
   payment_retry_scheduled?: boolean;
   retry_pay_price_rub?: number | null;
   card_update_required?: boolean;
@@ -505,12 +506,12 @@ export default function AccountSubscription() {
   const expiresLabel = useMemo(() => formatDate(statusData?.expires_at), [statusData?.expires_at, formatDate]);
   const currentPlanKey = typeof statusData?.plan === "string" ? statusData.plan.trim().toLowerCase() : "";
   const currentUiPlan: UiPlan | null = currentPlanKey === "monthly" ? "month" : currentPlanKey === "annual" ? "year" : null;
-  const planTitle = PLAN_LABELS[currentPlanKey] || "Тариф";
+  const planTitle = statusData?.gift_term_months ? `Подарочная подписка на ${statusData.gift_term_months === 12 ? '1 год' : '6 месяцев'}` : PLAN_LABELS[currentPlanKey] || "Тариф";
   // Действующий месячный тариф стоит столько, на сколько оформлен (price_rub из /status),
   // а не столько, сколько платят новые. Ответ без поля описывает старые подписки: 199 ₽.
   const statusPrice = Number(statusData?.price_rub);
   const currentMonthlyPriceRub = Number.isFinite(statusPrice) && statusPrice > 0 ? statusPrice : LEGACY_MONTHLY_PRICE_RUB;
-  const planPriceBadge = currentPlanKey === "monthly"
+  const planPriceBadge = statusData?.gift_term_months ? 'ПОДАРОЧНЫЙ ДОСТУП' : currentPlanKey === "monthly"
     ? `${currentMonthlyPriceRub} РУБ / МЕСЯЦ`
     : PLAN_PRICE_BADGES[currentPlanKey] || "ТЕКУЩИЙ ТАРИФ";
   const expiredTitle = isPaymentRetryScheduled ? "Оплата не прошла" : "Подписка истекла";
@@ -1214,6 +1215,7 @@ export default function AccountSubscription() {
 
       {!loading && (
         <div className="account-subscription-v2">
+          <Link to="/gift" className="account-subscription-v2__btn-history">Подарить подписку →</Link>
           {showAnnualOffer && (
             <div className="account-subscription-v2__annual-upgrade" aria-label="Переход на годовой тариф">
               <div className="account-subscription-v2__annual-toolbar">
