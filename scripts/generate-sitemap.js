@@ -1330,13 +1330,13 @@ function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, pr
   })
 
   const staticUrls = [
-    { loc: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: highProteinMoscow.snapshotDate },
     { loc: `${BASE_URL}/`,             priority: '1.0', changefreq: 'weekly' },
     { loc: `${BASE_URL}/catalog/`,      priority: '0.9', changefreq: 'daily' },
     { loc: `${BASE_URL}/how-it-works/`, priority: '0.6', changefreq: 'monthly' },
     { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly' },
     { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly' },
     { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly' },
+    { loc: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: highProteinMoscow.snapshotDate },
   ]
 
   return {
