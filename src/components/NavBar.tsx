@@ -67,9 +67,8 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
           </div>
 
           <nav className="navbar__center" aria-label="Разделы">
-            <Link to="/catalog/" data-rs-menu-nav="restaurants">Рестораны</Link>
-            <Link to="/how-it-works">Как работает</Link>
-            <Link to="/tariffs">Тарифы</Link>
+            <a href="https://anyeat.ru/">Приложение</a>
+            <Link to="/catalog/" data-rs-menu-nav="restaurants">Все рестораны</Link>
             <Link to="/suggest-kbju" aria-current={isSuggestKbjuPage ? "page" : undefined}>{kbjuCopy.nav}</Link>
             <a href="https://t.me/RestSecretSupport_bot" target="_blank" rel="noopener noreferrer">Поддержка</a>
           </nav>
