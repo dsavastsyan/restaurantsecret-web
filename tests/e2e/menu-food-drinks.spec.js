@@ -461,7 +461,7 @@ test('diary CTA opens the AnyEat beta window with store buttons instead of writi
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText('Бета-версия · ранний доступ')).toBeVisible()
   await expect(dialog.getByRole('link', { name: /App Store/ })).toBeVisible()
-  await expect(dialog.getByRole('link', { name: /Скачать APK/ })).toBeVisible()
+  await expect(dialog.getByRole('link', { name: /RuStore/ })).toBeVisible()
   await dialog.getByRole('button', { name: 'Закрыть' }).click()
   await expect(dialog).toHaveCount(0)
 
