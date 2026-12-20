@@ -2,7 +2,6 @@ import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import Footer from '@/components/Footer'
-import HomeIcon from '@/components/HomeIcon'
 import GuestEntryButton from '@/components/GuestEntryButton'
 import PublicAccountLink from '@/components/PublicAccountLink'
 import { analytics } from '@/services/analytics'
@@ -14,6 +13,7 @@ import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { PriceDeadlineBlock } from '@/components/PriceDeadline'
 import { FALLBACK_ANNUAL_PRICE_RUB, formatRub } from '@/lib/subscriptionPrices'
 import kbjuCopy from '@/components/kbju/copy.ru.json'
+import AnyEatLogo from '@/components/AnyEatLogo'
 
 const freeFeatures = [
   {
@@ -66,9 +66,8 @@ export default function Tariffs() {
     <div className="tariffs-page">
       <header className="tariffs-nav">
         <div className="tariffs-nav__left">
-          <Link to="/" className="tariffs-nav__brand-link" aria-label="RestaurantSecret">
-            <HomeIcon />
-            <span className="tariffs-nav__brand">RestaurantSecret</span>
+          <Link to="/" className="tariffs-nav__brand-link" aria-label="AnyEat, на главную">
+            <AnyEatLogo />
           </Link>
         </div>
 

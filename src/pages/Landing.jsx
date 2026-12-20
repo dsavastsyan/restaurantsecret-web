@@ -22,6 +22,7 @@ import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { api } from '@/api/client'
 import { persistCityPreference, saveCatalogCity } from '@/lib/cityPreference'
 import kbjuCopy from '@/components/kbju/copy.ru.json'
+import AnyEatLogo from '@/components/AnyEatLogo'
 
 const STATS_FALLBACK = {
   restaurants: 0,
@@ -431,9 +432,8 @@ export default function Landing() {
       <main className={`landing-warm landing-warm--${themeMode}`} data-theme={themeMode}>
         <header className="landing-warm__nav">
           <div className="landing-warm__nav-left">
-            <Link to="/" className="landing-warm__brand-link" aria-label="RestaurantSecret">
-              <img src="/assets/logo-64.png" width="32" height="32" alt="" aria-hidden="true" className="landing-warm__logo" />
-              <span className="landing-warm__brand">RestaurantSecret</span>
+            <Link to="/" className="landing-warm__brand-link" aria-label="AnyEat, на главную">
+              <AnyEatLogo />
             </Link>
           </div>
 
