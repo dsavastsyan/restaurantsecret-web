@@ -1140,6 +1140,13 @@ export default function Catalog() {
         </p>
       </header>
 
+      {selectedCityId === 'Москва' && (
+        <p className="catalog-collection-link">
+          <a href="/collections/high-protein-moscow/">Блюда с высоким содержанием белка до 400 ккал в Москве</a>
+          {' · Подборка из меню ресторанов с датой данных и источниками'}
+        </p>
+      )}
+
       <section className="catalog-hero" aria-label="Поиск и фильтры ресторанов">
         <div className="catalog-hero__inner">
           <form className="catalog-search" onSubmit={handleSubmit} ref={compactFiltersRef}>

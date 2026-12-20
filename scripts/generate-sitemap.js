@@ -8,6 +8,13 @@ import { pathToFileURL } from 'url'
 import { chainHubSeoDescription, plainMenuSeoDescription, plainMenuSeoTitle, pluralizeRu, restaurantSeoDescription } from '../src/lib/seoDescriptions.js'
 import { plainMenuCounts, plainMenuNotice } from '../src/lib/plainMenu.js'
 import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity } from '../src/lib/cityCatalog.js'
+import {
+  HIGH_PROTEIN_MOSCOW_DESCRIPTION,
+  HIGH_PROTEIN_MOSCOW_PATH,
+  HIGH_PROTEIN_MOSCOW_TITLE,
+  highProteinMoscow,
+  highProteinMoscowSchema,
+} from '../src/lib/highProteinMoscow.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 import { pingIndexNow } from './indexnow-ping.mjs'
 import {
@@ -470,13 +477,29 @@ function cityCatalogFallback(cityName, cityRestaurants) {
   const description = cityCatalogDescription(cityName, ownKbjuCount(cityRestaurants))
   const links = restaurantCatalogLinks(cityRestaurants)
   const linkHtml = links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')
+  const collectionLink = cityName === 'Москва'
+    ? `<p><a href="${HIGH_PROTEIN_MOSCOW_PATH}">${escapeHtml(HIGH_PROTEIN_MOSCOW_TITLE)}</a></p>`
+    : ''
 
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>КБЖУ ресторанов ${escapeHtml(cityGenitive(cityName))}</h1>
   <p>${escapeHtml(description)}</p>
+  ${collectionLink}
   <nav><ul>${linkHtml}</ul></nav>
   <p><a href="/catalog/">Все города</a></p>
 </main>`
+}
+
+function highProteinMoscowFallback() {
+  const links = highProteinMoscow.dishes.map((item) => `<li>${escapeHtml(item.dish)} — ${escapeHtml(item.restaurant)}: <a href="/restaurants/${escapeHtml(item.slug)}/menu/">меню</a>, <a href="${escapeHtml(item.source)}">источник</a>; меню сверено ${escapeHtml(item.capturedAt)}</li>`).join('')
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:800px;margin:0 auto;padding:48px 20px;line-height:1.5">
+    <nav><a href="/catalog/">Каталог</a> / <a href="/catalog/moskva/">Москва</a></nav>
+    <h1>${escapeHtml(HIGH_PROTEIN_MOSCOW_TITLE)}</h1>
+    <p>${highProteinMoscow.dishes.length} блюд из ${new Set(highProteinMoscow.dishes.map((item) => item.slug)).size} ресторанов Москвы. Критерий: до 400 ккал и от 25 г белка на порцию. Точные КБЖУ смотрите в меню ресторана.</p>
+    <p>Срез базы: ${escapeHtml(highProteinMoscow.snapshotDate)}. Использованы текущие позиции из открытых меню, сверенных за последние 90 дней.</p>
+    <ol>${links}</ol>
+    <p>Автор: Редакция RestaurantSecret</p>
+  </main>`
 }
 
 // # Honest <lastmod>: the API's updatedAt only — never the build date, which would
@@ -653,6 +676,14 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
   const baseHtml = readFileSync('dist/index.html', 'utf-8')
 
   const staticRoutes = [
+    {
+      path: HIGH_PROTEIN_MOSCOW_PATH,
+      title: `${HIGH_PROTEIN_MOSCOW_TITLE} — RestaurantSecret`,
+      description: HIGH_PROTEIN_MOSCOW_DESCRIPTION,
+      canonical: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`,
+      schema: highProteinMoscowSchema(BASE_URL),
+      fallbackHtml: highProteinMoscowFallback(),
+    },
     {
       path: '/',
       title: 'Меню ресторанов с КБЖУ',
@@ -1299,6 +1330,7 @@ function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, pr
   })
 
   const staticUrls = [
+    { loc: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: highProteinMoscow.snapshotDate },
     { loc: `${BASE_URL}/`,             priority: '1.0', changefreq: 'weekly' },
     { loc: `${BASE_URL}/catalog/`,      priority: '0.9', changefreq: 'daily' },
     { loc: `${BASE_URL}/how-it-works/`, priority: '0.6', changefreq: 'monthly' },
