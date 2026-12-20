@@ -438,9 +438,8 @@ export default function Landing() {
           </div>
 
           <nav className="landing-warm__nav-center" aria-label="Разделы">
-            <Link to="/catalog/">Рестораны</Link>
-            <Link to="/how-it-works">Как работает</Link>
-            <Link to="/tariffs">Тарифы</Link>
+            <a href="https://anyeat.ru/">Приложение</a>
+            <Link to="/catalog/">Все рестораны</Link>
             <Link to="/suggest-kbju">{kbjuCopy.nav}</Link>
             <a href="https://t.me/RestSecretSupport_bot" target="_blank" rel="noopener noreferrer">Поддержка</a>
           </nav>
@@ -893,6 +892,7 @@ export default function Landing() {
           <div className="landing-warm__footer-links">
             <Link to="/legal">Пользовательское соглашение</Link>
             <Link to="/privacy">Политика конфиденциальности</Link>
+            <Link to="/how-it-works">Как работает</Link>
             <Link to="/tariffs">Тарифы</Link>
             <Link to="/licenses">Лицензии</Link>
             <button type="button" onClick={() => setIsCookieModalOpen(true)}>Настройки cookies</button>
