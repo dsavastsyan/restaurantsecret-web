@@ -6,7 +6,6 @@ import { analytics } from '@/services/analytics'
 import { createDeferredTracker } from '@/services/deferredEvents.js'
 import { taggedStoreUrl } from '@/lib/appLinks.js'
 import preview from '@/assets/anyeat-phone-left.png'
-import rustoreLogo from '@/assets/rustore-logo.svg'
 import { Apple, BookText, Rocket, Utensils } from 'lucide-react'
 import './AnyEatLaunchModal.css'
 
@@ -41,7 +40,8 @@ export function trackAnyEatStoreClick(store, source) {
 // entry point in analytics_event.
 export const ANYEAT_SITE_URL = 'https://anyeat.ru/'
 export const APP_STORE_URL = 'https://apps.apple.com/ru/app/id6799767816'
-export const RUSTORE_URL = 'https://www.rustore.ru/catalog/app/ru.restaurantsecret.android'
+// Пока в RuStore старая версия, Android получает APK напрямую.
+export const RUSTORE_URL = 'https://anyeat.ru/downloads/AnyEat.apk'
 
 export function openAnyEatLaunchModal(source = DEFAULT_OPEN_SOURCE) {
   window.dispatchEvent(new CustomEvent('rs:anyeat-launch-open', { detail: { source } }))
@@ -129,8 +129,8 @@ export default function AnyEatLaunchModal({ embedded = false }) {
             <span><small>Загрузить в</small>App Store</span>
           </a>
           <a className="rs-anyeat__store rs-anyeat__store--light" href={taggedStoreUrl({ directUrl: RUSTORE_URL, store: 'android', tag: 'site_modal' })} target="_blank" rel="noopener noreferrer" onClick={() => trackAnyEatStoreClick('rustore', openSource)}>
-            <img src={rustoreLogo} width="26" height="26" alt="" aria-hidden="true" />
-            <span><small>Скачать из</small>RuStore</span>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></svg>
+            <span><small>Скачать APK</small>Android</span>
           </a>
           <small className="rs-anyeat__fine">Вместе создаём Ваш идеальный трекер</small>
         </div>
