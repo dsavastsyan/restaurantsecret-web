@@ -3,7 +3,7 @@
 // GET requests repeat it once before the visitor sees an error screen. Only once
 // and late: the Worker already repeats twice within 2 s (functions/lib/d1-retry.js),
 // and D1 counts its load over 10 s, so more attempts would only add to it.
-export const TRANSIENT_RETRY_DELAYS_MS = [4000]
+export const TRANSIENT_RETRY_DELAYS_MS = [2500]
 
 export function isTransientError(error) {
   if (!error) return false

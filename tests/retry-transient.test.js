@@ -24,7 +24,7 @@ test('repeats a server error and returns the next answer', async () => {
   const result = await retryTransient(request.run, { random: () => 0, sleep: async (ms) => waits.push(ms) })
   assert.equal(result, 'ok')
   assert.equal(request.calls(), 2)
-  assert.deepEqual(waits, [4000])
+  assert.deepEqual(waits, [2500])
 })
 
 test('gives up after one repeat', async () => {
