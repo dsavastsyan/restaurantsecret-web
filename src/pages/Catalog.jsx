@@ -183,7 +183,11 @@ export default function Catalog() {
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [activeSearchSuggestionIndex, setActiveSearchSuggestionIndex] = useState(-1)
   const [currentPage, setCurrentPage] = useState(1)
-  const [locationMode, setLocationMode] = useState(() => initialCatalogFilters.locationMode)
+  const [chosenLocationMode, setLocationMode] = useState(() => initialCatalogFilters.locationMode)
+  // Города, где ни у одного заведения нет точки на карте (/cities отдаёт bounds: null):
+  // фильтр «В центре» по умолчанию оставил бы пустой список, поэтому там он не действует.
+  const cityHasNoPoints = selectedCity?.bounds === null
+  const locationMode = cityHasNoPoints && chosenLocationMode === 'center' ? null : chosenLocationMode
   const [radiusKm, setRadiusKm] = useState(() => initialCatalogFilters.radiusKm)
   const [nearbyPoint, setNearbyPoint] = useState(() => initialCatalogFilters.nearbyPoint)
   const [nearbyPointLabel, setNearbyPointLabel] = useState(() => initialCatalogFilters.nearbyPointLabel)
@@ -199,7 +203,7 @@ export default function Catalog() {
   const [retryNonce, setRetryNonce] = useState(0)
   const compactFiltersRef = useRef(null)
   const nutritionMenuRequestsRef = useRef(new Set())
-  const viewMode = searchParams.get('view') === 'list' ? 'list' : 'map'
+  const viewMode = cityHasNoPoints || searchParams.get('view') === 'list' ? 'list' : 'map'
 
   useEffect(() => {
     const next = new URLSearchParams(window.location.search)
@@ -207,7 +211,7 @@ export default function Catalog() {
       selectedCuisines,
       selectedVenueTypes,
       selectedMetro,
-      locationMode,
+      locationMode: chosenLocationMode,
       radiusKm,
       nearbyPoint,
       nearbyPointLabel,
@@ -220,7 +224,7 @@ export default function Catalog() {
       const suffix = nextSearch ? `?${nextSearch}` : ''
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${suffix}${window.location.hash}`)
     }
-  }, [addressQuery, locationMode, nearbyPoint, nearbyPointLabel, nutritionCriteria, radiusKm, selectedCuisines, selectedMetro, selectedVenueTypes, sort])
+  }, [addressQuery, chosenLocationMode, nearbyPoint, nearbyPointLabel, nutritionCriteria, radiusKm, selectedCuisines, selectedMetro, selectedVenueTypes, sort])
 
   const isNutritionPresetActive = (preset, criteria = nutritionCriteria) => {
     const current = criteria[preset.key] || {}
@@ -1140,6 +1144,13 @@ export default function Catalog() {
         </p>
       </header>
 
+      {selectedCityId === 'Москва' && (
+        <p className="catalog-collection-link">
+          <a href="/collections/high-protein-moscow/">Блюда с высоким содержанием белка до 400 ккал в Москве</a>
+          {' · Подборка из меню ресторанов с датой данных и источниками'}
+        </p>
+      )}
+
       <section className="catalog-hero" aria-label="Поиск и фильтры ресторанов">
         <div className="catalog-hero__inner">
           <form className="catalog-search" onSubmit={handleSubmit} ref={compactFiltersRef}>
@@ -1729,27 +1740,29 @@ export default function Catalog() {
         </section>
       </div>
 
-      <button
-        type="button"
-        className={`catalog-mobile-view-toggle${openFilter ? ' is-hidden' : ''}`}
-        onClick={() => changeViewMode(viewMode === 'map' ? 'list' : 'map')}
-        aria-label={viewMode === 'map' ? 'Показать список ресторанов' : 'Показать карту ресторанов'}
-      >
-        {viewMode === 'map' ? (
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M8 6h12M8 12h12M8 18h12" />
-            <circle cx="4" cy="6" r="1" />
-            <circle cx="4" cy="12" r="1" />
-            <circle cx="4" cy="18" r="1" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="m3 6 5-2 8 3 5-2v13l-5 2-8-3-5 2V6Z" />
-            <path d="M8 4v13M16 7v13" />
-          </svg>
-        )}
-        {viewMode === 'map' ? 'Список' : 'Карта'}
-      </button>
+      {!cityHasNoPoints && (
+        <button
+          type="button"
+          className={`catalog-mobile-view-toggle${openFilter ? ' is-hidden' : ''}`}
+          onClick={() => changeViewMode(viewMode === 'map' ? 'list' : 'map')}
+          aria-label={viewMode === 'map' ? 'Показать список ресторанов' : 'Показать карту ресторанов'}
+        >
+          {viewMode === 'map' ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 6h12M8 12h12M8 18h12" />
+              <circle cx="4" cy="6" r="1" />
+              <circle cx="4" cy="12" r="1" />
+              <circle cx="4" cy="18" r="1" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m3 6 5-2 8 3 5-2v13l-5 2-8-3-5 2V6Z" />
+              <path d="M8 4v13M16 7v13" />
+            </svg>
+          )}
+          {viewMode === 'map' ? 'Список' : 'Карта'}
+        </button>
+      )}
     </div>
   )
 }

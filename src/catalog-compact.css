@@ -48,6 +48,18 @@
   color: var(--catalog-compact-sage-dark);
 }
 
+.catalog-collection-link {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--catalog-compact-line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--catalog-compact-muted);
+  font-size: 13px;
+}
+
+.catalog-collection-link a { color: var(--catalog-compact-sage-dark); font-weight: 600; }
+
 .catalog-page .catalog-hero {
   position: relative;
   z-index: 20;

@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { apiGet } from '@/lib/requests'
+import { api } from '@/api/client'
 import { flattenMenuDishes, flattenMenuGroups } from '@/lib/nutrition'
 import { formatDescription, matchesSearchQuery } from '@/lib/text'
 import {
@@ -257,7 +258,7 @@ export default function Menu({
     if (previewMode) return undefined
 
     let aborted = false
-    apiGet('/cities')
+    api.cities()
       .then((payload) => {
         const cities = Array.isArray(payload?.items)
           ? payload.items.filter((cityItem) => (

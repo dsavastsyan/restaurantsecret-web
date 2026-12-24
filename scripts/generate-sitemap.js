@@ -8,8 +8,16 @@ import { pathToFileURL } from 'url'
 import { chainHubSeoDescription, plainMenuSeoDescription, plainMenuSeoTitle, pluralizeRu, restaurantSeoDescription } from '../src/lib/seoDescriptions.js'
 import { plainMenuCounts, plainMenuNotice } from '../src/lib/plainMenu.js'
 import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity } from '../src/lib/cityCatalog.js'
+import {
+  HIGH_PROTEIN_MOSCOW_DESCRIPTION,
+  HIGH_PROTEIN_MOSCOW_PATH,
+  HIGH_PROTEIN_MOSCOW_TITLE,
+  highProteinMoscow,
+  highProteinMoscowSchema,
+} from '../src/lib/highProteinMoscow.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 import { pingIndexNow } from './indexnow-ping.mjs'
+import { dayNumber, isFreshEntry, loadMenuCache, menuCacheKey, saveMenuCache } from './menu-cache.js'
 import {
   STATE_FILE, contentHash, latestDate, loadPreviousState, renderSitemapIndex, renderUrlset,
   resolveEntry, serializeState, sha1,
@@ -97,7 +105,13 @@ const MENU_RETRY_ATTEMPTS = Math.max(0, Number(process.env.SITEMAP_MENU_RETRIES 
 // # "D1 DB is overloaded" used to fail the deploy (2026-11-18 scheduled run).
 const LIST_RETRY_ATTEMPTS = Math.max(0, Number(process.env.SITEMAP_LIST_RETRIES || 3))
 const MIN_RESTAURANTS = Math.max(0, Number(process.env.SITEMAP_MIN_RESTAURANTS || 0))
+// # Production only (see deploy-pages.yml): menus kept from the previous build. Unset = no cache.
+const MENU_CACHE_FILE = process.env.SITEMAP_MENU_CACHE_FILE || ''
 const isPreviewDeploy = process.env.VITE_DEPLOY_ENV === 'preview'
+// # The test site is closed from search and the app loads menus from the API at
+// # runtime, so menus there only feed pre-rendered SEO text. A sample is enough to
+// # check that text; downloading all of them took 23 of the build's 26 minutes.
+const PREVIEW_MENU_SAMPLE = 50
 const cloudflarePagesBranch = process.env.CF_PAGES_BRANCH
 const isCloudflarePagesPreview = Boolean(
   cloudflarePagesBranch && !['main', 'master'].includes(cloudflarePagesBranch)
@@ -207,6 +221,10 @@ const isPlainOnly = (restaurant) => restaurant?.kbjuKind === 'estimated'
 function flattenMenuForSeo(menu) {
   if (!menu) return []
 
+  if (menu.seoDishes) {
+    return menu.seoDishes.map(([category, name]) => ({ name, category: category ?? undefined }))
+  }
+
   if (menu.kbjuKind === 'estimated' && menu.plainMenu) {
     const calculated = (menu.plainMenu.sections ?? []).flatMap((section) =>
       (section?.items ?? []).map((item) => normalizeDishForSeo(item, section?.title)))
@@ -226,6 +244,22 @@ function flattenMenuForSeo(menu) {
   }
 
   return []
+}
+
+// # All the build keeps of a menu, freshly downloaded or cached between builds: what the
+// # page shows plus the hash of the whole response for <lastmod>. The cache lives in a
+// # public repository's CI, so nothing paid (KBJU, prices, compositions) may be added here.
+function digestMenu(restaurant, menu) {
+  const seo = menu?.seo
+  return {
+    pageHash: contentHash(restaurant, menu),
+    kbjuKind: menu?.kbjuKind,
+    seo: seo?.title && seo?.description && seo?.introText
+      ? { title: seo.title, description: seo.description, introText: seo.introText }
+      : undefined,
+    seoDishes: flattenMenuForSeo(menu).map((dish) => [dish.category ?? null, dish.name]),
+    plainCounts: menu?.plainMenu ? plainMenuCounts(menu.plainMenu) : undefined,
+  }
 }
 
 function publicPathToFile(pathname) {
@@ -471,13 +505,29 @@ function cityCatalogFallback(cityName, cityRestaurants) {
   const description = cityCatalogDescription(cityName, ownKbjuCount(cityRestaurants))
   const links = restaurantCatalogLinks(cityRestaurants)
   const linkHtml = links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')
+  const collectionLink = cityName === 'Москва'
+    ? `<p><a href="${HIGH_PROTEIN_MOSCOW_PATH}">${escapeHtml(HIGH_PROTEIN_MOSCOW_TITLE)}</a></p>`
+    : ''
 
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>КБЖУ ресторанов ${escapeHtml(cityGenitive(cityName))}</h1>
   <p>${escapeHtml(description)}</p>
+  ${collectionLink}
   <nav><ul>${linkHtml}</ul></nav>
   <p><a href="/catalog/">Все города</a></p>
 </main>`
+}
+
+function highProteinMoscowFallback() {
+  const links = highProteinMoscow.dishes.map((item) => `<li>${escapeHtml(item.dish)} — ${escapeHtml(item.restaurant)}: <a href="/restaurants/${escapeHtml(item.slug)}/menu/">меню</a>, <a href="${escapeHtml(item.source)}">источник</a>; меню сверено ${escapeHtml(item.capturedAt)}</li>`).join('')
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:800px;margin:0 auto;padding:48px 20px;line-height:1.5">
+    <nav><a href="/catalog/">Каталог</a> / <a href="/catalog/moskva/">Москва</a></nav>
+    <h1>${escapeHtml(HIGH_PROTEIN_MOSCOW_TITLE)}</h1>
+    <p>${highProteinMoscow.dishes.length} блюд из ${new Set(highProteinMoscow.dishes.map((item) => item.slug)).size} ресторанов Москвы. Критерий: до 400 ккал и от 25 г белка на порцию. Точные КБЖУ смотрите в меню ресторана.</p>
+    <p>Срез базы: ${escapeHtml(highProteinMoscow.snapshotDate)}. Использованы текущие позиции из открытых меню, сверенных за последние 90 дней.</p>
+    <ol>${links}</ol>
+    <p>Автор: Редакция RestaurantSecret</p>
+  </main>`
 }
 
 // # Honest <lastmod>: the API's updatedAt only — never the build date, which would
@@ -655,6 +705,14 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
 
   const staticRoutes = [
     {
+      path: HIGH_PROTEIN_MOSCOW_PATH,
+      title: `${HIGH_PROTEIN_MOSCOW_TITLE} — RestaurantSecret`,
+      description: HIGH_PROTEIN_MOSCOW_DESCRIPTION,
+      canonical: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`,
+      schema: highProteinMoscowSchema(BASE_URL),
+      fallbackHtml: highProteinMoscowFallback(),
+    },
+    {
       path: '/',
       title: 'Меню ресторанов с КБЖУ',
       description: 'Меню ресторанов Москвы с удобными фильтрами по составу и КБЖУ блюд',
@@ -804,9 +862,10 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
     const seo = menu?.seo?.title && menu?.seo?.description && menu?.seo?.introText ? menu.seo : null
     // # If the menu fetch failed, the list row still knows how many positions are pending.
     const plain = isPlainOnly(restaurant)
-      ? (menu?.plainMenu
-        ? plainMenuCounts(menu.plainMenu)
-        : { total: Number(restaurant.menuPositions) || 0, estimated: 0, pending: restaurant.kbjuPending ? 1 : 0 })
+      ? (menu?.plainCounts
+        ?? (menu?.plainMenu
+          ? plainMenuCounts(menu.plainMenu)
+          : { total: Number(restaurant.menuPositions) || 0, estimated: 0, pending: restaurant.kbjuPending ? 1 : 0 }))
       : null
     const description = seo?.description || (plain
       ? plainMenuSeoDescription(name, plain.total, plain.pending > 0)
@@ -1141,6 +1200,23 @@ async function runPool(items, concurrency, task) {
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker))
 }
 
+// # Which menus the build downloads. The preview sample takes both kinds of venue
+// # in turn, so the plain-menu pages can be checked too.
+function pickMenuTargets(restaurants, { preview, limit = PREVIEW_MENU_SAMPLE } = {}) {
+  if (!preview) return restaurants
+  const withSlug = restaurants.filter((restaurant) => restaurant.slug)
+  const kbju = withSlug.filter((restaurant) => !isPlainOnly(restaurant))
+  const plain = withSlug.filter(isPlainOnly)
+  const sample = []
+  for (let i = 0; sample.length < limit && (i < kbju.length || i < plain.length); i += 1) {
+    if (i < kbju.length) sample.push(kbju[i])
+    if (i < plain.length && sample.length < limit) sample.push(plain[i])
+  }
+  return sample
+}
+
+// # Returns Map<slug, digestMenu()>. With `cacheEntries` (menu-cache.js) only new, changed
+// # and due menus are downloaded; the map is updated in place with what was read.
 async function fetchRestaurantMenus(restaurants, options = {}) {
   const {
     fetchMenu = fetchRestaurantMenu,
@@ -1149,38 +1225,68 @@ async function fetchRestaurantMenus(restaurants, options = {}) {
     retries = MENU_RETRY_ATTEMPTS,
     baseDelayMs = 2000,
     finalPassPauseMs = 10000,
+    cacheEntries = new Map(),
+    today = dayNumber(Date.now()),
   } = options
   const targets = restaurants.filter((restaurant) => restaurant.slug)
   const menuBySlug = new Map()
   const lastError = new Map()
 
+  const toFetch = targets.filter((restaurant) => {
+    const { slug } = restaurant
+    const entry = cacheEntries.get(slug)
+    if (!isFreshEntry(entry, { slug, key: menuCacheKey(restaurant), today })) return true
+    menuBySlug.set(slug, entry.menu)
+    return false
+  })
+  const fromCache = menuBySlug.size
+
   async function load(restaurant) {
+    const { slug } = restaurant
     try {
-      menuBySlug.set(restaurant.slug, await fetchMenuWithRetry(restaurant.slug, {
+      const menu = digestMenu(restaurant, await fetchMenuWithRetry(slug, {
         fetchMenu, sleep, retries, baseDelayMs, plain: isPlainOnly(restaurant),
       }))
-      lastError.delete(restaurant.slug)
+      menuBySlug.set(slug, menu)
+      lastError.delete(slug)
+      // # No dishes where the list counts some: most likely a menu still being written.
+      // # Don't keep that for two weeks, ask again next build.
+      if (menu.seoDishes.length || !Number(restaurant.dishesCount)) {
+        cacheEntries.set(slug, { key: menuCacheKey(restaurant), day: today, menu })
+      } else {
+        cacheEntries.delete(slug)
+      }
     } catch (error) {
-      lastError.set(restaurant.slug, error)
+      lastError.set(slug, error)
     }
   }
 
-  await runPool(targets, concurrency, load)
+  await runPool(toFetch, concurrency, load)
 
   // # Second chance: whatever still failed is retried once after a pause and
   // # with half the parallelism, so a burst that outlasted the per-request
   // # backoff doesn't leave the page without its menu (SEO text, dish list).
-  const failedFirstPass = targets.filter((restaurant) => lastError.get(restaurant.slug)?.retryable)
+  const failedFirstPass = toFetch.filter((restaurant) => lastError.get(restaurant.slug)?.retryable)
   if (failedFirstPass.length) {
     console.warn(`⚠️  ${failedFirstPass.length} menus failed with a retryable error, retrying after a pause`)
     await sleep(finalPassPauseMs)
     await runPool(failedFirstPass, Math.max(1, Math.floor(concurrency / 2)), load)
   }
 
+  let keptFromCache = 0
   for (const [slug, error] of lastError) {
     console.warn(`⚠️  Failed to fetch menu for ${slug}: ${error?.message ?? String(error)}`)
+    // # An overloaded API must not empty a page we already have a menu for. A 404 is an answer.
+    const entry = error?.retryable ? cacheEntries.get(slug) : undefined
+    if (entry) {
+      menuBySlug.set(slug, entry.menu)
+      keptFromCache += 1
+    }
   }
-  console.log(`   Menus fetched: ${menuBySlug.size}/${targets.length}${lastError.size ? `, failed: ${lastError.size}` : ''}`)
+  console.log(
+    `   Menus: ${menuBySlug.size}/${targets.length} (unchanged, from cache: ${fromCache}, ` +
+      `downloaded: ${toFetch.length - lastError.size}, failed: ${lastError.size}, kept from the previous build: ${keptFromCache})`,
+  )
   return menuBySlug
 }
 
@@ -1240,7 +1346,8 @@ function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, pr
   for (const r of restaurants) {
     if (!r.slug) continue
     const loc = `${BASE_URL}/restaurants/${r.slug}/menu/`
-    const hash = contentHash(r, menuBySlug.get(r.slug))
+    const menu = menuBySlug.get(r.slug)
+    const hash = menu?.pageHash ?? contentHash(r, menu)
     restaurantEntries.set(r.slug, { ...resolve(loc, hash, restaurantLastmod(r)), loc, plain: isPlainOnly(r) })
   }
 
@@ -1311,6 +1418,7 @@ function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, pr
     { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly' },
     { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly' },
     { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly' },
+    { loc: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: highProteinMoscow.snapshotDate },
   ]
 
   return {
@@ -1353,8 +1461,13 @@ async function main() {
   }
 
   console.log('🔍 Fetching restaurant menus for prerender...')
-  const menuBySlug = await fetchRestaurantMenus(sitemapRestaurants)
-  const menuTargets = sitemapRestaurants.filter((r) => r.slug).length
+  const menuSample = pickMenuTargets(sitemapRestaurants, { preview: isPreviewDeploy })
+  const cacheEntries = MENU_CACHE_FILE ? loadMenuCache(MENU_CACHE_FILE) : new Map()
+  const menuBySlug = await fetchRestaurantMenus(menuSample, { cacheEntries })
+  const menuSlugs = menuSample.filter((r) => r.slug).map((r) => r.slug)
+  // # Saved before the ratio check: a failed build's next run then has less to download.
+  if (MENU_CACHE_FILE) saveMenuCache(MENU_CACHE_FILE, cacheEntries, menuSlugs)
+  const menuTargets = menuSlugs.length
   if (menuTargets && menuBySlug.size / menuTargets < MIN_MENU_RATIO) {
     throw new Error(
       `Only ${menuBySlug.size}/${menuTargets} menus loaded, below required ratio ${MIN_MENU_RATIO} (SITEMAP_MIN_MENU_RATIO)`,
@@ -1441,4 +1554,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   })
 }
 
-export { planSitemap, dishNamesByCategory, applySeoTags, fetchAllRestaurants, fetchRestaurantMenus, restaurantLastmod, latestLastmod, chainHubDescription, chainHubFallback, chainHubSchema, chainHubTitle, generateStaticRoutes }
+export { planSitemap, digestMenu, dishNamesByCategory, applySeoTags, fetchAllRestaurants, fetchRestaurantMenus, pickMenuTargets, restaurantLastmod, latestLastmod, chainHubDescription, chainHubFallback, chainHubSchema, chainHubTitle, generateStaticRoutes }
