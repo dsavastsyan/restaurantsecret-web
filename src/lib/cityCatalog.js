@@ -172,6 +172,7 @@ export const CITY_SLUGS = {
   'Ивантеевка': 'ivanteevka',
   'Котельники': 'kotelniki',
   'Боброво': 'bobrovo',
+  'Гаврилково': 'gavrilkovo',
 }
 
 function decodeSlug(value) {
@@ -365,6 +366,7 @@ export const CITY_GENITIVE = {
   'Ивантеевка': 'Ивантеевки',
   'Котельники': 'Котельников',
   'Боброво': 'Боброво',
+  'Гаврилково': 'Гаврилкова',
 }
 
 const normalizeCityName = (cityName) => String(cityName || '').trim().toLowerCase()
