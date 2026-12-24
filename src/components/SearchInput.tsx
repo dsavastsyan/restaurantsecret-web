@@ -137,7 +137,7 @@ export function SearchInput({ value, onChange, onSubmit }: SearchInputProps) {
       setHighlightedIndex(null);
       onChange("");
       analytics.track("search_submit", { type: "restaurant", slug: item.slug, name: item.name });
-      navigate(`/restaurants/${item.slug}/menu/`);
+      navigate(item.chainSlug ? `/restaurants/${item.chainSlug}/` : `/restaurants/${item.slug}/menu/`);
     } else {
       handleDishOpen(item);
     }

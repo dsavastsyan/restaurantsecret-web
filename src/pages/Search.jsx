@@ -171,15 +171,19 @@ export default function Search() {
 
   const handleRestaurantOpen = useCallback((slug) => {
     if (!slug) return
-    if (ensureAccess()) {
-      const restaurant = restaurants.find((item) => item.slug === slug)
+    const restaurant = restaurants.find((item) => item.slug === slug)
+    // Сеть открывается страницей сети (как в каталоге), она доступна без подписки.
+    const chainSlug = restaurant?.chainSlug
+    if (chainSlug || ensureAccess()) {
       analytics.track('search_result_open', {
         result_type: 'restaurant',
-        slug,
+        slug: chainSlug || slug,
         name: restaurant?.name,
         selected_city: selectedCity,
       })
-      navigate(`/restaurants/${slug}/menu/?city=${encodeURIComponent(selectedCity)}`)
+      navigate(chainSlug
+        ? `/restaurants/${chainSlug}/`
+        : `/restaurants/${slug}/menu/?city=${encodeURIComponent(selectedCity)}`)
     }
   }, [ensureAccess, navigate, restaurants, selectedCity])
 
@@ -334,7 +338,7 @@ export default function Search() {
                         <span className="search-card__subtitle">
                           {[restaurant.cuisine, restaurant.branchesCount > 1 ? `${restaurant.branchesCount} ${getRussianPluralWord(restaurant.branchesCount, 'ресторан', 'ресторана', 'ресторанов')} в ${cityLocative(selectedCity)}` : selectedCity].filter(Boolean).join(' · ')}
                         </span>
-                        <span className="search-card__meta">Открыть меню</span>
+                        <span className="search-card__meta">{restaurant.chainSlug ? 'Все рестораны сети' : 'Открыть меню'}</span>
                       </span>
                       <span className="search-card__chevron" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false">
