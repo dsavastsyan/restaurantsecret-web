@@ -12,6 +12,7 @@ import { PARTNER_ADMIN_ENABLED } from '../pages/admin/adminFeatures'
 const Landing = lazy(() => import('../pages/Landing.jsx'))
 const QrMenuAccess = lazy(() => import('../pages/QrMenuAccess.jsx'))
 const Catalog = lazy(() => import('../pages/Catalog.jsx'))
+const HighProteinMoscow = lazy(() => import('../pages/HighProteinMoscow.jsx'))
 const Menu = lazy(() => import('../pages/Menu.jsx'))
 const ChainHub = lazy(() => import('../pages/ChainHub.jsx'))
 const Search = lazy(() => import('../pages/Search.jsx'))
@@ -145,6 +146,7 @@ function AppRoutes({ onReady }) {
           {/* Основной контент */}
           <Route path="catalog" element={<Catalog />} />
           <Route path="catalog/:city" element={<Catalog />} />
+          <Route path="collections/high-protein-moscow" element={<HighProteinMoscow />} />
           <Route path="restaurants" element={<Catalog />} />
           <Route path="search" element={<Search />} />
           <Route path="restaurants/:slug" element={<ChainHub />} />
