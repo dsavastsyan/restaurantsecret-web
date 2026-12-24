@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchRestaurantMenus } from '../scripts/generate-sitemap.js'
+import { fetchRestaurantMenus, pickMenuTargets } from '../scripts/generate-sitemap.js'
 
 const noSleep = async () => {}
 const overloaded = () => Object.assign(new Error('500 Internal Server Error'), { retryable: true })
@@ -74,3 +74,18 @@ test('a menu that keeps failing is reported, not thrown', () =>
     const menus = await fetchRestaurantMenus(restaurants, { fetchMenu, sleep: noSleep, retries: 1 })
     assert.deepEqual([...menus.keys()].sort(), ['b', 'c'])
   }))
+
+test('the test site downloads a sample of menus of both kinds, production downloads all', () => {
+  const venues = [
+    ...Array.from({ length: 80 }, (_, i) => ({ slug: `kbju-${i}` })),
+    ...Array.from({ length: 40 }, (_, i) => ({ slug: `plain-${i}`, kbjuKind: 'estimated' })),
+    { slug: '' },
+  ]
+  assert.equal(pickMenuTargets(venues, { preview: false }), venues)
+
+  const sample = pickMenuTargets(venues, { preview: true, limit: 50 })
+  assert.equal(sample.length, 50)
+  assert.equal(sample.filter((v) => v.kbjuKind === 'estimated').length, 25)
+
+  assert.equal(pickMenuTargets(venues.slice(0, 3), { preview: true }).length, 3)
+})
