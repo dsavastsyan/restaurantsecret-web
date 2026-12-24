@@ -413,8 +413,8 @@ export default function RestaurantMap({
 
     async function fetchCities() {
       try {
-        const res = await fetch(`${API_BASE}/cities`)
-        if (res.ok) setCityOptions((await res.json()).items || [])
+        const data = await api.cities()
+        setCityOptions(data?.items || [])
       } catch (err) {
         console.error('Failed to load cities', err)
       }

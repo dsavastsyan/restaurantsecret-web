@@ -128,7 +128,7 @@ async function post(path, body, options = {}) {
 
 // Export a small client surface the rest of the app can use.
 export const api = {
-  cities: () => get('cities'),
+  cities: async () => get('cities', await withPlain()),
   detectedCity: () => get('location'),
   filters: (city = 'Москва') => get('filters', { city }),
   metro: () => get('metro'),
