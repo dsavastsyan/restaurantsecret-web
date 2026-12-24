@@ -48,6 +48,7 @@ const AdminRestaurantPage = lazy(() => import('../pages/admin/AdminRestaurantOve
 const AdminRestaurantCompleteness = lazy(() => import('../pages/admin/AdminRestaurantCompleteness.jsx'))
 const AdminMenuHealthReport = lazy(() => import('../pages/admin/AdminMenuHealthReport.jsx'))
 const AdminMenuCatalogAuditReport = lazy(() => import('../pages/admin/AdminMenuCatalogAuditReport.jsx'))
+const AdminMenuLoadNotes = lazy(() => import('../pages/admin/AdminMenuLoadNotes.jsx'))
 const AdminKbjuLeads = lazy(() => import('../pages/admin/AdminKbjuLeads.jsx'))
 const AdminMenuRevisions = lazy(() => import('../pages/admin/MenuRevisionList.jsx'))
 const AdminMenuRevisionDetail = lazy(() => import('../pages/admin/MenuRevisionDetail.jsx'))
@@ -206,6 +207,7 @@ function AppRoutes({ onReady }) {
             <Route path="quality">
               <Route index element={<Navigate to="/admin/restaurants/quality/completeness" replace />} />
               <Route path="completeness" element={<AdminRestaurantCompleteness />} />
+              <Route path="not-loaded" element={<AdminMenuLoadNotes />} />
               <Route path="accuracy">
                 <Route index element={<Navigate to="/admin/restaurants/quality/accuracy/kbju" replace />} />
                 <Route path="kbju" element={<AdminKbjuFlags kind="restaurant-items" />} />
