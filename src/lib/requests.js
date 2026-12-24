@@ -2,6 +2,7 @@
 // file: src/lib/requests.js
 import { API_BASE } from '@/config/api';
 import { solveCaptcha } from '@/lib/captchaChallenge';
+import { retryTransient } from '@/lib/retryTransient.js';
 
 // Normalize API paths so callers can pass either relative or absolute URLs.
 function buildUrl(path) {
@@ -12,6 +13,10 @@ function buildUrl(path) {
 
 // Basic GET helper that throws rich errors when the response is not OK.
 export async function apiGet(path, opts = {}) {
+  return retryTransient(() => apiGetOnce(path, opts));
+}
+
+async function apiGetOnce(path, opts) {
   // `__captchaRetried` is our own bookkeeping, not a fetch option — strip it
   // before it reaches fetch().
   const { __captchaRetried, ...fetchOpts } = opts;
@@ -35,7 +40,7 @@ export async function apiGet(path, opts = {}) {
       !__captchaRetried
     ) {
       const token = await solveCaptcha(body.sitekey); // throws captcha_cancelled/captcha_error if unsolved
-      return apiGet(path, {
+      return apiGetOnce(path, {
         ...opts,
         __captchaRetried: true,
         headers: { ...(fetchOpts.headers || {}), 'X-Captcha-Token': token },

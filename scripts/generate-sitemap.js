@@ -84,8 +84,9 @@ const RETIRED_SLUGS_TO_CHAIN_HUB = {
 }
 // # 8 parallel workers (~12 menu requests/s, each = ~8 D1 queries in the Worker)
 // # tripped D1's "Too many resources consumed within a 10 second window" on the
-// # 2026-11-14/15 builds; 4 keeps the build to a few minutes and well below it.
-const MENU_FETCH_CONCURRENCY = Math.max(1, Number(process.env.SITEMAP_MENU_FETCH_CONCURRENCY || 4))
+// # 2026-11-14/15 builds. 4 stayed below it while the catalog was smaller: on
+// # 2026-12-24 (2347 menus, ~5 requests/s) visitors got errors during a build, so 2.
+const MENU_FETCH_CONCURRENCY = Math.max(1, Number(process.env.SITEMAP_MENU_FETCH_CONCURRENCY || 2))
 const FETCH_TIMEOUT_MS = Math.max(1000, Number(process.env.SITEMAP_FETCH_TIMEOUT_MS || 10000))
 const STRICT_API_FETCH = process.env.SITEMAP_STRICT_API_FETCH === 'true'
 const API_KEY = process.env.SITEMAP_API_KEY || ''
