@@ -32,6 +32,7 @@ export const ADMIN_NAV = {
         match: '/admin/restaurants/quality',
         children: [
           { key: 'completeness', label: 'Полнота', to: '/admin/restaurants/quality/completeness' },
+          { key: 'not-loaded', label: 'Не загружено', to: '/admin/restaurants/quality/not-loaded' },
           {
             key: 'accuracy',
             label: 'Точность',

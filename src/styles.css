@@ -28871,7 +28871,7 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
 /* Телефон: ширина колонок по тексту, длинные названия переносятся на две строки. */
 @media (max-width: 768px) {
   .navbar__center {
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(4, auto);
     justify-content: space-between;
     column-gap: 4px;
   }
@@ -28888,7 +28888,7 @@ html[data-rs-theme="night"] .account-benefit span:not(.account-benefit__icon) {
 @media (max-width: 760px) {
   .landing-warm__nav-center,
   .tariffs-nav__center {
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(4, auto);
     justify-content: space-between;
     column-gap: 4px;
   }

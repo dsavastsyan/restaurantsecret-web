@@ -1,0 +1,85 @@
+.protein-collection {
+  width: min(100% - 40px, 1000px);
+  margin: 0 auto;
+  padding: 32px 0 72px;
+  color: #0f172a;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.protein-collection__breadcrumbs,
+.protein-collection__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.protein-collection__breadcrumbs,
+.protein-collection__date,
+.protein-collection__restaurant,
+.protein-collection__checked,
+.protein-collection__byline { color: #64748b; }
+
+.protein-collection a { color: #6f8055; text-underline-offset: 3px; }
+.protein-collection a:hover { color: #4f6240; }
+.protein-collection__breadcrumbs { margin-bottom: 32px; font-size: 13px; }
+
+.protein-collection__hero {
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid #e7e3d9;
+  border-radius: 22px;
+  background: #fafbf8;
+}
+
+.protein-collection__eyebrow {
+  margin: 0 0 12px;
+  color: #6f8055;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.protein-collection h1,
+.protein-collection h2 {
+  font-family: "DM Serif Display", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+}
+
+.protein-collection h1 { max-width: 780px; margin: 0; font-size: clamp(36px, 5vw, 56px); line-height: 1.06; }
+.protein-collection h2 { margin: 40px 0 16px; font-size: clamp(28px, 3vw, 36px); }
+.protein-collection__lead { max-width: 760px; margin: 20px 0 0; font-size: 17px; line-height: 1.6; }
+.protein-collection__date { margin: 20px 0 0; font-size: 13px; }
+.protein-collection__method { max-width: 760px; line-height: 1.65; }
+.protein-collection__method p { margin: 0; }
+
+.protein-collection__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.protein-collection__card {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #e7e3d9;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.protein-collection__number { color: #d49830; font-family: Georgia, serif; font-size: 20px; }
+.protein-collection__card h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.35; }
+.protein-collection__restaurant { margin: 0 0 10px; font-size: 14px; }
+.protein-collection__checked { margin: 0 0 14px; font-size: 12px; }
+.protein-collection__links { gap: 12px 18px; font-size: 13px; }
+.protein-collection__byline { margin-top: 32px; font-size: 13px; }
+
+@media (max-width: 650px) {
+  .protein-collection { width: min(100% - 32px, 1000px); padding-top: 20px; }
+  .protein-collection__list { grid-template-columns: 1fr; }
+}
