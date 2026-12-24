@@ -496,14 +496,14 @@ export function postFeedback(body: FeedbackRequest, token?: string) {
 export async function searchSuggest(query: string): Promise<SearchSuggestions> {
   const plain = (await isPlainMenusEnabled()) ? "&plain=1" : "";
   return publicGet<SearchSuggestions>(
-    `/search/suggest?query=${encodeURIComponent(query)}${plain}`
+    `/search/suggest?query=${encodeURIComponent(query)}&chains=1${plain}`
   );
 }
 
 export async function searchFull(query: string, city = "Москва"): Promise<SearchResult> {
   const plain = (await isPlainMenusEnabled()) ? "&plain=1" : "";
   return publicGet<SearchResult>(
-    `/search?query=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}${plain}`
+    `/search?query=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}&chains=1${plain}`
   );
 }
 
