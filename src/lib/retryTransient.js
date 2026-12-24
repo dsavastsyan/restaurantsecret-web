@@ -1,7 +1,9 @@
 // Production D1 sometimes answers 500 for a few seconds ("D1 DB is overloaded",
 // seen on 2026-12-24 during a site build). The same read works a moment later, so
-// GET requests repeat it themselves before the visitor sees an error screen.
-export const TRANSIENT_RETRY_DELAYS_MS = [1500, 5000]
+// GET requests repeat it once before the visitor sees an error screen. Only once
+// and late: the Worker already repeats twice within 2 s (functions/lib/d1-retry.js),
+// and D1 counts its load over 10 s, so more attempts would only add to it.
+export const TRANSIENT_RETRY_DELAYS_MS = [4000]
 
 export function isTransientError(error) {
   if (!error) return false

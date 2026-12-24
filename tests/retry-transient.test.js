@@ -19,18 +19,18 @@ function failing(errors) {
 }
 
 test('repeats a server error and returns the next answer', async () => {
-  const request = failing([{ status: 500 }, { kind: 'network', status: null }])
+  const request = failing([{ status: 500 }])
   const waits = []
   const result = await retryTransient(request.run, { random: () => 0, sleep: async (ms) => waits.push(ms) })
   assert.equal(result, 'ok')
-  assert.equal(request.calls(), 3)
-  assert.deepEqual(waits, [1500, 5000])
+  assert.equal(request.calls(), 2)
+  assert.deepEqual(waits, [4000])
 })
 
-test('gives up after two repeats', async () => {
-  const request = failing([{ status: 502 }, { status: 502 }, { status: 503 }])
+test('gives up after one repeat', async () => {
+  const request = failing([{ kind: 'network', status: null }, { status: 503 }])
   await assert.rejects(retryTransient(request.run, noWait), { status: 503 })
-  assert.equal(request.calls(), 3)
+  assert.equal(request.calls(), 2)
 })
 
 test('does not repeat client errors, timeouts or aborts', async () => {
