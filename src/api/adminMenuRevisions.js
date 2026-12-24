@@ -98,6 +98,8 @@ export const adminMenuRevisionsApi = {
     }),
   menuSources: () => request('/api/admin/menu-sources'),
   menuSource: (slug) => request(`/api/admin/menu-sources/${encodeURIComponent(slug)}`),
+  menuLoadNotes: () => request('/api/admin/menu-load-notes'),
+  saveMenuLoadComment: (body) => request('/api/admin/menu-load-notes', { method: 'PATCH', body }),
   menuCatalogAudits: () => request('/api/admin/menu-catalog-audits'),
   menuCatalogAudit: (id) => request(`/api/admin/menu-catalog-audits/${encodeURIComponent(id)}`),
   confirmManualMenu: (slug) =>
