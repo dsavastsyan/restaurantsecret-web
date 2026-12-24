@@ -98,6 +98,10 @@ const MENU_RETRY_ATTEMPTS = Math.max(0, Number(process.env.SITEMAP_MENU_RETRIES 
 const LIST_RETRY_ATTEMPTS = Math.max(0, Number(process.env.SITEMAP_LIST_RETRIES || 3))
 const MIN_RESTAURANTS = Math.max(0, Number(process.env.SITEMAP_MIN_RESTAURANTS || 0))
 const isPreviewDeploy = process.env.VITE_DEPLOY_ENV === 'preview'
+// # The test site is closed from search and the app loads menus from the API at
+// # runtime, so menus there only feed pre-rendered SEO text. A sample is enough to
+// # check that text; downloading all of them took 23 of the build's 26 minutes.
+const PREVIEW_MENU_SAMPLE = 50
 const cloudflarePagesBranch = process.env.CF_PAGES_BRANCH
 const isCloudflarePagesPreview = Boolean(
   cloudflarePagesBranch && !['main', 'master'].includes(cloudflarePagesBranch)
@@ -1141,6 +1145,21 @@ async function runPool(items, concurrency, task) {
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker))
 }
 
+// # Which menus the build downloads. The preview sample takes both kinds of venue
+// # in turn, so the plain-menu pages can be checked too.
+function pickMenuTargets(restaurants, { preview, limit = PREVIEW_MENU_SAMPLE } = {}) {
+  if (!preview) return restaurants
+  const withSlug = restaurants.filter((restaurant) => restaurant.slug)
+  const kbju = withSlug.filter((restaurant) => !isPlainOnly(restaurant))
+  const plain = withSlug.filter(isPlainOnly)
+  const sample = []
+  for (let i = 0; sample.length < limit && (i < kbju.length || i < plain.length); i += 1) {
+    if (i < kbju.length) sample.push(kbju[i])
+    if (i < plain.length && sample.length < limit) sample.push(plain[i])
+  }
+  return sample
+}
+
 async function fetchRestaurantMenus(restaurants, options = {}) {
   const {
     fetchMenu = fetchRestaurantMenu,
@@ -1353,8 +1372,9 @@ async function main() {
   }
 
   console.log('🔍 Fetching restaurant menus for prerender...')
-  const menuBySlug = await fetchRestaurantMenus(sitemapRestaurants)
-  const menuTargets = sitemapRestaurants.filter((r) => r.slug).length
+  const menuSample = pickMenuTargets(sitemapRestaurants, { preview: isPreviewDeploy })
+  const menuBySlug = await fetchRestaurantMenus(menuSample)
+  const menuTargets = menuSample.filter((r) => r.slug).length
   if (menuTargets && menuBySlug.size / menuTargets < MIN_MENU_RATIO) {
     throw new Error(
       `Only ${menuBySlug.size}/${menuTargets} menus loaded, below required ratio ${MIN_MENU_RATIO} (SITEMAP_MIN_MENU_RATIO)`,
@@ -1441,4 +1461,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   })
 }
 
-export { planSitemap, dishNamesByCategory, applySeoTags, fetchAllRestaurants, fetchRestaurantMenus, restaurantLastmod, latestLastmod, chainHubDescription, chainHubFallback, chainHubSchema, chainHubTitle, generateStaticRoutes }
+export { planSitemap, dishNamesByCategory, applySeoTags, fetchAllRestaurants, fetchRestaurantMenus, pickMenuTargets, restaurantLastmod, latestLastmod, chainHubDescription, chainHubFallback, chainHubSchema, chainHubTitle, generateStaticRoutes }
