@@ -4,6 +4,7 @@ import { API_BASE, IS_PREVIEW } from '@/config/api';
 import { solveCaptcha } from '@/lib/captchaChallenge';
 import { expandRestaurantMapPayload } from '@/lib/restaurantMapPayload';
 import { isPlainMenusEnabled } from '@/lib/featureFlags.js';
+import { retryTransient } from '@/lib/retryTransient.js';
 
 const BASE = API_BASE.endsWith('/') ? API_BASE : `${API_BASE}/`;
 const URL_BASE = new URL(BASE, globalThis.location?.origin ?? 'http://localhost');
@@ -111,7 +112,7 @@ const request = async (path, {
 };
 
 async function get(path, params = {}) {
-  return request(path, { method: 'GET', params });
+  return retryTransient(() => request(path, { method: 'GET', params }));
 }
 
 // Флаг plain_menus: список, карта и поиск каталога просят и рестораны с обычным

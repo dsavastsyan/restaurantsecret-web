@@ -97,6 +97,7 @@ const MENU_RETRY_ATTEMPTS = Math.max(0, Number(process.env.SITEMAP_MENU_RETRIES 
 // # "D1 DB is overloaded" used to fail the deploy (2026-11-18 scheduled run).
 const LIST_RETRY_ATTEMPTS = Math.max(0, Number(process.env.SITEMAP_LIST_RETRIES || 3))
 const MIN_RESTAURANTS = Math.max(0, Number(process.env.SITEMAP_MIN_RESTAURANTS || 0))
+const isPreviewDeploy = process.env.VITE_DEPLOY_ENV === 'preview'
 const cloudflarePagesBranch = process.env.CF_PAGES_BRANCH
 const isCloudflarePagesPreview = Boolean(
   cloudflarePagesBranch && !['main', 'master'].includes(cloudflarePagesBranch)
@@ -851,43 +852,48 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       }),
     )
 
-    writeRouteHtml(
-      `/r/${slug}`,
-      createRedirectHtml({
-        from: `/r/${slug}`,
-        to: `/restaurants/${slug}/menu/`,
-        title: `${name} — меню с КБЖУ | RestaurantSecret`,
-      }),
-    )
+    // # Cloudflare Pages previews allow 20,000 files; with thousands of restaurants the
+    // # legacy-address stubs alone overflow it. Production (GitHub Pages) keeps them.
+    if (!isPreviewDeploy) {
+      writeRouteHtml(
+        `/r/${slug}`,
+        createRedirectHtml({
+          from: `/r/${slug}`,
+          to: `/restaurants/${slug}/menu/`,
+          title: `${name} — меню с КБЖУ | RestaurantSecret`,
+        }),
+      )
 
-    writeRouteHtml(
-      `/r/${slug}/menu`,
-      createRedirectHtml({
-        from: `/r/${slug}/menu`,
-        to: `/restaurants/${slug}/menu/`,
-        title: `${name} — меню с КБЖУ | RestaurantSecret`,
-      }),
-    )
+      writeRouteHtml(
+        `/r/${slug}/menu`,
+        createRedirectHtml({
+          from: `/r/${slug}/menu`,
+          to: `/restaurants/${slug}/menu/`,
+          title: `${name} — меню с КБЖУ | RestaurantSecret`,
+        }),
+      )
 
-    writeRouteHtml(
-      `/restaurant/${slug}`,
-      createRedirectHtml({
-        from: `/restaurant/${slug}`,
-        to: `/restaurants/${slug}/menu/`,
-        title: `${name} — меню с КБЖУ | RestaurantSecret`,
-      }),
-    )
+      writeRouteHtml(
+        `/restaurant/${slug}`,
+        createRedirectHtml({
+          from: `/restaurant/${slug}`,
+          to: `/restaurants/${slug}/menu/`,
+          title: `${name} — меню с КБЖУ | RestaurantSecret`,
+        }),
+      )
 
-    writeRouteHtml(
-      `/restaurant/${slug}/menu`,
-      createRedirectHtml({
-        from: `/restaurant/${slug}/menu`,
-        to: `/restaurants/${slug}/menu/`,
-        title: `${name} — меню с КБЖУ | RestaurantSecret`,
-      }),
-    )
+      writeRouteHtml(
+        `/restaurant/${slug}/menu`,
+        createRedirectHtml({
+          from: `/restaurant/${slug}/menu`,
+          to: `/restaurants/${slug}/menu/`,
+          title: `${name} — меню с КБЖУ | RestaurantSecret`,
+        }),
+      )
+      generatedCount += 4
+    }
 
-    generatedCount += 6
+    generatedCount += 2
   }
 
   // # Redirect stubs for retired restaurant slugs (see RETIRED_RESTAURANT_SLUGS)

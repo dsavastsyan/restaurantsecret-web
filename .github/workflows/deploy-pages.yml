@@ -64,6 +64,9 @@ jobs:
           SITEMAP_STRICT_API_FETCH: 'true'
           SITEMAP_MIN_RESTAURANTS: '300'
           SITEMAP_MIN_MENU_RATIO: '0.99'
+          # 2 instead of 4: on 2026-12-24 (2347 menus) visitors got "D1 DB is overloaded"
+          # while the build was walking the menus. Only here: the preview build reads staging.
+          SITEMAP_MENU_FETCH_CONCURRENCY: '2'
           # The build only writes the list of new/changed URLs; the ping runs after the deploy.
           INDEXNOW_DEFER: 'true'
           SITEMAP_REQUIRE_PREVIOUS_STATE: 'true'
