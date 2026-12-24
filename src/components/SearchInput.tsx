@@ -23,6 +23,10 @@ export type SearchInputProps = {
   onSubmit?: (value: string) => void;
 };
 
+// # Пауза после последней буквы. Каждая подсказка - тяжёлый поиск по базе, а при 150 мс
+// # запрос уходил почти на каждую букву (24.12.2026: 9 запросов за 4 секунды и перегрузка D1).
+const SUGGEST_DELAY_MS = 350;
+
 export function SearchInput({ value, onChange, onSubmit }: SearchInputProps) {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -72,7 +76,7 @@ export function SearchInput({ value, onChange, onSubmit }: SearchInputProps) {
           setHighlightedIndex(null);
         }
       }
-    }, 150);
+    }, SUGGEST_DELAY_MS);
 
     return () => {
       cancelled = true;
