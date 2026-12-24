@@ -11,6 +11,7 @@ export type SearchSuggestionRestaurant = {
   slug: string;
   name: string;
   city?: string | null;
+  chainSlug?: string;
 };
 
 export type SearchSuggestionDish = {
