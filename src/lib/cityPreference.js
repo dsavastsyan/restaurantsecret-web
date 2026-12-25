@@ -43,11 +43,14 @@ export function saveCatalogCity(city, source = 'manual', accessToken) {
 // A previously confirmed/manual city is the server's source of truth for this
 // visitor (or account, if authenticated) and should win over whatever is (or
 // isn't) in this browser's localStorage — that's the whole point of persisting
-// it server-side rather than just locally. Called once at app start, before
-// any page reads `catalog_city`, so a returning user on a new browser or a
-// logged-in user on a new device picks up their saved city immediately.
+// it server-side rather than just locally. Called once at app start, so a
+// returning user on a new browser or a logged-in user on a new device picks up
+// their saved city before any page reads `catalog_city`.
 export async function hydrateCityPreference(accessToken) {
   if (IS_PREVIEW) return null
+  // Новому гостю спрашивать нечего: ни аккаунта, ни номера посетителя ещё нет.
+  if (!accessToken && !localStorage.getItem(VISITOR_ID_KEY)) return null
+  const cityBefore = localStorage.getItem('catalog_city')
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), HYDRATE_TIMEOUT_MS)
   try {
@@ -60,7 +63,8 @@ export async function hydrateCityPreference(accessToken) {
     )
     if (!response.ok) return null
     const data = await response.json()
-    if (data?.selected_city) {
+    // Пока шёл запрос, человек мог выбрать город сам: его выбор новее.
+    if (data?.selected_city && localStorage.getItem('catalog_city') === cityBefore) {
       localStorage.setItem('catalog_city', data.selected_city)
       return data.selected_city
     }
@@ -71,4 +75,14 @@ export async function hydrateCityPreference(accessToken) {
   } finally {
     window.clearTimeout(timeout)
   }
+}
+
+// Первую отрисовку задерживаем, только когда в браузере города ещё нет. Если есть,
+// сайт открывается с ним, а ответ сервера подхватывается в фоне.
+export function cityPreferenceBeforeRender(accessToken) {
+  let known = null
+  // Закрытое хранилище не должно оставить сайт без первой отрисовки.
+  try { known = localStorage.getItem('catalog_city') } catch { /* ведём себя как без города */ }
+  const hydrated = hydrateCityPreference(accessToken).catch(() => null)
+  return known ? Promise.resolve(known) : hydrated
 }
