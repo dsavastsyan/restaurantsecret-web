@@ -19,7 +19,7 @@
     </script>
     <meta name="apple-itunes-app" content="app-id=6799767816">
     <script>
-      // Страницы из писем AnyEat (/promo/<token>, /unsubscribe/<token>): заставку RestaurantSecret не показываем.
+      // Страницы из писем AnyEat (/promo/<token>, /unsubscribe/<token>): заставку AnyEat не показываем.
       // Путь бывает и в sessionStorage: SPA-fallback 404.html запоминает его и уводит на «/».
       (function () {
         var saved = '';
@@ -52,20 +52,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="preload"
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap"
       as="style"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap"
       />
     </noscript>
-    <meta name="theme-color" content="#f6f8fb" />
+    <meta name="theme-color" content="#FFF8F3" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="RestSecret" />
+    <meta name="apple-mobile-web-app-title" content="AnyEat" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Меню ресторанов с КБЖУ</title>
     <meta name="description" content="Меню ресторанов Москвы с удобными фильтрами по составу и КБЖУ блюд" />
@@ -73,7 +73,7 @@
     <meta property="og:description" content="Меню ресторанов Москвы с удобными фильтрами по составу и КБЖУ блюд" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://restaurantsecret.ru/" />
-    <meta property="og:site_name" content="RestaurantSecret" />
+    <meta property="og:site_name" content="AnyEat" />
     <meta property="og:image" content="https://restaurantsecret.ru/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Меню ресторанов с КБЖУ" />
@@ -82,11 +82,11 @@
 
     <style>
       #rs-splash {
-        --rs-splash-bg: #f7f1e4;
-        --rs-splash-ink: #2a2620;
-        --rs-splash-green: #8a9a6b;
-        --rs-splash-orange: #d47a3a;
-        --rs-splash-sand: #e8a15e;
+        --rs-splash-bg: #FFF8F3;
+        --rs-splash-ink: #2b1d18;
+        --rs-splash-green: #b94741;
+        --rs-splash-orange: #fe6258;
+        --rs-splash-sand: #fe6258;
         --rs-splash-logo: 120px;
         --rs-splash-outer-ring: 152px;
         --rs-splash-inner-ring: 170px;
@@ -102,12 +102,12 @@
         justify-content: center;
         overflow: hidden;
         background:
-          radial-gradient(ellipse 90% 60% at 8% 0%, rgba(212, 122, 58, 0.10) 0%, transparent 55%),
-          radial-gradient(ellipse 70% 55% at 92% 5%, rgba(138, 154, 107, 0.12) 0%, transparent 50%),
-          radial-gradient(ellipse 60% 40% at 50% 100%, rgba(232, 161, 94, 0.09) 0%, transparent 50%),
+          radial-gradient(ellipse 90% 60% at 8% 0%, rgba(254, 98, 88, 0.10) 0%, transparent 55%),
+          radial-gradient(ellipse 70% 55% at 92% 5%, rgba(185, 71, 65, 0.12) 0%, transparent 50%),
+          radial-gradient(ellipse 60% 40% at 50% 100%, rgba(254, 98, 88, 0.09) 0%, transparent 50%),
           var(--rs-splash-bg);
         color: var(--rs-splash-ink);
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: "Golos Text", system-ui, sans-serif;
         transition: opacity 0.5s ease, transform 0.5s ease;
       }
 
@@ -148,8 +148,8 @@
         height: var(--rs-splash-logo);
         border-radius: 24%;
         filter:
-          drop-shadow(0 12px 32px rgba(138, 154, 107, 0.3))
-          drop-shadow(0 4px 12px rgba(42, 38, 32, 0.15));
+          drop-shadow(0 12px 32px rgba(185, 71, 65, 0.3))
+          drop-shadow(0 4px 12px rgba(43, 29, 24, 0.15));
       }
 
       .rs-splash__ring {
@@ -165,7 +165,7 @@
         height: var(--rs-splash-outer-ring);
         border: 1.5px solid transparent;
         border-top-color: var(--rs-splash-orange);
-        border-right-color: rgba(212, 122, 58, 0.25);
+        border-right-color: rgba(254, 98, 88, 0.25);
         animation: rsSplashSpinCw 3s linear infinite;
       }
 
@@ -178,7 +178,7 @@
         height: 6px;
         border-radius: 999px;
         background: var(--rs-splash-orange);
-        box-shadow: 0 0 6px rgba(212, 122, 58, 0.6);
+        box-shadow: 0 0 6px rgba(254, 98, 88, 0.6);
         transform: translateX(-50%);
       }
 
@@ -186,8 +186,8 @@
         width: var(--rs-splash-inner-ring);
         height: var(--rs-splash-inner-ring);
         border: 1px solid transparent;
-        border-bottom-color: rgba(138, 154, 107, 0.5);
-        border-left-color: rgba(138, 154, 107, 0.2);
+        border-bottom-color: rgba(185, 71, 65, 0.5);
+        border-left-color: rgba(185, 71, 65, 0.2);
         animation: rsSplashSpinCcw 4.5s linear infinite;
       }
 
@@ -199,10 +199,12 @@
         text-align: center;
       }
 
+      .rs-splash__word { width: calc(var(--rs-splash-wordmark) * 4.6); height: auto; }
+
       .rs-splash__title {
         margin: 0;
         color: var(--rs-splash-ink);
-        font-family: "DM Serif Display", Georgia, serif;
+        font-family: "Golos Text", system-ui, sans-serif;
         font-size: var(--rs-splash-wordmark);
         font-weight: 400;
         letter-spacing: 0;
@@ -217,7 +219,7 @@
 
       .rs-splash__subtitle {
         margin: 0;
-        color: rgba(42, 38, 32, 0.42);
+        color: rgba(43, 29, 24, 0.42);
         font-size: var(--rs-splash-subtitle);
         font-weight: 500;
         letter-spacing: 2px;
@@ -239,7 +241,7 @@
         height: 3px;
         overflow: hidden;
         border-radius: 999px;
-        background: rgba(212, 122, 58, 0.15);
+        background: rgba(254, 98, 88, 0.15);
       }
 
       .rs-splash__fill {
@@ -400,54 +402,54 @@
   <body>
     <!-- No noscript pixel here: it can't be gated by stored consent (consent itself
          requires JS), and we'd rather under-count no-JS visitors than track without consent. -->
-    <div id="rs-splash" role="status" aria-live="polite" aria-label="RestaurantSecret загружается">
+    <div id="rs-splash" role="status" aria-live="polite" aria-label="AnyEat загружается">
       <svg class="rs-splash__decor" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse cx="600" cy="-80" rx="620" ry="500" fill="none" stroke="rgba(212,122,58,0.07)" stroke-width="2" />
-        <ellipse cx="600" cy="-80" rx="480" ry="380" fill="none" stroke="rgba(138,154,107,0.06)" stroke-width="1.5" />
+        <ellipse cx="600" cy="-80" rx="620" ry="500" fill="none" stroke="rgba(254,98,88,0.07)" stroke-width="2" />
+        <ellipse cx="600" cy="-80" rx="480" ry="380" fill="none" stroke="rgba(185,71,65,0.06)" stroke-width="1.5" />
 
         <g class="rs-splash__float-b" opacity="0.82">
-          <line x1="78" y1="48" x2="82" y2="292" stroke="rgba(138,154,107,0.26)" stroke-width="2.5" stroke-linecap="round" />
-          <ellipse cx="104" cy="90" rx="22" ry="9" fill="rgba(138,154,107,0.12)" transform="rotate(25 104 90)" />
-          <ellipse cx="52" cy="122" rx="22" ry="9" fill="rgba(138,154,107,0.13)" transform="rotate(-25 52 122)" />
-          <ellipse cx="106" cy="154" rx="22" ry="9" fill="rgba(138,154,107,0.14)" transform="rotate(25 106 154)" />
-          <ellipse cx="50" cy="186" rx="22" ry="9" fill="rgba(138,154,107,0.15)" transform="rotate(-25 50 186)" />
-          <ellipse cx="106" cy="218" rx="22" ry="9" fill="rgba(138,154,107,0.16)" transform="rotate(25 106 218)" />
+          <line x1="78" y1="48" x2="82" y2="292" stroke="rgba(185,71,65,0.26)" stroke-width="2.5" stroke-linecap="round" />
+          <ellipse cx="104" cy="90" rx="22" ry="9" fill="rgba(185,71,65,0.12)" transform="rotate(25 104 90)" />
+          <ellipse cx="52" cy="122" rx="22" ry="9" fill="rgba(185,71,65,0.13)" transform="rotate(-25 52 122)" />
+          <ellipse cx="106" cy="154" rx="22" ry="9" fill="rgba(185,71,65,0.14)" transform="rotate(25 106 154)" />
+          <ellipse cx="50" cy="186" rx="22" ry="9" fill="rgba(185,71,65,0.15)" transform="rotate(-25 50 186)" />
+          <ellipse cx="106" cy="218" rx="22" ry="9" fill="rgba(185,71,65,0.16)" transform="rotate(25 106 218)" />
         </g>
 
         <g class="rs-splash__float-c" opacity="0.76">
-          <circle cx="1070" cy="150" r="92" fill="rgba(212,122,58,0.05)" />
-          <circle cx="1070" cy="150" r="70" fill="rgba(232,161,94,0.09)" />
-          <circle cx="1070" cy="150" r="36" fill="rgba(212,122,58,0.06)" />
-          <line x1="1070" y1="110" x2="1070" y2="190" stroke="rgba(212,122,58,0.16)" stroke-width="1.2" />
-          <line x1="1030" y1="150" x2="1110" y2="150" stroke="rgba(212,122,58,0.16)" stroke-width="1.2" />
-          <line x1="1042" y1="122" x2="1098" y2="178" stroke="rgba(212,122,58,0.14)" stroke-width="1.2" />
-          <line x1="1098" y1="122" x2="1042" y2="178" stroke="rgba(212,122,58,0.14)" stroke-width="1.2" />
+          <circle cx="1070" cy="150" r="92" fill="rgba(254,98,88,0.05)" />
+          <circle cx="1070" cy="150" r="70" fill="rgba(254,98,88,0.09)" />
+          <circle cx="1070" cy="150" r="36" fill="rgba(254,98,88,0.06)" />
+          <line x1="1070" y1="110" x2="1070" y2="190" stroke="rgba(254,98,88,0.16)" stroke-width="1.2" />
+          <line x1="1030" y1="150" x2="1110" y2="150" stroke="rgba(254,98,88,0.16)" stroke-width="1.2" />
+          <line x1="1042" y1="122" x2="1098" y2="178" stroke="rgba(254,98,88,0.14)" stroke-width="1.2" />
+          <line x1="1098" y1="122" x2="1042" y2="178" stroke="rgba(254,98,88,0.14)" stroke-width="1.2" />
         </g>
 
         <g class="rs-splash__float-a" opacity="0.65">
-          <line x1="55" y1="790" x2="60" y2="650" stroke="rgba(138,154,107,0.20)" stroke-width="2" stroke-linecap="round" />
-          <ellipse cx="74" cy="760" rx="16" ry="7" fill="rgba(138,154,107,0.12)" transform="rotate(22 74 760)" />
-          <ellipse cx="38" cy="730" rx="16" ry="7" fill="rgba(138,154,107,0.12)" transform="rotate(-22 38 730)" />
-          <ellipse cx="74" cy="700" rx="16" ry="7" fill="rgba(138,154,107,0.12)" transform="rotate(22 74 700)" />
-          <ellipse cx="38" cy="670" rx="16" ry="7" fill="rgba(138,154,107,0.12)" transform="rotate(-22 38 670)" />
+          <line x1="55" y1="790" x2="60" y2="650" stroke="rgba(185,71,65,0.20)" stroke-width="2" stroke-linecap="round" />
+          <ellipse cx="74" cy="760" rx="16" ry="7" fill="rgba(185,71,65,0.12)" transform="rotate(22 74 760)" />
+          <ellipse cx="38" cy="730" rx="16" ry="7" fill="rgba(185,71,65,0.12)" transform="rotate(-22 38 730)" />
+          <ellipse cx="74" cy="700" rx="16" ry="7" fill="rgba(185,71,65,0.12)" transform="rotate(22 74 700)" />
+          <ellipse cx="38" cy="670" rx="16" ry="7" fill="rgba(185,71,65,0.12)" transform="rotate(-22 38 670)" />
         </g>
 
         <g class="rs-splash__float-b" opacity="0.62">
-          <line x1="1138" y1="790" x2="1144" y2="610" stroke="rgba(232,161,94,0.22)" stroke-width="2" stroke-linecap="round" />
-          <ellipse cx="1156" cy="754" rx="14" ry="6" fill="rgba(232,161,94,0.14)" transform="rotate(-35 1156 754)" />
-          <ellipse cx="1124" cy="724" rx="14" ry="6" fill="rgba(232,161,94,0.15)" transform="rotate(35 1124 724)" />
-          <ellipse cx="1156" cy="694" rx="14" ry="6" fill="rgba(232,161,94,0.16)" transform="rotate(-35 1156 694)" />
-          <ellipse cx="1124" cy="664" rx="14" ry="6" fill="rgba(232,161,94,0.17)" transform="rotate(35 1124 664)" />
-          <ellipse cx="1156" cy="634" rx="14" ry="6" fill="rgba(232,161,94,0.18)" transform="rotate(-35 1156 634)" />
+          <line x1="1138" y1="790" x2="1144" y2="610" stroke="rgba(254,98,88,0.22)" stroke-width="2" stroke-linecap="round" />
+          <ellipse cx="1156" cy="754" rx="14" ry="6" fill="rgba(254,98,88,0.14)" transform="rotate(-35 1156 754)" />
+          <ellipse cx="1124" cy="724" rx="14" ry="6" fill="rgba(254,98,88,0.15)" transform="rotate(35 1124 724)" />
+          <ellipse cx="1156" cy="694" rx="14" ry="6" fill="rgba(254,98,88,0.16)" transform="rotate(-35 1156 694)" />
+          <ellipse cx="1124" cy="664" rx="14" ry="6" fill="rgba(254,98,88,0.17)" transform="rotate(35 1124 664)" />
+          <ellipse cx="1156" cy="634" rx="14" ry="6" fill="rgba(254,98,88,0.18)" transform="rotate(-35 1156 634)" />
         </g>
 
-        <circle cx="14%" cy="52%" r="5" fill="rgba(212,122,58,0.20)" />
-        <circle cx="86%" cy="44%" r="4" fill="rgba(138,154,107,0.18)" />
-        <circle cx="30%" cy="88%" r="5" fill="rgba(232,161,94,0.20)" />
-        <circle cx="70%" cy="82%" r="4" fill="rgba(212,122,58,0.16)" />
-        <circle cx="50%" cy="10%" r="3.5" fill="rgba(138,154,107,0.16)" />
-        <circle cx="20%" cy="34%" r="3" fill="rgba(212,122,58,0.14)" />
-        <circle cx="80%" cy="32%" r="3.5" fill="rgba(232,161,94,0.16)" />
+        <circle cx="14%" cy="52%" r="5" fill="rgba(254,98,88,0.20)" />
+        <circle cx="86%" cy="44%" r="4" fill="rgba(185,71,65,0.18)" />
+        <circle cx="30%" cy="88%" r="5" fill="rgba(254,98,88,0.20)" />
+        <circle cx="70%" cy="82%" r="4" fill="rgba(254,98,88,0.16)" />
+        <circle cx="50%" cy="10%" r="3.5" fill="rgba(185,71,65,0.16)" />
+        <circle cx="20%" cy="34%" r="3" fill="rgba(254,98,88,0.14)" />
+        <circle cx="80%" cy="32%" r="3.5" fill="rgba(254,98,88,0.16)" />
       </svg>
       <div class="rs-splash__content">
         <div class="rs-splash__logo-wrap">
@@ -456,7 +458,18 @@
           <img class="rs-splash__logo" src="/assets/logo.png" width="120" height="120" alt="" />
         </div>
         <div class="rs-splash__wordmark">
-          <p class="rs-splash__title">Restaurant<em>Secret</em></p>
+          <svg class="rs-splash__word" viewBox="0 0 312.292 108" role="img" aria-label="AnyEat">
+      <g id="Any" fill="#2A2438" transform="translate(2.000 87.000) scale(0.092000 -0.092000)">
+      <path transform="translate(0.000 0)" d="M300 708H409L714 0H570L504 162H197L133 0H-8ZM460 270 351 558 240 270Z"/>
+      <path transform="translate(716.000 0)" d="M72 480H186V403H188Q204 439 243.5 466.5Q283 494 337 494Q384 494 417.5 477.5Q451 461 472.5 434.0Q494 407 504.0 372.0Q514 337 514 300V0H394V266Q394 287 391.0 310.0Q388 333 378.0 351.5Q368 370 350.5 382.0Q333 394 304 394Q275 394 254.0 382.5Q233 371 219.5 353.0Q206 335 199.0 311.5Q192 288 192 264V0H72Z"/>
+      <path transform="translate(1308.000 0)" d="M0 480H133L267 131H269L388 480H513L286 -103Q273 -136 258.0 -161.5Q243 -187 222.0 -204.5Q201 -222 172.5 -231.0Q144 -240 104 -240Q89 -240 73.5 -238.5Q58 -237 42 -233L52 -129Q64 -133 75.5 -134.5Q87 -136 97 -136Q116 -136 129.0 -131.5Q142 -127 151.0 -117.5Q160 -108 167.0 -94.0Q174 -80 182 -61L206 0Z"/>
+      </g>
+      <g id="Eat" fill="#FE6258" transform="translate(2.000 87.000) scale(0.092000 -0.092000)">
+      <path transform="translate(1831.000 0)" d="M78 708H547V598H204V418H529V312H204V112H565V0H78Z"/>
+      <path transform="translate(2451.000 0)" d="M370 61H367Q349 29 309.0 8.5Q269 -12 218 -12Q189 -12 157.5 -4.5Q126 3 99.5 20.5Q73 38 55.5 66.5Q38 95 38 137Q38 191 68.5 223.0Q99 255 147.0 272.0Q195 289 253.5 294.5Q312 300 368 300V312Q368 357 335.5 378.5Q303 400 258 400Q220 400 185.0 384.0Q150 368 127 345L65 418Q106 456 159.5 475.0Q213 494 268 494Q332 494 373.5 476.0Q415 458 439.0 429.0Q463 400 472.5 364.0Q482 328 482 292V0H370ZM368 219H341Q312 219 280.0 216.5Q248 214 221.0 205.5Q194 197 176.0 181.5Q158 166 158 139Q158 122 165.5 110.5Q173 99 185.0 92.0Q197 85 212.0 82.0Q227 79 242 79Q304 79 336.0 112.0Q368 145 368 202Z"/>
+      <path transform="translate(3011.000 0)" d="M3 384V480H87V619H205V480H325V384H205V161Q205 129 216.5 108.0Q228 87 268 87Q280 87 294.0 89.5Q308 92 319 97L323 3Q307 -3 285.0 -6.5Q263 -10 243 -10Q195 -10 165.0 3.5Q135 17 117.5 40.5Q100 64 93.5 94.5Q87 125 87 160V384Z"/>
+      </g>
+      </svg>
           <p class="rs-splash__subtitle">Меню ресторанов с КБЖУ</p>
         </div>
         <div class="rs-splash__loader" aria-hidden="true">

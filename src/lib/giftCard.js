@@ -1,9 +1,9 @@
 // Открытка подарка файлом. Те же цвета и расположение, что в письме (pd-api lib/gift-card.js).
 const GRADIENTS = {
-  base: ['#fe6258', '#ff8121'],
+  base: ['#fe6258', '#fe6258'],
   birthday: ['#8a3ffc', '#ff6b8b'],
-  new_year: ['#17233f', '#b2455a'],
-  custom: ['#fe6258', '#ff8121'],
+  new_year: ['#2b1d18', '#b2455a'],
+  custom: ['#fe6258', '#fe6258'],
 }
 
 const escapeXml = (value) => String(value ?? '').replace(/[<>&"']/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[ch])

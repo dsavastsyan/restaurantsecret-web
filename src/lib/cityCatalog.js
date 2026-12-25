@@ -409,7 +409,7 @@ function pluralizeRestaurantsPrepositional(count) {
 // for the prerendered <title>/<meta description> (generate-sitemap.js) and
 // the client-side useMeta() call (Catalog.jsx), so the two never drift.
 export function cityCatalogTitle(cityName) {
-  return `КБЖУ ресторанов ${cityGenitive(cityName)} — калории и БЖУ блюд | RestaurantSecret`
+  return `КБЖУ ресторанов ${cityGenitive(cityName)} — калории и БЖУ блюд | AnyEat`
 }
 
 export function cityCatalogDescription(cityName, restaurantCount) {

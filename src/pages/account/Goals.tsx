@@ -175,28 +175,28 @@ export default function Goals() {
 
                     <div className="goals-hero__stats" style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginBottom: '24px', textAlign: 'center' }}>
                         <div className="goals-stat">
-                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#475569' }}>
+                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#6a5047' }}>
                                 {hasGoals ? Math.round(data.target_calories) : '-'}
                             </div>
-                            <div style={{ fontSize: '12px', color: '#64748b' }}>Ккал</div>
+                            <div style={{ fontSize: '12px', color: '#6a5047' }}>Ккал</div>
                         </div>
                         <div className="goals-stat">
-                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#4b5563' }}>
+                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#6a5047' }}>
                                 {hasGoals ? Math.round(data.target_protein) : '-'}
                             </div>
-                            <div style={{ fontSize: '12px', color: '#64748b' }}>Белки</div>
+                            <div style={{ fontSize: '12px', color: '#6a5047' }}>Белки</div>
                         </div>
                         <div className="goals-stat">
-                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#4b5563' }}>
+                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#6a5047' }}>
                                 {hasGoals ? Math.round(data.target_fat) : '-'}
                             </div>
-                            <div style={{ fontSize: '12px', color: '#64748b' }}>Жиры</div>
+                            <div style={{ fontSize: '12px', color: '#6a5047' }}>Жиры</div>
                         </div>
                         <div className="goals-stat">
-                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#4b5563' }}>
+                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#6a5047' }}>
                                 {hasGoals ? Math.round(data.target_carbs) : '-'}
                             </div>
-                            <div style={{ fontSize: '12px', color: '#64748b' }}>Углев.</div>
+                            <div style={{ fontSize: '12px', color: '#6a5047' }}>Углев.</div>
                         </div>
                     </div>
 

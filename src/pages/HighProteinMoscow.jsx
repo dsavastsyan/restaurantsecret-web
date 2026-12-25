@@ -16,7 +16,7 @@ const formatDate = (date) => new Intl.DateTimeFormat('ru-RU', {
 
 export default function HighProteinMoscow() {
   useMeta({
-    title: `${HIGH_PROTEIN_MOSCOW_TITLE} — RestaurantSecret`,
+    title: `${HIGH_PROTEIN_MOSCOW_TITLE} — AnyEat`,
     description: HIGH_PROTEIN_MOSCOW_DESCRIPTION,
     canonical: `https://restaurantsecret.ru${HIGH_PROTEIN_MOSCOW_PATH}`,
   })
@@ -83,7 +83,7 @@ export default function HighProteinMoscow() {
         </ol>
       </section>
 
-      <p className="protein-collection__byline">Автор: Редакция RestaurantSecret</p>
+      <p className="protein-collection__byline">Автор: Редакция AnyEat</p>
     </main>
   )
 }

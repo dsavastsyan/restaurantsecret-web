@@ -1,3 +1,4 @@
+import AnyEatLogo from '../../components/AnyEatLogo'
 import { useCallback, useMemo, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import HomeIcon from "@/components/HomeIcon";
@@ -168,10 +169,10 @@ export default function AccountLayout() {
       <div className="account__inner">
         <div className="account__layout">
           <aside className="account__sidebar">
-            <Link className="account-brand" to="/" aria-label="На главную страницу RestSecret">
+            <Link className="account-brand" to="/" aria-label="На главную страницу AnyEat">
               <HomeIcon className="account-brand__home" />
               <div className="account-brand__copy">
-                <span className="account-brand__name">RestSecret</span>
+                <span className="account-brand__name"><AnyEatLogo /></span>
                 <span className="account-brand__tagline">
                   <span className="account-brand__tagline-line">Ешь вкусно -</span>
                   <span className="account-brand__tagline-line">выбирай осознанно</span>
@@ -205,7 +206,7 @@ export default function AccountLayout() {
                   </svg>
                 </span>
                 <div className="account-premium-card__copy">
-                  <strong>RestSecret Премиум</strong>
+                  <strong>AnyEat Премиум</strong>
                   <span>Больше возможностей<br />для осознанного выбора</span>
                 </div>
                 <NavLink className="account-premium-card__link" to="/account/subscription">
@@ -238,9 +239,9 @@ export default function AccountLayout() {
               </div>
               <div className="account__header-mobile">
                 {isAccountRoot ? (
-                  <Link className="account-mobile-brand" to="/" aria-label="На главную страницу RestSecret">
+                  <Link className="account-mobile-brand" to="/" aria-label="На главную страницу AnyEat">
                     <HomeIcon className="account-mobile-brand__home" />
-                    <span className="account-mobile-brand__name">RestSecret</span>
+                    <span className="account-mobile-brand__name"><AnyEatLogo /></span>
                   </Link>
                 ) : (
                   <button
@@ -315,7 +316,7 @@ export default function AccountLayout() {
                       </svg>
                     </span>
                     <div className="account-mobile-premium__copy">
-                      <strong>RestSecret Премиум</strong>
+                      <strong>AnyEat Премиум</strong>
                       <span>Больше возможностей<br />для осознанного выбора</span>
                     </div>
                     <NavLink className="account-mobile-premium__link" to="/account/subscription">

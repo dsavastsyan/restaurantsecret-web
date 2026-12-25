@@ -1,3 +1,4 @@
+import AnyEatLogo from '../components/AnyEatLogo.jsx'
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -37,7 +38,7 @@ const proFeatures = [
 export default function Tariffs() {
   const giftSales = useGiftSales()
   useMeta({
-    title: 'Подписка и тарифы — RestaurantSecret',
+    title: 'Подписка и тарифы — AnyEat',
     description: 'Бесплатный и премиум доступ к КБЖУ всех ресторанов Москвы. Есть бесплатный пробный период.',
     canonical: 'https://restaurantsecret.ru/tariffs/',
   })
@@ -68,9 +69,8 @@ export default function Tariffs() {
     <div className="tariffs-page">
       <header className="tariffs-nav">
         <div className="tariffs-nav__left">
-          <Link to="/" className="tariffs-nav__brand-link" aria-label="RestaurantSecret">
-            <HomeIcon />
-            <span className="tariffs-nav__brand">RestaurantSecret</span>
+          <Link to="/" className="tariffs-nav__brand-link" aria-label="AnyEat">
+            <AnyEatLogo />
           </Link>
         </div>
 
@@ -153,7 +153,7 @@ export default function Tariffs() {
             <article className="tariff-card tariff-card--pro">
               <div className="tariff-card__body">
                 <h2 className="tariff-card__title">Премиум</h2>
-                <p className="tariff-card__desc">Полный доступ к RestSecret</p>
+                <p className="tariff-card__desc">Полный доступ к AnyEat</p>
 
                 <div className="tariff-card__price-option tariff-card__price-option--month">
                   {prices ? (

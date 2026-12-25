@@ -500,7 +500,7 @@ export default function MenuRedesignView({
                   if (guideStep === 'dish') advanceGuide();
                 }}
                 aria-label={isFavoriteRestaurant ? 'Удалить ресторан из избранного' : 'Добавить ресторан в избранное'}
-                style={isFavoriteRestaurant ? { color: '#f0855a' } : undefined}
+                style={isFavoriteRestaurant ? { color: '#fe6258' } : undefined}
               >
                 <HeartIcon filled={isFavoriteRestaurant} size={18} />
               </button>

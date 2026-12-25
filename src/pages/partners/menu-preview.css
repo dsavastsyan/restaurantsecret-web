@@ -13,9 +13,9 @@
   justify-content: space-between;
   gap: 24px;
   padding: 12px clamp(16px, 3vw, 40px);
-  border-bottom: 1px solid #d8e3d0;
-  background: rgba(242, 247, 238, .96);
-  box-shadow: 0 8px 26px rgba(49, 68, 38, .08);
+  border-bottom: 1px solid #fde4de;
+  background: rgba(255, 240, 234, .96);
+  box-shadow: 0 8px 26px rgba(157, 53, 50, .08);
   backdrop-filter: blur(12px);
 }
 
@@ -31,8 +31,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #dfeeda;
-  color: #2b8253;
+  background: #fde4de;
+  color: #9d3532;
 }
 
 .partner-menu-page-preview__status div {
@@ -42,7 +42,7 @@
 }
 
 .partner-menu-page-preview__status strong {
-  color: #215d3c;
+  color: #9d3532;
   font-size: 14px;
 }
 
@@ -59,10 +59,10 @@
   gap: 7px;
   min-height: 40px;
   padding: 0 15px;
-  border: 1px solid #b8caae;
+  border: 1px solid #f5a096;
   border-radius: 10px;
   background: #fff;
-  color: #26744a;
+  color: #9d3532;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;

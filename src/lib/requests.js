@@ -28,7 +28,7 @@ async function apiGetOnce(path, opts) {
     let body = null;
     try { body = JSON.parse(text); } catch (_) { body = null; }
 
-    // Anti-scraping gate (RestaurantSecret functions/index.js): once a
+    // Anti-scraping gate (AnyEat functions/index.js): once a
     // visitor's abuse score crosses the threshold, protected routes
     // (menu/card/search) ask for a Turnstile token instead of the data.
     // Solve it transparently and retry once so callers never see this —

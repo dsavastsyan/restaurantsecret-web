@@ -1,13 +1,13 @@
 .rsPlansContainer {
-    --rs-plan-bg: #fbf6eb;
-    --rs-plan-surface: rgba(255, 252, 246, 0.78);
-    --rs-plan-ink: #2c2923;
-    --rs-plan-muted: #766d5e;
+    --rs-plan-bg: #fff8f3;
+    --rs-plan-surface: rgba(255, 248, 243, 0.78);
+    --rs-plan-ink: #2b1d18;
+    --rs-plan-muted: #6a5047;
     --rs-plan-rule: #dfd3be;
-    --rs-plan-rule-strong: #a6ac8d;
-    --rs-plan-green: #75845a;
-    --rs-plan-green-dark: #5f7048;
-    --rs-plan-orange: #cf7b39;
+    --rs-plan-rule-strong: #b94741;
+    --rs-plan-green: #b94741;
+    --rs-plan-green-dark: #b94741;
+    --rs-plan-orange: #fe6258;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -19,7 +19,7 @@
     overflow: hidden;
     border: 1px solid var(--rs-plan-rule);
     border-radius: 8px;
-    background: rgba(255, 252, 246, 0.62);
+    background: rgba(255, 248, 243, 0.62);
 }
 
 .rsBenefitsTrack {
@@ -57,7 +57,7 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    background: #e8ecd8;
+    background: #fde4de;
     color: var(--rs-plan-green);
     font-size: 13px;
     font-weight: 900;
@@ -65,7 +65,7 @@
 
 .rsBenefitDot {
     margin-left: 18px;
-    color: #46573a;
+    color: #9d3532;
     font-size: 16px;
     line-height: 1;
 }
@@ -82,7 +82,7 @@
     border-radius: 8px;
     padding: 22px 28px;
     border: 1px solid var(--rs-plan-rule);
-    box-shadow: 0 18px 44px rgba(63, 53, 36, 0.08);
+    box-shadow: 0 18px 44px rgba(43, 29, 24, 0.08);
     background: var(--rs-plan-surface);
     display: flex;
     flex-direction: column;
@@ -98,7 +98,7 @@
 .rsPlanCard.is-selected,
 .rsPlanYear {
     border-color: var(--rs-plan-rule-strong);
-    box-shadow: 0 18px 44px rgba(63, 53, 36, 0.09);
+    box-shadow: 0 18px 44px rgba(43, 29, 24, 0.09);
 }
 
 .rsPlanCardBody {
@@ -118,7 +118,7 @@
 }
 
 .rsPlanName {
-    color: #0f172a;
+    color: #2b1d18;
     font-size: 20px;
     line-height: 1;
     font-weight: 800;
@@ -128,7 +128,7 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    border: 2px solid rgba(15, 23, 42, 0.16);
+    border: 2px solid rgba(43, 29, 24, 0.16);
     position: relative;
     flex: 0 0 auto;
 }
@@ -156,7 +156,7 @@
     gap: 5px;
     padding: 6px 13px;
     border-radius: 0 0 8px 8px;
-    background: linear-gradient(180deg, #e49243 0%, #d9772f 100%);
+    background: linear-gradient(180deg, #fe6258 0%, #fe6258 100%);
     color: #fff;
     font-size: 12px;
     line-height: 1;
@@ -179,7 +179,7 @@
 
 .rsPlanPriceBig {
     color: var(--rs-plan-ink);
-    font-family: "DM Serif Display", "Fraunces", Georgia, serif;
+    font-family: "Golos Text", system-ui, sans-serif;
     font-size: clamp(38px, 3.6vw, 52px);
     font-weight: 400;
     line-height: 0.95;
@@ -216,7 +216,7 @@
 
 .rsTrialBig {
     color: var(--rs-plan-ink);
-    font-family: "DM Serif Display", "Fraunces", Georgia, serif;
+    font-family: "Golos Text", system-ui, sans-serif;
     font-size: clamp(36px, 3.8vw, 52px);
     font-weight: 400;
     line-height: 1;
@@ -259,7 +259,7 @@
 }
 
 .rsPlanEquivalent strong {
-    font-family: "DM Serif Display", "Fraunces", Georgia, serif;
+    font-family: "Golos Text", system-ui, sans-serif;
     font-size: 36px;
     line-height: 1;
     font-weight: 400;
@@ -289,8 +289,8 @@
     border: none;
     cursor: pointer;
     color: white;
-    background: linear-gradient(180deg, #78934f 0%, #617f3a 100%);
-    box-shadow: 0 10px 20px rgba(94, 122, 56, 0.16);
+    background: linear-gradient(180deg, #b94741 0%, #b94741 100%);
+    box-shadow: 0 10px 20px rgba(185, 71, 65, 0.16);
     font-size: 16px;
     font-weight: 900;
     letter-spacing: 0;
@@ -313,7 +313,7 @@
 p.rsTrialTerms.rsTrialTerms {
     margin: 0 !important;
     padding: 0 !important;
-    color: #6b7280 !important;
+    color: #6a5047 !important;
     font-size: 13px !important;
     line-height: 1.38 !important;
     font-weight: 500 !important;
@@ -329,7 +329,7 @@ p.rsTrialTerms.rsTrialTerms a {
 p.rsTrialPayHint.rsTrialPayHint {
     margin: 0 !important;
     padding: 0 !important;
-    color: #6b7280 !important;
+    color: #6a5047 !important;
     font-size: 12px !important;
     line-height: 1.35 !important;
     text-align: center;
@@ -366,13 +366,13 @@ html[data-rs-theme="night"] .rsCheckoutSupport {
 }
 
 html[data-rs-theme="night"] .rsCheckoutSupport a {
-    color: #bbf7d0;
+    color: #fde4de;
 }
 
 .rsPromoBox {
     border: 1px solid var(--rs-plan-rule);
     border-radius: 8px;
-    background: rgba(255, 252, 246, 0.62);
+    background: rgba(255, 248, 243, 0.62);
     overflow: hidden;
 }
 
@@ -392,7 +392,7 @@ html[data-rs-theme="night"] .rsCheckoutSupport a {
 }
 
 .rsPromoChevron {
-    color: #3c4650;
+    color: #6a5047;
     font-size: 13px;
     line-height: 1;
     transition: transform 0.2s ease;
@@ -418,7 +418,7 @@ html[data-rs-theme="night"] .rsCheckoutSupport a {
     border: 1px solid rgba(148, 163, 184, 0.45);
     border-radius: 8px;
     padding: 0 14px;
-    color: #0f172a;
+    color: #2b1d18;
     font-size: 15px;
     outline: none;
     background: rgba(255, 255, 255, 0.9);
@@ -426,7 +426,7 @@ html[data-rs-theme="night"] .rsCheckoutSupport a {
 
 .rsPromoInput:focus-visible {
     border-color: var(--rs-plan-rule-strong);
-    box-shadow: 0 0 0 3px rgba(154, 170, 134, 0.18);
+    box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.18);
 }
 
 .rsPromoBtn {
@@ -447,8 +447,8 @@ html[data-rs-theme="night"] .rsCheckoutSupport a {
 }
 
 .rsPromoResult {
-    background: rgba(232, 236, 216, 0.5);
-    border: 1px solid rgba(154, 170, 134, 0.36);
+    background: rgba(253, 228, 222, 0.5);
+    border: 1px solid rgba(185, 71, 65, 0.36);
     border-radius: 8px;
     padding: 12px;
     display: flex;

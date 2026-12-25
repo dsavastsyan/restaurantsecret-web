@@ -436,7 +436,7 @@ export default function AccountOverview() {
             </div>
           </article>
 
-          <div className="account-benefits-strip" aria-label="Возможности RestSecret">
+          <div className="account-benefits-strip" aria-label="Возможности AnyEat">
             <div className="account-benefit">
               <span className="account-benefit__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
