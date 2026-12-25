@@ -57,7 +57,7 @@ async function api(path: string, init?: RequestInit) {
 }
 
 // ---------- праздничный салют на canvas ----------
-const COLORS = ["#FE6258", "#FF8121", "#FFB547", "#FFD6C9", "#2B1D18", "#7BC8A4"];
+const COLORS = ["#5f6e49", "#5f6e49", "#FFB547", "#FFD6C9", "#2B1D18", "#a8b88a"];
 
 function useConfetti() {
   const ref = useRef<HTMLCanvasElement | null>(null);

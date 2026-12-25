@@ -198,7 +198,7 @@ export default function OnboardingWelcomePage() {
           <h1 id="intro-title" className="intro__title">
             <span>Добро пожаловать</span>
             <span>
-              в <em>RestSecret</em>!
+              в <em>AnyEat</em>!
             </span>
           </h1>
 

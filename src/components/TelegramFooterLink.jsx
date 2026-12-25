@@ -5,7 +5,7 @@ export default function TelegramFooterLink({ className = '' }) {
       className={className}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Поддержка RestaurantSecret в Telegram"
+      aria-label="Поддержка AnyEat в Telegram"
       title="Поддержка в Telegram"
     >
       <svg

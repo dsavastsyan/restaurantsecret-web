@@ -14,10 +14,10 @@ export default function CrashFallback() {
       padding: '80px 24px',
       fontFamily: 'Inter, system-ui, sans-serif',
     }}>
-      <h1 style={{ fontSize: '1.6rem', fontWeight: 700, margin: '0 0 8px', color: '#0f172a' }}>
+      <h1 style={{ fontSize: '1.6rem', fontWeight: 700, margin: '0 0 8px', color: '#2b1d18' }}>
         Что-то пошло не так
       </h1>
-      <p style={{ fontSize: '1.05rem', color: '#64748b', margin: '0 0 32px' }}>
+      <p style={{ fontSize: '1.05rem', color: '#6a5047', margin: '0 0 32px' }}>
         Страница не смогла загрузиться. Мы уже знаем об этой ошибке — попробуйте обновить страницу.
       </p>
       <button

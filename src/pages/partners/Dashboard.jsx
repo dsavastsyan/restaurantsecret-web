@@ -709,7 +709,7 @@ export default function PartnersDashboard() {
         <header className="partners-onboard__bar">
           <span className="partners-onboard__brand">
             <img src="/assets/logo-64.png" width="40" height="40" alt="" aria-hidden="true" />
-            RestaurantSecret
+            AnyEat
           </span>
           <div className="partners-onboard__bar-right">
             <RestaurantPicker

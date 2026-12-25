@@ -167,9 +167,9 @@ export default function PartnerShell() {
     <div className="partners">
       {!isDashboardPage && (
         <header className="partners__header">
-          <div className="partners__brand" aria-label="RestaurantSecret">
+          <div className="partners__brand" aria-label="AnyEat">
             <img className="partners__brand-logo" src="/assets/logo-64.png" width="40" height="40" alt="" aria-hidden="true" />
-            <span className="partners__brand-name">RestaurantSecret</span>
+            <span className="partners__brand-name">AnyEat</span>
             <span className="partners__brand-sub">Кабинет ресторана</span>
           </div>
           <div className="partners__header-right">

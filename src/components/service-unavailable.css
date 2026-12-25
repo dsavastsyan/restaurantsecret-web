@@ -4,8 +4,8 @@
   padding: 22px;
   border: 1px solid #eadfce;
   border-radius: 18px;
-  background: rgba(255, 251, 244, 0.82);
-  color: #3d342b;
+  background: rgba(255, 248, 243, 0.82);
+  color: #2b1d18;
   text-align: center;
 }
 
@@ -19,16 +19,16 @@
 }
 
 .service-unavailable__text {
-  color: #6b6259;
+  color: #6a5047;
 }
 
 .service-unavailable__button {
   justify-self: center;
   min-height: 40px;
   padding: 8px 18px;
-  border: 1px solid #66823f;
+  border: 1px solid #5f6e49;
   border-radius: 999px;
-  background: #66823f;
+  background: #5f6e49;
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -36,6 +36,6 @@
 }
 
 .service-unavailable__button:hover {
-  background: #54702f;
-  border-color: #54702f;
+  background: #3f4a31;
+  border-color: #3f4a31;
 }

@@ -283,7 +283,7 @@ export default function AppShell() {
   // Broader than the modal's own auto-trigger pages — the banner is meant to
   // be a persistent presence on every key page, including the account area.
   const isAnyEatBannerEligible =
-    isLanding || isRestaurantsCatalogPage || isSearchPage || isRestaurantMenuPage || isAccountPage
+    isLanding || isRestaurantsCatalogPage || isSearchPage || isRestaurantMenuPage
 
   // Idle guard for QR-scanned menu access: any interaction resets the clock,
   // and 15 minutes of inactivity revokes the temporary pass and, if the user
@@ -346,7 +346,7 @@ export default function AppShell() {
 
   return (
     <div className={`min-h-screen flex flex-col app-theme app-theme--day${isSearchPage ? ' app-theme--search' : ''}`}>
-      <Suspense fallback={null}><AnyEatLaunchBanner eligible={isAnyEatBannerEligible} /></Suspense>
+      <Suspense fallback={null}><AnyEatLaunchBanner eligible={isAnyEatBannerEligible || isAccountPage} /></Suspense>
       {/* Страница тарифов показывает то же крупнее блоком в карточке месяца, полоса там не нужна. */}
       {isAnyEatBannerEligible && <Suspense fallback={null}><PriceDeadlineStrip /></Suspense>}
       <Suspense fallback={null}><AnyEatLaunchModal /></Suspense>

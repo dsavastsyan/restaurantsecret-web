@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from "react";
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import HomeIcon from "@/components/HomeIcon";
+import AnyEatLogo from "@/components/AnyEatLogo";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { apiGet, apiPostAuth, isUnauthorizedError } from "@/lib/api";
 import { useAuth } from "@/store/auth";
+import "./cabinet.css";
 
 export type Sub = {
   plan: string;
@@ -112,32 +113,10 @@ export default function AccountLayout() {
 
 
   const sub = me?.user?.subscription || null;
-  const hasPremium = Boolean(sub && sub.status !== "none" && !sub.expired);
-  const hasSubscriptionHistory = Boolean(sub && sub.status !== "none");
-  const showPremiumUpsell = !loading && Boolean(me?.user) && !hasPremium;
-  const isAccountRoot = location.pathname === "/account";
-  const isProfileSection = isAccountRoot || location.pathname === "/account/profile";
-  const isStatisticsPage = location.pathname.startsWith("/account/statistics");
 
-  const navItems = [
-    { to: "/account", label: "Профиль", end: true },
-    { to: "/account/subscription", label: hasSubscriptionHistory ? "Управлять подпиской" : "Оформить подписку" },
-    { to: "/account/payment-methods", label: "Способы оплаты" },
-    { to: "/account/goals", label: "Мои цели" },
-    { to: "/account/statistics", label: "Дневник питания" },
-    { to: "/account/favorites", label: "Избранное" },
-  ];
-  const mobileTopNavItems = [
-    { to: "/account/subscription", label: "Управлять подпиской" },
-    { to: "/account/payment-methods", label: "Способы оплаты" },
-  ];
-  const mobileTabItems = [
-    { to: "/catalog", label: "Поиск", icon: "search" },
-    { to: "/account/goals", label: "Мои цели", icon: "goals" },
-    { to: "/account/statistics", label: "Дневник", icon: "diary" },
-    { to: "/account/favorites", label: "Избранное", icon: "favorites" },
-    { to: "/account", label: "Профиль", icon: "profile", end: true },
-  ];
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const daysLeft = useMemo(() => {
     if (!sub?.expires_at) return null;
@@ -163,178 +142,34 @@ export default function AccountLayout() {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
+  // Главный экран кабинета рисуется сам, остальные страницы (подписка, карты, история) открываются окном поверх него.
+  const isHome = location.pathname.replace(/\/$/, "") === "/account";
+
   return (
-    <div className={`account${isStatisticsPage ? " account--statistics" : ""}`}>
-      <div className="account__inner">
-        <div className="account__layout">
-          <aside className="account__sidebar">
-            <Link className="account-brand" to="/" aria-label="На главную страницу RestSecret">
-              <HomeIcon className="account-brand__home" />
-              <div className="account-brand__copy">
-                <span className="account-brand__name">RestSecret</span>
-                <span className="account-brand__tagline">
-                  <span className="account-brand__tagline-line">Ешь вкусно -</span>
-                  <span className="account-brand__tagline-line">выбирай осознанно</span>
-                </span>
-              </div>
-            </Link>
+    <div className="cab">
+      <header className="cab-header">
+        <Link to="/" aria-label="На главную страницу AnyEat" className="cab-header__brand">
+          <AnyEatLogo />
+        </Link>
+        <nav className="cab-header__links">
+          <Link to="/catalog">Рестораны</Link>
+          <button type="button" onClick={handleOpenLogoutModal}>Выйти</button>
+        </nav>
+      </header>
 
-            <nav className="account-nav" aria-label="Навигация по личному кабинету">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `account-nav__link${isActive ? " account-nav__link--active" : ""}`
-                  }
-                >
-                  <AccountNavIcon label={item.label} />
-                  <span className="account-nav__label">{item.label}</span>
-                  {item.badge ? <span className="account-nav__badge">{item.badge}</span> : null}
-                </NavLink>
-              ))}
-            </nav>
-
-            {showPremiumUpsell && (
-              <div className="account-premium-card">
-                <span className="account-premium-card__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="m3.5 9 3.8 2.7L12 4l4.7 7.7L20.5 9l-2 9.5h-13L3.5 9Z" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M6.5 21h11" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <div className="account-premium-card__copy">
-                  <strong>RestSecret Премиум</strong>
-                  <span>Больше возможностей<br />для осознанного выбора</span>
-                </div>
-                <NavLink className="account-premium-card__link" to="/account/subscription">
-                  <span>Узнать больше</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </NavLink>
-              </div>
-            )}
-          </aside>
-
-          <div className="account__main">
-            <header className="account__header">
-              <div className="account__header-desktop">
-                {isProfileSection && (
-                  <div className="account__title-row">
-                    <h1 className="account__title">Личный кабинет</h1>
-                    {hasPremium && (
-                      <span className="account-premium-crown" tabIndex={0} aria-label="Премиум пользователь">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-                          <path d="m3.5 9 3.8 2.7L12 4l4.7 7.7L20.5 9l-2 9.5h-13L3.5 9Z" strokeLinecap="round" strokeLinejoin="round" />
-                          <path d="M6.5 21h11" strokeLinecap="round" />
-                        </svg>
-                        <span className="account-premium-crown__tooltip" role="tooltip">Премиум пользователь</span>
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="account__header-mobile">
-                {isAccountRoot ? (
-                  <Link className="account-mobile-brand" to="/" aria-label="На главную страницу RestSecret">
-                    <HomeIcon className="account-mobile-brand__home" />
-                    <span className="account-mobile-brand__name">RestSecret</span>
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="account__mobile-back"
-                    onClick={() => navigate("/account")}
-                    aria-label="Назад в личный кабинет"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span>Назад в личный кабинет</span>
-                  </button>
-                )}
-                <div className="account__mobile-controls">
-                  <button
-                    type="button"
-                    className="account-logout-btn account-logout-btn--mobile"
-                    onClick={handleOpenLogoutModal}
-                    title="Выйти"
-                    aria-label="Выйти"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div className="account__header-actions">
-                <button
-                  type="button"
-                  className="account-logout-btn"
-                  onClick={handleOpenLogoutModal}
-                  title="Выйти"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span className="account-logout-btn__label">Выйти</span>
-                </button>
-              </div>
-            </header>
-
-            {isAccountRoot && (
-              <div className="account-mobile-dashboard" aria-label="Личный кабинет">
-                <h1 className="account-mobile-dashboard__title">Личный кабинет</h1>
-
-                <nav className="account-mobile-nav" aria-label="Навигация по личному кабинету">
-                  {mobileTopNavItems.map((item) => (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      className={({ isActive }) =>
-                        `account-mobile-nav__link${isActive ? " account-mobile-nav__link--active" : ""}`
-                      }
-                    >
-                      <span className="account-mobile-nav__icon" aria-hidden="true">
-                        <AccountNavIcon label={item.label} />
-                      </span>
-                      <span className="account-mobile-nav__label">{item.label}</span>
-                    </NavLink>
-                  ))}
-                </nav>
-
-                {showPremiumUpsell && (
-                  <div className="account-mobile-premium">
-                    <span className="account-mobile-premium__icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                        <path d="m3.5 9 3.8 2.7L12 4l4.7 7.7L20.5 9l-2 9.5h-13L3.5 9Z" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M6.5 21h11" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                    <div className="account-mobile-premium__copy">
-                      <strong>RestSecret Премиум</strong>
-                      <span>Больше возможностей<br />для осознанного выбора</span>
-                    </div>
-                    <NavLink className="account-mobile-premium__link" to="/account/subscription">
-                      <span>Узнать больше</span>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </NavLink>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="account__content">
-              <Outlet context={outletContext} />
-            </div>
+      {isHome ? (
+        <Outlet context={outletContext} />
+      ) : (
+        <div className="cab-window account">
+          <div className="cab-window__bar">
+            <span className="cab-window__badge">Premium</span>
+            <Link to="/account" className="cab-window__close">Закрыть</Link>
+          </div>
+          <div className="account__content">
+            <Outlet context={outletContext} />
           </div>
         </div>
-      </div>
+      )}
 
       {isLogoutModalOpen && (
         <div
@@ -373,121 +208,6 @@ export default function AccountLayout() {
         </div>
       )}
 
-      <nav className="account-mobile-tabbar" aria-label="Основная навигация">
-        {mobileTabItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) =>
-              `account-mobile-tabbar__link${isActive ? " account-mobile-tabbar__link--active" : ""}`
-            }
-          >
-            <AccountTabIcon icon={item.icon} />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
     </div>
-  );
-}
-
-function AccountNavIcon({ label }: { label: string }) {
-  if (label === "Профиль") {
-    return (
-      <svg className="account-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <circle cx="12" cy="8" r="3.4" />
-        <path d="M5 20c1.35-3.6 3.7-5.4 7-5.4s5.65 1.8 7 5.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (label.includes("подписк")) {
-    return (
-      <svg className="account-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="4" y="6" width="16" height="14" rx="2" />
-        <path d="M8 4v4M16 4v4M4 11h16M8 15h4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (label === "Способы оплаты") {
-    return (
-      <svg className="account-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="3.5" y="6.5" width="17" height="11" rx="2" />
-        <path d="M3.5 10h17M7 14h4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (label === "Мои цели") {
-    return (
-      <svg className="account-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M4 17.5 8.2 13l3.1 3.2 5.2-7.4 3.5 4.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="m15.8 8.8 2.7-.5.5 2.7" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  if (label === "Дневник питания") {
-    return (
-      <svg className="account-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="5" y="4" width="14" height="16" rx="2" />
-        <path d="M9 4v3M15 4v3M9 12h6M9 16h4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (label === "Избранное") {
-    return (
-      <svg className="account-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M12 20s-7-4.3-8.4-9.1C2.7 7.6 4.7 5 7.6 5c1.8 0 3.2.9 4.4 2.4C13.2 5.9 14.6 5 16.4 5c2.9 0 4.9 2.6 4 5.9C19 15.7 12 20 12 20Z" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="account-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="9" cy="8" r="3" />
-      <circle cx="17" cy="10" r="2.2" />
-      <path d="M3.5 19c1.1-3 3-4.5 5.5-4.5s4.4 1.5 5.5 4.5" strokeLinecap="round" />
-      <path d="M14.8 18.4c.7-1.8 1.9-2.7 3.5-2.7 1.3 0 2.3.5 3.2 1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function AccountTabIcon({ icon }: { icon: string }) {
-  if (icon === "search") {
-    return (
-      <svg className="account-mobile-tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <circle cx="11" cy="11" r="7" />
-        <path d="m16.5 16.5 4 4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (icon === "goals") {
-    return (
-      <svg className="account-mobile-tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <rect x="6" y="4" width="12" height="16" rx="2" />
-        <path d="M9 9h6M9 13h6M9 17h3" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (icon === "diary") {
-    return (
-      <svg className="account-mobile-tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <path d="M4 14h16" strokeLinecap="round" />
-        <path d="M7 14a5 5 0 0 1 10 0" />
-        <path d="M12 6V4" strokeLinecap="round" />
-        <path d="M5 18h14" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (icon === "favorites") {
-    return (
-      <svg className="account-mobile-tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <path d="M12 20s-7-4.3-8.4-9.1C2.7 7.6 4.7 5 7.6 5c1.8 0 3.2.9 4.4 2.4C13.2 5.9 14.6 5 16.4 5c2.9 0 4.9 2.6 4 5.9C19 15.7 12 20 12 20Z" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="account-mobile-tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-      <circle cx="12" cy="8" r="3.4" />
-      <path d="M5 20c1.35-3.6 3.7-5.4 7-5.4s5.65 1.8 7 5.4" strokeLinecap="round" />
-    </svg>
   );
 }

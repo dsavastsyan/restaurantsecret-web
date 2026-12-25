@@ -1,8 +1,8 @@
 # Юридические документы
 
-- [Согласие RestaurantSecret и AnyEat от 29.11.2026](pdn-consent-2026-11-29.md) — исходный текст текущего PDF. [Редакция от 24.10.2026](pdn-consent-2026-10-24.md) сохранена в архиве.
+- Текущая редакция согласия — от 25.12.2026: владелец передал готовый PDF, он опубликован без изменений (исходного .md нет). [29.11.2026](pdn-consent-2026-11-29.md) и [24.10.2026](pdn-consent-2026-10-24.md) — архив.
 - Текущая политика выбирается в `src/pages/Privacy.jsx`, архив регистрируется в `src/pages/legal-versions/registry.js`. Прямые HTML-входы для текущей и архивных политик перечислены в `scripts/generate-spa-entrypoints.js`.
-- Текущий PDF: `/legal/pdn-consent.pdf`; датированная копия: `/legal/versions/pdn-consent-2026-11-29.pdf`. Редакция от 24 октября: `/legal/versions/pdn-consent-2026-10-24.pdf`.
+- Текущий PDF: `/legal/pdn-consent.pdf`; датированная копия: `/legal/versions/pdn-consent-2026-12-25.pdf`. Прежние редакции: `/legal/versions/pdn-consent-2026-11-29.pdf`, `/legal/versions/pdn-consent-2026-10-24.pdf`.
 - Предыдущий PDF сохранён побайтно: `/legal/archive/pdn-consent-before-2026-10-24.pdf`. У него не было даты собственной редакции; дата политики внутри него не используется как дата публикации согласия.
 - Ссылки на архив доступны на `/privacy#legal-archive`. Старые snapshots и архивные PDF не изменяются.
 

@@ -65,7 +65,7 @@ export default function GuestEntryButton({ className }: Props) {
                 <img className="rs-entry__logo" src="/assets/anyeat-icon-120.png" width="48" height="48" alt="" />
               </div>
               <h2 className="rs-entry__title" id="rs-entry-title">
-                Откройте RestaurantSecret и AnyEat
+                Откройте AnyEat
               </h2>
               <p className="rs-entry__text">3 дня бесплатно: весь каталог и дневник</p>
               <Link

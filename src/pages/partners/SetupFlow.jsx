@@ -166,9 +166,9 @@ function SetupSidebar({ onRestaurantChange, onStepSelect, restaurant, restaurant
   return (
     <aside className={`partners-setup__sidebar${hasMultipleRestaurants ? ' partners-setup__sidebar--multiple' : ''}`}>
       <div>
-        <Link className="partners-setup__brand" to="/" aria-label="RestaurantSecret — на главную">
+        <Link className="partners-setup__brand" to="/" aria-label="AnyEat — на главную">
           <img src="/assets/logo-64.png" width="42" height="42" alt="" aria-hidden="true" />
-          <span>RestaurantSecret</span>
+          <span>AnyEat</span>
         </Link>
         <p className="partners-setup__cabinet-label">Партнёрский кабинет</p>
         <RestaurantSwitcher
@@ -484,7 +484,7 @@ function UploadStep({
         <span className="partners-setup__template-icon"><Icon name="calculator" size={29} /></span>
         <span>
           <strong>Рекомендуем использовать шаблон Excel</strong>
-          <small>Меню принимается только в шаблоне RestaurantSecret без переименования колонок.</small>
+          <small>Меню принимается только в шаблоне AnyEat без переименования колонок.</small>
         </span>
         <a href={restaurantPortalApi.templateDownloadUrl()} download>
           <Icon name="download" size={23} />
@@ -786,15 +786,15 @@ function DishPhotoExample() {
             <stop offset="1" stopColor="#d8d0be" />
           </linearGradient>
           <radialGradient id="plate" cx=".45" cy=".4" r=".62">
-            <stop offset=".68" stopColor="#fffdf7" />
+            <stop offset=".68" stopColor="#fff8f3" />
             <stop offset=".72" stopColor="#d8d4cb" />
-            <stop offset=".79" stopColor="#f8f5ec" />
+            <stop offset=".79" stopColor="#fff8f3" />
             <stop offset="1" stopColor="#c9c1b3" />
           </radialGradient>
         </defs>
         <rect width="136" height="104" rx="12" fill="url(#table)" />
         <circle cx="68" cy="52" r="44" fill="url(#plate)" />
-        <g fill="#4fae78">
+        <g fill="#5f6e49">
           <ellipse cx="47" cy="43" rx="15" ry="9" transform="rotate(-24 47 43)" />
           <ellipse cx="77" cy="34" rx="17" ry="9" transform="rotate(18 77 34)" />
           <ellipse cx="84" cy="61" rx="17" ry="10" transform="rotate(-21 84 61)" />

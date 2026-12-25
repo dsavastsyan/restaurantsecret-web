@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { APP_SCREENS, appUrlForDevice } from "./appScreens";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, apiGet, apiPost, quotePromo, redeemPromo, isUnauthorizedError, PromoQuote, attachPaymentMethod, syncTrialPayment } from "@/lib/api";
 import { paymentAttribution } from "@/lib/paymentAttribution";
@@ -251,8 +252,8 @@ export default function AccountSubscription() {
   const [canceling, setCanceling] = useState(false);
   const [resuming, setResuming] = useState(false);
   const [isCancelReasonOpen, setIsCancelReasonOpen] = useState(false);
-  // Отмена в два шага: сначала причина, потом подтверждение с датой, до которой доступ сохранится.
-  const [cancelStep, setCancelStep] = useState<"reason" | "confirm">("reason");
+  // Отмена: сначала напоминаем, что есть в приложении, потом причина и подтверждение с датой конца доступа.
+  const [cancelStep, setCancelStep] = useState<"app" | "reason" | "confirm">("app");
   const [cancelReason, setCancelReason] = useState<CancellationReason | null>(null);
   const [cancelReasonDetails, setCancelReasonDetails] = useState("");
   const resumingRef = useRef(false);
@@ -573,7 +574,7 @@ export default function AccountSubscription() {
       : isPaymentRetryScheduled
         ? "Управление подпиской"
         : isNeverSubscribed
-          ? "Оформить подписку"
+          ? "Выберите тариф"
           : isActive
             ? "Моя подписка"
             : "Управление подпиской";
@@ -925,7 +926,7 @@ export default function AccountSubscription() {
     if (!accessToken || canceling) return;
     setCancelReason(null);
     setCancelReasonDetails("");
-    setCancelStep("reason");
+    setCancelStep("app");
     setIsCancelReasonOpen(true);
     analytics.track("subscription_cancel_reason_opened", {
       plan: statusData?.plan || "unknown",
@@ -1199,9 +1200,6 @@ export default function AccountSubscription() {
         <h2 id="account-subscription-heading" className="account-panel-v2__title">
           {pageTitle}
         </h2>
-        {isNeverSubscribed && (
-          <p className="account-panel-v2__subtitle">Выберите подходящий тариф</p>
-        )}
         {showRenewCheckout && (
           <p className="account-panel-v2__subtitle">Выберите месячный или годовой тариф</p>
         )}
@@ -1271,17 +1269,17 @@ export default function AccountSubscription() {
 
                 <div className="account-subscription-v2__annual-visual" aria-hidden="true">
                   <svg viewBox="0 0 180 150" fill="none">
-                    <path d="M114 35c22 3 39 21 39 45 0 29-25 51-58 51-34 0-61-21-61-49 0-26 22-47 51-48 7-11 21-18 29 1Z" fill="#eef1df" />
-                    <path d="M68 42h58a8 8 0 0 1 8 8v55a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" fill="#fbf8ee" stroke="#d5c8ae" strokeWidth="3" />
-                    <path d="M60 58h74" stroke="#7b8d58" strokeWidth="13" />
-                    <path d="M78 34v18M100 34v18M122 34v18" stroke="#64784a" strokeWidth="8" strokeLinecap="round" />
-                    <circle cx="97" cy="86" r="22" fill="#97a86f" />
-                    <path d="m86 86 8 8 17-19" stroke="#fffdf6" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="136" cy="105" r="17" fill="#e0bd79" stroke="#fff8e8" strokeWidth="5" />
-                    <path d="M131 106h10M131 99h7a6 6 0 0 1 0 12h-7V96" stroke="#fff8e8" strokeWidth="4" strokeLinecap="round" />
-                    <circle cx="153" cy="91" r="14" fill="#d8ae65" stroke="#fff8e8" strokeWidth="4" />
-                    <path d="M149 92h8M149 86h5a5 5 0 0 1 0 10h-5V84" stroke="#fff8e8" strokeWidth="3" strokeLinecap="round" />
-                    <path d="M43 38c-10-12-16-23-16-23M39 48c-14-4-25-9-31-15M145 31c9-11 17-18 26-22M151 42c12-5 22-8 30-8" stroke="#c9d4b4" strokeWidth="4" strokeLinecap="round" />
+                    <path d="M114 35c22 3 39 21 39 45 0 29-25 51-58 51-34 0-61-21-61-49 0-26 22-47 51-48 7-11 21-18 29 1Z" fill="#f2f4ea" />
+                    <path d="M68 42h58a8 8 0 0 1 8 8v55a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" fill="#fff8f3" stroke="#d5c8ae" strokeWidth="3" />
+                    <path d="M60 58h74" stroke="#5f6e49" strokeWidth="13" />
+                    <path d="M78 34v18M100 34v18M122 34v18" stroke="#5f6e49" strokeWidth="8" strokeLinecap="round" />
+                    <circle cx="97" cy="86" r="22" fill="#5f6e49" />
+                    <path d="m86 86 8 8 17-19" stroke="#fff8f3" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="136" cy="105" r="17" fill="#e0bd79" stroke="#fff8f3" strokeWidth="5" />
+                    <path d="M131 106h10M131 99h7a6 6 0 0 1 0 12h-7V96" stroke="#fff8f3" strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="153" cy="91" r="14" fill="#d8ae65" stroke="#fff8f3" strokeWidth="4" />
+                    <path d="M149 92h8M149 86h5a5 5 0 0 1 0 10h-5V84" stroke="#fff8f3" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M43 38c-10-12-16-23-16-23M39 48c-14-4-25-9-31-15M145 31c9-11 17-18 26-22M151 42c12-5 22-8 30-8" stroke="#a8b88a" strokeWidth="4" strokeLinecap="round" />
                   </svg>
                 </div>
               </div>
@@ -1555,6 +1553,32 @@ export default function AccountSubscription() {
               </svg>
             </button>
 
+            {cancelStep === "app" ? (
+              <>
+                <div className="subscription-cancel-modal__header">
+                  <h3 id="subscription-cancel-modal-title" className="subscription-cancel-modal__title">
+                    Вы уже пробовали это?
+                  </h3>
+                  <p id="subscription-cancel-modal-description" className="subscription-cancel-modal__description">
+                    Всё это входит в вашу подписку и ждёт в приложении
+                  </p>
+                </div>
+                <ul className="cab-cancel-list">
+                  {APP_SCREENS.map((feature) => <li key={feature}>{feature}</li>)}
+                </ul>
+                <a
+                  className="cab-button cab-button--primary"
+                  href={appUrlForDevice()}
+                  onClick={() => analytics.track("cabinet_app_click", { store: "cancel_step" })}
+                >
+                  Открыть приложение
+                </a>
+                <button className="cab-cancel-anyway" type="button" onClick={() => setCancelStep("reason")}>
+                  Всё равно отменить
+                </button>
+              </>
+            ) : (
+              <>
             <div className="subscription-cancel-modal__header">
               <h3 id="subscription-cancel-modal-title" className="subscription-cancel-modal__title">
                 Жаль, что Вы уходите 😔
@@ -1647,6 +1671,8 @@ export default function AccountSubscription() {
                 </button>
               )}
             </div>
+              </>
+            )}
           </div>
         </div>
       )}

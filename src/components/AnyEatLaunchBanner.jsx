@@ -8,9 +8,8 @@ import { taggedStoreUrl } from '@/lib/appLinks.js'
 import { ANYEAT_SITE_URL, APP_STORE_URL, RUSTORE_URL } from '@/components/AnyEatLaunchModal'
 import './AnyEatLaunchBanner.css'
 
-// v2: the banner changed from "coming soon" to the beta announcement, so
-// visitors who closed the old one should see the new one.
-const DISMISS_KEY = 'rs_anyeat_banner_dismissed_v2'
+// v3: новый текст о переезде, поэтому закрывшие прежнюю плашку увидят эту.
+const DISMISS_KEY = 'rs_anyeat_banner_dismissed_v3'
 const DISMISS_DAYS = 10
 const DISMISS_MS = DISMISS_DAYS * 24 * 60 * 60 * 1000
 const YANDEX_METRIKA_COUNTER_ID = 108992733
@@ -59,23 +58,9 @@ function getCtaUrl(isIos) {
 const IS_IOS = detectIos()
 const CTA_URL = getCtaUrl(IS_IOS)
 
-// Text depends on the platform and on whether the visitor has an active
-// subscription (their subscription is moving to the app). Desktop gets the
-// non-iOS wording.
-const COPY = {
-  active: {
-    text: IS_IOS
-      ? 'Ваша подписка переезжает в приложение. Уже в App Store.'
-      : 'Ваша подписка переезжает в приложение. Установите первыми.',
-    cta: 'Скачать',
-  },
-  default: {
-    text: IS_IOS
-      ? 'Приложение уже доступно в App Store'
-      : 'Приложение уже доступно к установке',
-    cta: 'Скачать',
-  },
-}
+// Один текст для всех: сайт переезжает в приложение, подписка остаётся той же.
+const BANNER_TEXT =
+  'RestaurantSecret теперь AnyEat. Подписка с сайта действует и в приложении'
 
 export default function AnyEatLaunchBanner({ eligible = false }) {
   const token = useAuth((state) => state.accessToken)
@@ -113,8 +98,6 @@ export default function AnyEatLaunchBanner({ eligible = false }) {
 
   if (!visible) return null
 
-  const copy = COPY[segment]
-
   const handleDismiss = () => {
     writeDismissedAt()
     setDismissedAt(Date.now())
@@ -131,7 +114,7 @@ export default function AnyEatLaunchBanner({ eligible = false }) {
     <div className="rs-anyeat-banner" role="note">
       <div className="rs-anyeat-banner__inner">
         <Rocket size={22} className="rs-anyeat-banner__icon" aria-hidden="true" />
-        <span className="rs-anyeat-banner__text">{copy.text}</span>
+        <span className="rs-anyeat-banner__text">{BANNER_TEXT}</span>
         <a
           className="rs-anyeat-banner__cta"
           href={CTA_URL}
@@ -139,7 +122,7 @@ export default function AnyEatLaunchBanner({ eligible = false }) {
           rel="noopener noreferrer"
           onClick={handleCtaClick}
         >
-          {copy.cta}
+          Скачать
         </a>
         <button
           type="button"

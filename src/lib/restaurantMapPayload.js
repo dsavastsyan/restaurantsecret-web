@@ -1,4 +1,4 @@
-// The map endpoint's compact format (`format=compact`, see RestaurantSecret
+// The map endpoint's compact format (`format=compact`, see AnyEat
 // functions/routes/restaurants.js buildCompactMapPayload) sends each restaurant
 // and metro station once and every point as a fixed-order array of indexes into
 // them — ~5x smaller than repeating a chain's fields on each of its branches.

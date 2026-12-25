@@ -20,7 +20,7 @@ const CARDS = [
 
 export default function SuggestKbju() {
   useMeta({
-    title: `${copy.page_title} — RestaurantSecret`,
+    title: `${copy.page_title} — AnyEat`,
     description: copy.page_lead,
     canonical: 'https://restaurantsecret.ru/suggest-kbju/',
   })

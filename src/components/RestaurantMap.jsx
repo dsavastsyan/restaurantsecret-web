@@ -620,7 +620,7 @@ export default function RestaurantMap({
         }
 
         .restaurant-map-container.is-night {
-          background: #10141b;
+          background: #2b1d18;
           border-color: rgba(148, 163, 184, 0.24);
         }
 
@@ -658,8 +658,8 @@ export default function RestaurantMap({
 
         .map-expand-btn {
           border: 1px solid rgba(255, 255, 255, 0.72);
-          background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.68) 100%);
-          color: #0f172a;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 248, 243, 0.68) 100%);
+          color: #2b1d18;
           border-radius: 10px;
           font-size: 13px;
           font-weight: 700;
@@ -672,7 +672,7 @@ export default function RestaurantMap({
         }
 
         .map-expand-btn:hover {
-          background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.78) 100%);
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 248, 243, 0.78) 100%);
           border-color: rgba(255, 255, 255, 0.84);
           transform: translateY(-1px);
         }
@@ -682,11 +682,11 @@ export default function RestaurantMap({
           top: 12px;
           right: 12px;
           z-index: 80;
-          box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+          box-shadow: 0 8px 22px rgba(43, 29, 24, 0.18);
         }
 
         .restaurant-map-container.is-night .map-expand-btn {
-          background: rgba(71, 85, 105, 0.42);
+          background: rgba(106, 80, 71, 0.42);
           border-color: rgba(148, 163, 184, 0.45);
           color: #e2e8f0;
         }
@@ -723,7 +723,7 @@ export default function RestaurantMap({
           border-radius: 10px;
           border: 1px solid rgba(148, 163, 184, 0.35);
           background: rgba(255, 255, 255, 0.92);
-          color: #0f172a;
+          color: #2b1d18;
           font-size: 24px;
           line-height: 1;
           cursor: pointer;
@@ -756,10 +756,10 @@ export default function RestaurantMap({
           min-height: 40px;
           padding: 8px 12px;
           border-radius: 12px;
-          border: 1px solid rgba(15, 23, 42, 0.12);
+          border: 1px solid rgba(43, 29, 24, 0.12);
           background: rgba(255, 255, 255, 0.88);
           box-shadow: 0 6px 16px rgba(148, 163, 184, 0.18);
-          color: #0f172a;
+          color: #2b1d18;
           font-size: 13px;
           font-weight: 600;
           line-height: 1.2;
@@ -769,20 +769,20 @@ export default function RestaurantMap({
         .map-fastfood-filter input {
           width: 16px;
           height: 16px;
-          accent-color: #2f8f5b;
+          accent-color: #5f6e49;
           margin: 0;
           flex-shrink: 0;
         }
 
         .restaurant-map-container.is-night .map-fastfood-filter {
-          background: rgba(30, 41, 59, 0.84);
+          background: rgba(43, 29, 24, 0.84);
           border-color: rgba(148, 163, 184, 0.38);
           color: #dbe7f8;
           box-shadow: 0 8px 20px rgba(2, 6, 23, 0.32);
         }
 
         .badge {
-          background: var(--brand, #2f8f5b);
+          background: var(--brand, #5f6e49);
           color: #fff;
           padding: 3px 8px;
           border-radius: 8px;
@@ -829,8 +829,8 @@ export default function RestaurantMap({
           right: 12px;
           z-index: 79;
           border: 1px solid rgba(255, 255, 255, 0.72);
-          background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.68) 100%);
-          color: #0f172a;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 248, 243, 0.68) 100%);
+          color: #2b1d18;
           border-radius: 10px;
           font-size: 11px;
           font-weight: 600;
@@ -843,7 +843,7 @@ export default function RestaurantMap({
         }
 
         .show-city-btn:hover {
-          background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.78) 100%);
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 248, 243, 0.78) 100%);
           border-color: rgba(255, 255, 255, 0.84);
           transform: translateY(-1px);
         }
@@ -853,12 +853,12 @@ export default function RestaurantMap({
         }
 
         .restaurant-map-container.is-night .map-overlay {
-          background: rgba(8, 16, 30, 0.58);
+          background: rgba(43, 29, 24, 0.58);
           color: #dbe7f8;
         }
 
         .restaurant-map-container.is-night .show-city-btn {
-          background: rgba(71, 85, 105, 0.42);
+          background: rgba(106, 80, 71, 0.42);
           border-color: rgba(148, 163, 184, 0.45);
           color: #e2e8f0;
         }
@@ -880,7 +880,7 @@ export default function RestaurantMap({
         }
 
         .popup-link {
-          color: var(--brand, #2f8f5b);
+          color: var(--brand, #5f6e49);
           font-weight: 600;
           text-decoration: none;
           display: inline-flex;
@@ -898,7 +898,7 @@ export default function RestaurantMap({
           display: inline-flex;
           width: 18px;
           height: 18px;
-          color: #4d463e;
+          color: #6a5047;
         }
 
         .popup-web svg {
@@ -920,7 +920,7 @@ export default function RestaurantMap({
           stroke: #fff;
           stroke-width: 1.65;
           stroke-linejoin: round;
-          filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.36));
+          filter: drop-shadow(0 2px 3px rgba(43, 29, 24, 0.36));
         }
 
         .restaurant-map-container.is-fullscreen {
@@ -938,12 +938,12 @@ export default function RestaurantMap({
         }
 
         .restaurant-map-container.is-night .fullscreen-topbar {
-          background: rgba(15, 23, 42, 0.9);
+          background: rgba(43, 29, 24, 0.9);
           border-bottom-color: rgba(148, 163, 184, 0.3);
         }
 
         .restaurant-map-container.is-night .map-close-btn {
-          background: rgba(71, 85, 105, 0.42);
+          background: rgba(106, 80, 71, 0.42);
           border-color: rgba(148, 163, 184, 0.45);
           color: #e2e8f0;
         }
