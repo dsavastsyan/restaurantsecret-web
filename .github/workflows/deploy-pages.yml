@@ -70,7 +70,10 @@ jobs:
         with:
           path: .cache/menu-cache.json.gz
           key: seo-menus-${{ hashFiles('scripts/generate-sitemap.js', 'scripts/menu-cache.js', 'scripts/sitemap-state.js', 'src/lib/plainMenu.js') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: seo-menus-${{ hashFiles('scripts/generate-sitemap.js', 'scripts/menu-cache.js', 'scripts/sitemap-state.js', 'src/lib/plainMenu.js') }}-
+          # 26.12.2026: вторая строка - меню прошлой сборки (в генераторе менялись только шрифты)
+          restore-keys: |
+            seo-menus-${{ hashFiles('scripts/generate-sitemap.js', 'scripts/menu-cache.js', 'scripts/sitemap-state.js', 'src/lib/plainMenu.js') }}-
+            seo-menus-d802dfee92bf08548cb9c361c05c611065f6feead2b58346f0d3f7642bf9b1ed-
 
       - name: Build
         run: npm run build

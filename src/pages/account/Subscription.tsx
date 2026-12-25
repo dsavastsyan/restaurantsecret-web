@@ -14,6 +14,7 @@ import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
 import { analytics } from "@/services/analytics";
 import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialDeclined } from "@/lib/subscriptionFeedback";
 import { openTrialStarted } from "@/lib/trialStarted";
+import { visitorDevice } from "@/lib/appLinks.js";
 import ServiceUnavailable from "@/components/ServiceUnavailable.jsx";
 import { isServiceUnavailableError } from "@/lib/serviceUnavailable.js";
 import {
@@ -362,7 +363,8 @@ export default function AccountSubscription() {
 
     const latest = latestStatusRef.current;
 
-    if (latest?.is_trial && latest?.auto_renewal_enabled) {
+    // На телефоне после любой оплаты предлагаем приложение, на компьютере окно только для пробного периода.
+    if ((latest?.is_trial && latest?.auto_renewal_enabled) || visitorDevice() !== "desktop") {
       // Пробный с картой: окно «Пробный период начался» с переходом в приложение.
       openTrialStarted({ returnTo });
     } else {
