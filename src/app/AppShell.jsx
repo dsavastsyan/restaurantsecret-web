@@ -281,8 +281,7 @@ export default function AppShell() {
   const isChainHubPage = /^\/restaurants\/[^/]+\/?$/.test(normalizedPath)
   const isSearchPage = normalizedPath === '/search' || normalizedPath === '/app/search'
   // Broader than the modal's own auto-trigger pages — the banner is meant to
-  // be a persistent presence on every key page. Не в кабинете: там приложение
-  // и так занимает весь экран.
+  // be a persistent presence on every key page, including the account area.
   const isAnyEatBannerEligible =
     isLanding || isRestaurantsCatalogPage || isSearchPage || isRestaurantMenuPage
 
@@ -347,7 +346,7 @@ export default function AppShell() {
 
   return (
     <div className={`min-h-screen flex flex-col app-theme app-theme--day${isSearchPage ? ' app-theme--search' : ''}`}>
-      <Suspense fallback={null}><AnyEatLaunchBanner eligible={isAnyEatBannerEligible} /></Suspense>
+      <Suspense fallback={null}><AnyEatLaunchBanner eligible={isAnyEatBannerEligible || isAccountPage} /></Suspense>
       {/* Страница тарифов показывает то же крупнее блоком в карточке месяца, полоса там не нужна. */}
       {isAnyEatBannerEligible && <Suspense fallback={null}><PriceDeadlineStrip /></Suspense>}
       <Suspense fallback={null}><AnyEatLaunchModal /></Suspense>
