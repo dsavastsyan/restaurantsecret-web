@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { fetchUserGoals, updateUserGoals, UserGoalData } from '@/lib/api';
 import { calculateTargets, UserStats, Gender, ActivityLevel, GoalType } from '@/lib/calculator';
 import { isGoalCalcV2Enabled } from '@/lib/featureFlags';
+import { calorieFloor } from '@/lib/goalFloor.js';
 
 type GoalsState = {
     data: UserGoalData | null;
@@ -61,7 +62,8 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
             next.is_auto_calculated = true;
             // Check if we have all validation fields
             if (next.gender && next.age && next.weight && next.height && next.activity_level && next.goal_type) {
-                const goalCalcV2Enabled = await isGoalCalcV2Enabled();
+                // Младше 18 и с низким ИМТ старая формула давала дефицит: им всегда новый расчёт.
+                const goalCalcV2Enabled = calorieFloor(next) !== null || await isGoalCalcV2Enabled();
                 const calculated = calculateTargets({
                     gender: next.gender as Gender,
                     age: next.age,
@@ -115,7 +117,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
         if (!current) return; // Recalculate needs existing data to make sense (or at least valid fields)
 
         if (current.gender && current.age && current.weight && current.height && current.activity_level && current.goal_type) {
-            const goalCalcV2Enabled = await isGoalCalcV2Enabled();
+            const goalCalcV2Enabled = calorieFloor(current) !== null || await isGoalCalcV2Enabled();
             const calculated = calculateTargets({
                 gender: current.gender as Gender,
                 age: current.age,
