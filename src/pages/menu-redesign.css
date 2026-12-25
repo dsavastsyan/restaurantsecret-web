@@ -40,9 +40,10 @@
   --rsm2-on-ink-muted: #b0a68f;
   --rsm2-on-ink: #f4efe4;
   --rsm2-accent: #5f6e49;
+  /* БЖУ как в приложении: белки - шалфей, жиры - мёд, углеводы - глина */
   --rsm2-protein: #5f6e49;
-  --rsm2-fat: #5f6e49;
-  --rsm2-carb: #5f6e49;
+  --rsm2-fat: #d49830;
+  --rsm2-carb: #a96347;
   --rsm2-fav: #5f6e49;
   --rsm2-fav-on-ink: #5f6e49;
   --rsm2-link-on-ink: #5f6e49;
