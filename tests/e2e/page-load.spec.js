@@ -114,3 +114,26 @@ test('@smoke the catalog asks for restaurants once, with the city centre', async
   expect(lists).toHaveLength(1)
   expect(lists[0]).toContain('near_lat=')
 })
+
+test('@smoke a returning visitor does not wait for feature flags before asking for the menu', async ({ page, baseURL }) => {
+  const flags = gate()
+  await setup(page, baseURL, {
+    holds: { '/mobile-config': flags.opened },
+    storage: {
+      catalog_city: 'Москва',
+      rs_feature_flags: JSON.stringify({ at: Date.now(), flags: { plain_menus: true } }),
+    },
+  })
+  const times = {}
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/mobile-config')) times.flags ??= Date.now()
+    if (request.url().includes('/restaurants/coffee-test/menu?')) times.menu ??= Date.now()
+  })
+  const menu = page.waitForRequest((request) => request.url().includes('/restaurants/coffee-test/menu?'))
+  await page.goto('/restaurants/coffee-test/menu/')
+
+  expect((await menu).url()).toContain('plain=1')
+  // Без запомненных настроек меню ушло бы только после 5 секунд ожидания сервера.
+  expect(times.menu - times.flags).toBeLessThan(4000)
+  flags.open()
+})
