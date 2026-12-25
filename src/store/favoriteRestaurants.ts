@@ -2,11 +2,6 @@ import { useSyncExternalStore } from "react";
 import { apiGet, apiPost, apiDelete } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
-const openFavoritesPage = () => {
-    if (typeof window === "undefined") return;
-    window.dispatchEvent(new CustomEvent("rs:navigate", { detail: { to: "/account/favorites" } }));
-};
-
 type FavoriteRestaurant = {
     restaurantSlug: string;
     addedAt: string;
@@ -103,12 +98,7 @@ const toggleFavorite = async (token: string, restaurantSlug: string) => {
             await apiDelete(`/api/favorites/restaurants/${restaurantSlug}`, token);
         } else {
             await apiPost("/api/favorites/restaurants", { restaurant_slug: restaurantSlug }, token);
-            toast.success("Ресторан добавлен в избранное", {
-                action: {
-                    label: "Перейти в избранное",
-                    onClick: openFavoritesPage,
-                },
-            });
+            toast.success("Ресторан добавлен в избранное");
         }
     } catch (err) {
         console.error("Failed to toggle favorite restaurant", err);
