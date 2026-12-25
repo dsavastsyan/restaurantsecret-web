@@ -2726,8 +2726,8 @@ html[data-rs-theme="night"] .navbar.navbar--guest .navbar__brand--guest {
 
 .menu-card__kcal-ring {
   --protein-color: #5f6e49;
-  --fat-color: #5f6e49;
-  --carbs-color: #5f6e49;
+  --fat-color: #d49830;
+  --carbs-color: #a96347;
   width: 66px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -2789,17 +2789,17 @@ html[data-rs-theme="night"] .navbar.navbar--guest .navbar__brand--guest {
 
 .menu-card__macro-segment--protein,
 .menu-card__macro-item--protein .menu-card__macro-dot {
-  background: #8ca16d;
+  background: #5f6e49;
 }
 
 .menu-card__macro-segment--fat,
 .menu-card__macro-item--fat .menu-card__macro-dot {
-  background: #f3a253;
+  background: #d49830;
 }
 
 .menu-card__macro-segment--carbs,
 .menu-card__macro-item--carbs .menu-card__macro-dot {
-  background: #dd755c;
+  background: #a96347;
 }
 
 .menu-card__macro-list {
@@ -12606,18 +12606,18 @@ body:has(.account--sheet-open) {
 
 .ndsMetricIcon--calories,
 .ndsMetricIcon--protein {
-  color: #5c8b43;
-  background: #eef2e7;
+  color: #5f6e49;
+  background: #e9eddd;
 }
 
 .ndsMetricIcon--fat {
-  color: #ee9b17;
-  background: #fff3d9;
+  color: #d49830;
+  background: #f8ecd2;
 }
 
 .ndsMetricIcon--carbs {
-  color: #7454a6;
-  background: #eee7f5;
+  color: #a96347;
+  background: #f4e4de;
 }
 
 .ndsRemaining {
@@ -18096,15 +18096,15 @@ html[data-rs-theme="night"] .mini-progress-bar {
 
 html[data-rs-theme="night"] .ndsMetricIcon--calories,
 html[data-rs-theme="night"] .ndsMetricIcon--protein {
-  background: rgba(94, 139, 68, 0.22);
+  background: rgba(95, 110, 73, 0.22);
 }
 
 html[data-rs-theme="night"] .ndsMetricIcon--fat {
-  background: rgba(238, 155, 23, 0.18);
+  background: rgba(212, 152, 48, 0.18);
 }
 
 html[data-rs-theme="night"] .ndsMetricIcon--carbs {
-  background: rgba(116, 84, 166, 0.22);
+  background: rgba(169, 99, 71, 0.22);
 }
 
 html[data-rs-theme="night"] .manual-entry-form {
