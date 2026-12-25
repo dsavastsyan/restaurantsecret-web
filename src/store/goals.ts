@@ -83,6 +83,9 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
         try {
             const res = await updateUserGoals(next, token);
             console.log('[Goals] Saved:', res);
+            // Сервер может подогнать свои значения, чтобы они сходились с калориями: показываем его ответ.
+            const saved = (res as { goals?: UserGoalData } | null)?.goals;
+            if (saved) set({ data: { ...next, ...saved } });
         } catch (err) {
             console.error('[Goals] Save Failed:', err);
             get().fetch(token); // rollback
@@ -98,6 +101,8 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
         try {
             const res = await updateUserGoals(next, token);
             console.log('[Goals] Targets Saved:', res);
+            const saved = (res as { goals?: UserGoalData } | null)?.goals;
+            if (saved) set({ data: { ...next, ...saved } });
         } catch (err) {
             console.error('[Goals] Targets Save Failed:', err);
             get().fetch(token);
