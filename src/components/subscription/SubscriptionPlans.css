@@ -4,10 +4,10 @@
     --rs-plan-ink: #2b1d18;
     --rs-plan-muted: #6a5047;
     --rs-plan-rule: #dfd3be;
-    --rs-plan-rule-strong: #b94741;
-    --rs-plan-green: #b94741;
-    --rs-plan-green-dark: #b94741;
-    --rs-plan-orange: #fe6258;
+    --rs-plan-rule-strong: #5f6e49;
+    --rs-plan-green: #5f6e49;
+    --rs-plan-green-dark: #5f6e49;
+    --rs-plan-orange: #5f6e49;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -57,7 +57,7 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    background: #fde4de;
+    background: #e9eddd;
     color: var(--rs-plan-green);
     font-size: 13px;
     font-weight: 900;
@@ -65,7 +65,7 @@
 
 .rsBenefitDot {
     margin-left: 18px;
-    color: #9d3532;
+    color: #3f4a31;
     font-size: 16px;
     line-height: 1;
 }
@@ -156,7 +156,7 @@
     gap: 5px;
     padding: 6px 13px;
     border-radius: 0 0 8px 8px;
-    background: linear-gradient(180deg, #fe6258 0%, #fe6258 100%);
+    background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
     color: #fff;
     font-size: 12px;
     line-height: 1;
@@ -289,8 +289,8 @@
     border: none;
     cursor: pointer;
     color: white;
-    background: linear-gradient(180deg, #b94741 0%, #b94741 100%);
-    box-shadow: 0 10px 20px rgba(185, 71, 65, 0.16);
+    background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
+    box-shadow: 0 10px 20px rgba(95, 110, 73, 0.16);
     font-size: 16px;
     font-weight: 900;
     letter-spacing: 0;
@@ -366,7 +366,7 @@ html[data-rs-theme="night"] .rsCheckoutSupport {
 }
 
 html[data-rs-theme="night"] .rsCheckoutSupport a {
-    color: #fde4de;
+    color: #e9eddd;
 }
 
 .rsPromoBox {
@@ -426,7 +426,7 @@ html[data-rs-theme="night"] .rsCheckoutSupport a {
 
 .rsPromoInput:focus-visible {
     border-color: var(--rs-plan-rule-strong);
-    box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.18);
+    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.18);
 }
 
 .rsPromoBtn {
@@ -447,8 +447,8 @@ html[data-rs-theme="night"] .rsCheckoutSupport a {
 }
 
 .rsPromoResult {
-    background: rgba(253, 228, 222, 0.5);
-    border: 1px solid rgba(185, 71, 65, 0.36);
+    background: rgba(233, 237, 221, 0.5);
+    border: 1px solid rgba(95, 110, 73, 0.36);
     border-radius: 8px;
     padding: 12px;
     display: flex;

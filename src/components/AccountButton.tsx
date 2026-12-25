@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
  * 
  * Customization:
  * - Background gradient: .account-button__inner background
- * - Icon color: .account-button__inner color (#9d3532)
+ * - Icon color: .account-button__inner color (#3f4a31)
  * - Size: Responsive (36px on mobile, 40px on desktop) via CSS
  */
 export default function AccountButton({ className = '' }: { className?: string }) {

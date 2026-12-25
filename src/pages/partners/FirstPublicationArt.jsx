@@ -18,7 +18,7 @@ function StepCard({ x, y, width, height, lines, bar = true, children }) {
       />
       <g
         transform={`translate(${cx - 14} ${y + 21}) scale(1.16)`}
-        stroke="#b94741"
+        stroke="#5f6e49"
         strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -31,7 +31,7 @@ function StepCard({ x, y, width, height, lines, bar = true, children }) {
           {line}
         </text>
       ))}
-      {bar && <rect x={cx - 22} y={y + height - 22} width="44" height="6" rx="3" fill="#b94741" />}
+      {bar && <rect x={cx - 22} y={y + height - 22} width="44" height="6" rx="3" fill="#5f6e49" />}
     </g>
   )
 }
@@ -54,7 +54,7 @@ export default function FirstPublicationArt() {
       {/* мягкое пятно фона */}
       <path
         d="M470 58C640 38 802 140 806 300c4 160-108 268-268 292-160 24-350-10-422-140C44 322 96 158 250 98c80-30 130-28 220-40Z"
-        fill="#fff0ea"
+        fill="#f2f4ea"
         opacity="0.55"
       />
 
@@ -76,86 +76,86 @@ export default function FirstPublicationArt() {
 
       {/* монитор */}
       <g>
-        <rect x="168" y="92" width="392" height="258" rx="17" fill="#FFFDF8" stroke="#9d3532" strokeWidth="2" />
-        <rect x="182" y="106" width="364" height="230" rx="9" fill="#FFFFFF" stroke="#fde4de" />
-        <path d="M268 106v230" stroke="#fff0ea" />
-        <circle cx="201" cy="130" r="10" stroke="#b94741" strokeWidth="1.8" />
+        <rect x="168" y="92" width="392" height="258" rx="17" fill="#FFFDF8" stroke="#3f4a31" strokeWidth="2" />
+        <rect x="182" y="106" width="364" height="230" rx="9" fill="#FFFFFF" stroke="#e9eddd" />
+        <path d="M268 106v230" stroke="#f2f4ea" />
+        <circle cx="201" cy="130" r="10" stroke="#5f6e49" strokeWidth="1.8" />
         {[160, 186, 212, 238].map((y) => (
           <g key={y}>
-            <rect x="192" y={y} width="13" height="13" rx="3.5" stroke="#f5a096" />
-            <rect x="214" y={y + 4} width="38" height="6" rx="3" fill="#fff0ea" />
+            <rect x="192" y={y} width="13" height="13" rx="3.5" stroke="#a8b88a" />
+            <rect x="214" y={y + 4} width="38" height="6" rx="3" fill="#f2f4ea" />
           </g>
         ))}
-        <rect x="290" y="124" width="92" height="9" rx="4.5" fill="#fff0ea" />
+        <rect x="290" y="124" width="92" height="9" rx="4.5" fill="#f2f4ea" />
         <g>
-          <rect x="506" y="118" width="26" height="26" rx="8" fill="#b94741" />
+          <rect x="506" y="118" width="26" height="26" rx="8" fill="#5f6e49" />
           <path d="M519 125v12M513 131h12" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
         </g>
         <g>
-          <rect x="290" y="150" width="196" height="18" rx="9" stroke="#fde4de" />
-          <circle cx="302" cy="159" r="4" stroke="#f5a096" />
-          <path d="m305 162 3 3" stroke="#f5a096" strokeLinecap="round" />
+          <rect x="290" y="150" width="196" height="18" rx="9" stroke="#e9eddd" />
+          <circle cx="302" cy="159" r="4" stroke="#a8b88a" />
+          <path d="m305 162 3 3" stroke="#a8b88a" strokeLinecap="round" />
         </g>
         <g>
-          <rect x="290" y="180" width="44" height="15" rx="7.5" fill="#b94741" />
-          <rect x="344" y="180" width="30" height="15" rx="7.5" stroke="#fde4de" />
-          <rect x="384" y="180" width="38" height="15" rx="7.5" stroke="#fde4de" />
-          <rect x="432" y="180" width="32" height="15" rx="7.5" stroke="#fde4de" />
+          <rect x="290" y="180" width="44" height="15" rx="7.5" fill="#5f6e49" />
+          <rect x="344" y="180" width="30" height="15" rx="7.5" stroke="#e9eddd" />
+          <rect x="384" y="180" width="38" height="15" rx="7.5" stroke="#e9eddd" />
+          <rect x="432" y="180" width="32" height="15" rx="7.5" stroke="#e9eddd" />
         </g>
         <g>
-          <rect x="290" y="208" width="100" height="62" rx="10" stroke="#fde4de" />
-          <path d="m300 254 18-16 14 8 20-22 18 8" stroke="#b94741" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="400" y="208" width="100" height="62" rx="10" stroke="#fde4de" />
-          <rect x="414" y="246" width="10" height="16" rx="3" fill="#f5a096" />
-          <rect x="430" y="236" width="10" height="26" rx="3" fill="#b94741" />
+          <rect x="290" y="208" width="100" height="62" rx="10" stroke="#e9eddd" />
+          <path d="m300 254 18-16 14 8 20-22 18 8" stroke="#5f6e49" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="400" y="208" width="100" height="62" rx="10" stroke="#e9eddd" />
+          <rect x="414" y="246" width="10" height="16" rx="3" fill="#a8b88a" />
+          <rect x="430" y="236" width="10" height="26" rx="3" fill="#5f6e49" />
           <rect x="446" y="242" width="10" height="20" rx="3" fill="#E3C68C" />
           <rect x="462" y="228" width="10" height="34" rx="3" fill="#D49830" />
         </g>
         {[284, 302, 320].map((y) => (
           <g key={y}>
-            <circle cx="297" cy={y + 4} r="5.5" stroke="#fde4de" />
-            <rect x="313" y={y} width="150" height="8" rx="4" fill="#fff0ea" />
+            <circle cx="297" cy={y + 4} r="5.5" stroke="#e9eddd" />
+            <rect x="313" y={y} width="150" height="8" rx="4" fill="#f2f4ea" />
           </g>
         ))}
-        <path d="M340 350l-8 36h64l-8-36" stroke="#9d3532" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M296 390h136" stroke="#9d3532" strokeWidth="3" strokeLinecap="round" />
+        <path d="M340 350l-8 36h64l-8-36" stroke="#3f4a31" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M296 390h136" stroke="#3f4a31" strokeWidth="3" strokeLinecap="round" />
       </g>
 
       {/* телефон */}
       <g>
-        <rect x="452" y="196" width="236" height="436" rx="34" fill="#FFFDF8" stroke="#9d3532" strokeWidth="2" />
+        <rect x="452" y="196" width="236" height="436" rx="34" fill="#FFFDF8" stroke="#3f4a31" strokeWidth="2" />
         <rect x="464" y="208" width="212" height="412" rx="26" fill="#FFFFFF" stroke="#E6E3DC" />
-        <rect x="536" y="216" width="68" height="9" rx="4.5" fill="#fff0ea" />
+        <rect x="536" y="216" width="68" height="9" rx="4.5" fill="#f2f4ea" />
         <g stroke="#8A9184" strokeWidth="1.8" strokeLinecap="round">
           <path d="M482 244h22M482 250h22M482 256h16" />
         </g>
         <path
           d="M652 244c-3-4-9-4-11 1-2-5-8-5-11-1-3 5 2 10 11 15 9-5 14-10 11-15Z"
-          stroke="#b94741"
+          stroke="#5f6e49"
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
         <g>
-          <rect x="482" y="272" width="176" height="22" rx="11" stroke="#fde4de" />
-          <circle cx="496" cy="283" r="4.5" stroke="#f5a096" />
-          <path d="m499 286 3 3" stroke="#f5a096" strokeLinecap="round" />
+          <rect x="482" y="272" width="176" height="22" rx="11" stroke="#e9eddd" />
+          <circle cx="496" cy="283" r="4.5" stroke="#a8b88a" />
+          <path d="m499 286 3 3" stroke="#a8b88a" strokeLinecap="round" />
         </g>
         <g>
-          <rect x="482" y="306" width="46" height="17" rx="8.5" fill="#b94741" />
-          <rect x="536" y="306" width="34" height="17" rx="8.5" stroke="#fde4de" />
-          <rect x="578" y="306" width="40" height="17" rx="8.5" stroke="#fde4de" />
-          <rect x="626" y="306" width="32" height="17" rx="8.5" stroke="#fde4de" />
+          <rect x="482" y="306" width="46" height="17" rx="8.5" fill="#5f6e49" />
+          <rect x="536" y="306" width="34" height="17" rx="8.5" stroke="#e9eddd" />
+          <rect x="578" y="306" width="40" height="17" rx="8.5" stroke="#e9eddd" />
+          <rect x="626" y="306" width="32" height="17" rx="8.5" stroke="#e9eddd" />
         </g>
         {[340, 436, 532].map((y) => (
           <g key={y}>
-            <rect x="482" y={y} width="176" height="80" rx="14" stroke="#fde4de" />
-            <rect x="494" y={y + 14} width="52" height="52" rx="10" stroke="#fde4de" />
-            <circle cx="508" cy={y + 30} r="4" stroke="#fde4de" />
-            <path d={`m498 ${y + 58} 14-16 10 12 6-6 12 12`} stroke="#fde4de" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="558" y={y + 18} width="76" height="8" rx="4" fill="#fff0ea" />
-            <path d={`M558 ${y + 44}h88`} stroke="#fff0ea" strokeWidth="5" strokeLinecap="round" />
+            <rect x="482" y={y} width="176" height="80" rx="14" stroke="#e9eddd" />
+            <rect x="494" y={y + 14} width="52" height="52" rx="10" stroke="#e9eddd" />
+            <circle cx="508" cy={y + 30} r="4" stroke="#e9eddd" />
+            <path d={`m498 ${y + 58} 14-16 10 12 6-6 12 12`} stroke="#e9eddd" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="558" y={y + 18} width="76" height="8" rx="4" fill="#f2f4ea" />
+            <path d={`M558 ${y + 44}h88`} stroke="#f2f4ea" strokeWidth="5" strokeLinecap="round" />
             <circle cx={y === 436 ? 620 : 596} cy={y + 44} r="7" fill="#FFFDF8" stroke="#D49830" strokeWidth="2" />
-            <path d={`m634 ${y + 60} 5 5 5-5`} stroke="#f5a096" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`m634 ${y + 60} 5 5 5-5`} stroke="#a8b88a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         ))}
       </g>

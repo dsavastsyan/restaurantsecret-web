@@ -20,7 +20,7 @@
 
 .rs-clean-map .leaflet-control-zoom a:hover,
 .rs-clean-map .leaflet-control-zoom a:focus-visible {
-  color: #b94741;
+  color: #5f6e49;
   background: #fff;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .rs-clean-map .leaflet-control-attribution a {
-  color: #9d3532;
+  color: #3f4a31;
 }
 
 .rs-clean-map .maplibregl-canvas {

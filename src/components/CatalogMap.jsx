@@ -157,8 +157,8 @@ function CatalogRadiusLayer({ points = EMPTY_POINTS, radiusMeters = 0 }) {
         radius={Number(radiusMeters)}
         interactive={false}
         pathOptions={{
-          color: '#b94741',
-          fillColor: '#b94741',
+          color: '#5f6e49',
+          fillColor: '#5f6e49',
           fillOpacity: 0.14,
           opacity: 0.82,
           weight: 2,

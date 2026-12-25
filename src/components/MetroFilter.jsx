@@ -231,8 +231,8 @@ export default function MetroFilter({
                     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
                 }
                 .filter-trigger.active {
-                    border-color: var(--rs-accent, #b94741);
-                    box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.1);
+                    border-color: var(--rs-accent, #5f6e49);
+                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.1);
                     background: var(--app-surface, #fff);
                 }
                 .trigger-text-wrapper {
@@ -275,7 +275,7 @@ export default function MetroFilter({
                 .filter-trigger.active .chevron::before {
                     transform: rotate(-135deg);
                     margin-top: 4px;
-                    border-color: var(--rs-accent, #b94741);
+                    border-color: var(--rs-accent, #5f6e49);
                 }
                 .filter-dropdown {
                     position: absolute;
@@ -338,9 +338,9 @@ export default function MetroFilter({
                     transition: all 0.2s ease;
                 }
                 .search-box input:focus {
-                    border-color: var(--rs-accent, #b94741);
+                    border-color: var(--rs-accent, #5f6e49);
                     background: var(--app-surface, #fff);
-                    box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.08);
+                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.08);
                 }
                 .options-list {
                     max-height: min(420px, 60vh);
@@ -415,8 +415,8 @@ export default function MetroFilter({
                 }
                 .selected > .metro-checkbox,
                 .metro-checkbox.partial {
-                    border-color: var(--rs-accent, #b94741);
-                    background: var(--rs-accent, #b94741);
+                    border-color: var(--rs-accent, #5f6e49);
+                    background: var(--rs-accent, #5f6e49);
                 }
                 .metro-line-color {
                     width: 12px;

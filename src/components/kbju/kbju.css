@@ -61,7 +61,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border: 1.5px solid #b94741;
+  border: 1.5px solid #5f6e49;
   border-radius: 12px;
   background: #f4f1e4;
   color: #2b1d18;
@@ -79,7 +79,7 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: #b94741;
+  accent-color: #5f6e49;
 }
 
 .kbju-consent a {
@@ -118,7 +118,7 @@
 }
 
 .kbju-files__add:hover {
-  border-color: #b94741;
+  border-color: #5f6e49;
 }
 
 .kbju-files__add:disabled {
@@ -238,7 +238,7 @@
 
 .kbju-reason:hover,
 .kbju-reason.is-on {
-  border-color: #b94741;
+  border-color: #5f6e49;
   background: #f4f1e4;
 }
 
@@ -295,7 +295,7 @@
 }
 
 .kbju-card.is-open {
-  border-color: #b94741;
+  border-color: #5f6e49;
 }
 
 .kbju-card__head {
