@@ -295,7 +295,7 @@ export default function Search() {
         <button type="submit" className="search-page__submit">Найти</button>
       </form>
 
-      {loading && <div className="search-state">Ищем…</div>}
+      {loading && <div className="search-state" data-rs-loading="true">Ищем…</div>}
       {error && isServiceUnavailableError(error) && (
         <ServiceUnavailable onRetry={() => setRetryNonce((value) => value + 1)} />
       )}
