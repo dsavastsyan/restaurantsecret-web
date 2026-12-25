@@ -6,6 +6,7 @@ import { useSubscriptionStore } from '@/store/subscription';
 import { useFavoritesStore } from '@/store/favorites';
 import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal';
 import { analytics } from '@/services/analytics';
+import { useOpenSubscribeWindow } from '@/hooks/useOpenSubscribeWindow';
 import MacroRing from './MacroRing';
 import { HeartIcon } from './icons';
 import VariantPicker from './VariantPicker';
@@ -32,6 +33,7 @@ type DishTileV2Props = {
 export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, sourceBadge = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishTileV2Props) {
   const navigate = useNavigate();
   const location = useLocation();
+  const openSubscribeWindow = useOpenSubscribeWindow();
   const accessToken = useAuth((state) => state.accessToken);
   const { hasActiveSub, hasSubscriptionHistory } = useSubscriptionStore((state) => ({
     hasActiveSub: state.hasActiveSub,
@@ -84,12 +86,7 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
 
   const handleSubscribe = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const returnTo = location.pathname + location.search;
-    if (accessToken) {
-      navigate('/account/subscription', { state: { from: returnTo } });
-      return;
-    }
-    navigate('/login', { state: { from: '/account/subscription', returnTo } });
+    openSubscribeWindow();
   };
 
   const handleTileClick = () => {

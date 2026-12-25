@@ -6,6 +6,7 @@ import { useSubscriptionStore } from '@/store/subscription';
 import { useFavoritesStore } from '@/store/favorites';
 import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal';
 import { analytics } from '@/services/analytics';
+import { useOpenSubscribeWindow } from '@/hooks/useOpenSubscribeWindow';
 import MacroRing from './MacroRing';
 import { HeartIcon, DiaryIcon, LockIcon } from './icons';
 import VariantPicker from './VariantPicker';
@@ -29,6 +30,7 @@ type DishRowV2Props = {
 export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, sourceBadge = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishRowV2Props) {
   const navigate = useNavigate();
   const location = useLocation();
+  const openSubscribeWindow = useOpenSubscribeWindow();
   const accessToken = useAuth((state) => state.accessToken);
   const { hasActiveSub, hasSubscriptionHistory } = useSubscriptionStore((state) => ({
     hasActiveSub: state.hasActiveSub,
@@ -81,13 +83,8 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
 
   const handleOpen = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const returnTo = location.pathname + location.search;
     if (!hasDishAccess) {
-      if (accessToken) {
-        navigate('/account/subscription', { state: { from: returnTo } });
-      } else {
-        navigate('/login', { state: { from: '/account/subscription', returnTo } });
-      }
+      openSubscribeWindow();
       return;
     }
     onClick?.(selectedDish);

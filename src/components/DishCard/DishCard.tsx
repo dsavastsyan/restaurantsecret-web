@@ -6,6 +6,7 @@ import { useFavoritesStore } from '@/store/favorites';
 import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { analytics } from '@/services/analytics';
+import { useOpenSubscribeWindow } from '@/hooks/useOpenSubscribeWindow';
 
 type DishCardProps = {
     dish: any;
@@ -23,6 +24,7 @@ type DishCardProps = {
 export default function DishCard({ dish, restaurantSlug, restaurantName, showRestaurantName = true, isFreeAccess = false, interactive = true, readOnly = false, onClick }: DishCardProps) {
     const navigate = useNavigate();
     const location = useLocation();
+    const openSubscribeWindow = useOpenSubscribeWindow();
     const accessToken = useAuth((state) => state.accessToken);
     const { hasActiveSub, hasSubscriptionHistory } = useSubscriptionStore((state) => ({
         hasActiveSub: state.hasActiveSub,
@@ -84,12 +86,7 @@ export default function DishCard({ dish, restaurantSlug, restaurantName, showRes
 
     const handleSubscribe = (e: React.MouseEvent) => {
         e.stopPropagation();
-        const returnTo = location.pathname + location.search;
-        if (accessToken) {
-            navigate('/account/subscription', { state: { from: returnTo } });
-            return;
-        }
-        navigate('/login', { state: { from: '/account/subscription', returnTo } });
+        openSubscribeWindow();
     };
 
     const handleDetailsClick = (e: React.MouseEvent) => {
