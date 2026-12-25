@@ -197,7 +197,7 @@
 }
 
 .catalog-map-panel__empty strong {
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: "Playfair Display", "DM Serif Display", Georgia, serif;
   font-size: 23px;
 }
 
@@ -274,7 +274,7 @@
   border-radius: 15px;
   background: linear-gradient(145deg, #5f6e49, #2b1d18);
   color: #fffdf8;
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: "Playfair Display", "DM Serif Display", Georgia, serif;
   font-size: 24px;
 }
 
@@ -285,7 +285,7 @@
 .catalog-map-card h2 {
   overflow: hidden;
   margin: 0;
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: "Playfair Display", "DM Serif Display", Georgia, serif;
   font-size: 23px;
   font-weight: 600;
   line-height: 1.1;

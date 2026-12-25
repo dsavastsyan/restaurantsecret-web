@@ -61,7 +61,6 @@ export default function GuestEntryButton({ className }: Props) {
                 ×
               </button>
               <div className="rs-entry__logos" aria-hidden="true">
-                <img className="rs-entry__logo" src="/assets/logo-64.png" width="48" height="48" alt="" />
                 <img className="rs-entry__logo" src="/assets/anyeat-icon-120.png" width="48" height="48" alt="" />
               </div>
               <h2 className="rs-entry__title" id="rs-entry-title">
