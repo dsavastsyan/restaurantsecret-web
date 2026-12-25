@@ -7,6 +7,8 @@ import { useAuth } from '@/store/auth'
 import { analytics } from '@/services/analytics'
 import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess } from '@/lib/subscriptionFeedback'
 import { forgetSubscriptionReturnTo, readSubscriptionReturnTo } from '@/lib/subscriptionCta'
+import { openTrialStarted } from '@/lib/trialStarted'
+import { visitorDevice } from '@/lib/appLinks.js'
 
 const queryErrors = {
   no_id: 'Платёж не найден. Попробуйте оформить подписку ещё раз.',
@@ -110,11 +112,15 @@ export default function PaySuccess() {
 
         const returnTo = readSubscriptionReturnTo()
         if (returnTo) forgetSubscriptionReturnTo()
-        showSubscriptionSuccess({
-          onContinue: () => {
-            if (returnTo) navigate(returnTo, { replace: true })
-          },
-        })
+        if (visitorDevice() !== 'desktop') {
+          openTrialStarted({ returnTo })
+        } else {
+          showSubscriptionSuccess({
+            onContinue: () => {
+              if (returnTo) navigate(returnTo, { replace: true })
+            },
+          })
+        }
         if (returnTo) navigate(returnTo, { replace: true })
 
         // Analytics — read plan stored before payment redirect

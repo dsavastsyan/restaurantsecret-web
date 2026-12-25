@@ -30,8 +30,14 @@ test('окошко выбора ведёт в окно триала и на вх
   const source = read('src/components/GuestEntryButton.tsx')
   assert.match(source, /getSubscriptionCheckoutLink\(null, currentPath\)/)
   assert.match(source, /to="\/login"/)
-  assert.match(source, /Попробовать бесплатно/)
+  assert.match(source, /Зарегистрироваться/)
   assert.match(source, /Уже есть аккаунт\?/)
-  assert.match(source, /Откройте AnyEat/)
-  assert.match(source, /anyeat-icon-120\.png/)
+})
+
+test('после оплаты на телефоне предлагаем приложение, Android видит установку APK', () => {
+  const source = read('src/components/TrialStartedDialog.jsx')
+  assert.match(source, /Удобнее в приложении AnyEat/)
+  assert.match(source, /Как установить на Android/)
+  assert.match(source, /Скачать APK/)
+  assert.match(source, /Остаться на сайте/)
 })
