@@ -17,7 +17,7 @@ function gate() {
   return { open, opened }
 }
 
-async function setup(page, holds = {}) {
+async function setup(page, baseURL, holds = {}) {
   await page.addInitScript(() => {
     window.localStorage.setItem('catalog_city', 'Москва')
     window.localStorage.setItem('rs_consent_v1', JSON.stringify({
@@ -25,8 +25,11 @@ async function setup(page, holds = {}) {
       policyVersion: 'cookies_v1_2026-01-16',
     }))
   })
-  // Всё, что не сам dev-сервер, отвечает здесь: в настоящий API проверка не ходит.
-  await page.route((url) => new URL(url).hostname !== '127.0.0.1' && new URL(url).hostname !== 'localhost', async (route) => {
+  // Подменяем только API (чужие адреса и /api/ самого сайта): проверка идёт и на
+  // dev-сервере, и на выложенном превью, страницы и код отдаются настоящие.
+  const siteHost = new URL(baseURL).host
+  const isApi = (url) => url.host !== siteHost || url.pathname.startsWith('/api/')
+  await page.route(isApi, async (route) => {
     const path = new URL(route.request().url()).pathname
     for (const [suffix, held] of Object.entries(holds)) {
       if (path.endsWith(suffix)) await held
@@ -42,17 +45,16 @@ async function setup(page, holds = {}) {
 
 const splash = (page) => page.locator('#rs-splash')
 
-test('@smoke splash leaves the landing page as soon as it is drawn', async ({ page }) => {
-  await setup(page)
+test('@smoke splash leaves the landing page as soon as it is drawn', async ({ page, baseURL }) => {
+  await setup(page, baseURL)
   await page.goto('/')
   await expect(page.locator('h1').first()).toBeVisible()
   await expect(splash(page)).toHaveClass(/rs-splash--hide/, LEAVES)
 })
 
-test('@smoke splash does not wait on the search hint but covers a running search', async ({ page }) => {
+test('@smoke splash does not wait on the search hint but covers a running search', async ({ page, baseURL }) => {
   const search = gate()
-  await setup(page, { '/search': search.opened })
-  // Саму страницу /search отдаёт dev-сервер, держим только запрос к API.
+  await setup(page, baseURL, { '/search': search.opened })
   await page.goto('/search')
   await expect(page.getByText('Введите название блюда или ресторана')).toBeVisible()
   await expect(splash(page)).toHaveClass(/rs-splash--hide/, LEAVES)
@@ -70,9 +72,9 @@ test('@smoke splash does not wait on the search hint but covers a running search
   await expect(splash(page)).toHaveClass(/rs-splash--hide/, LEAVES)
 })
 
-test('@smoke splash leaves the catalog with the cards, without waiting for map points', async ({ page }) => {
+test('@smoke splash leaves the catalog with the cards, without waiting for map points', async ({ page, baseURL }) => {
   const points = gate()
-  await setup(page, { '/restaurants/map': points.opened })
+  await setup(page, baseURL, { '/restaurants/map': points.opened })
   await page.goto('/catalog/')
   // Карта ещё грузится: либо её код, либо точки.
   await expect(page.getByText(/Загружаем (карту|точки)…/).first()).toBeVisible()
@@ -81,9 +83,9 @@ test('@smoke splash leaves the catalog with the cards, without waiting for map p
   points.open()
 })
 
-test('@smoke splash stays while catalog cards are loading', async ({ page }) => {
+test('@smoke splash stays while catalog cards are loading', async ({ page, baseURL }) => {
   const cards = gate()
-  await setup(page, { '/restaurants': cards.opened })
+  await setup(page, baseURL, { '/restaurants': cards.opened })
   await page.goto('/catalog/')
   await expect(page.getByText('Загружаем рестораны…')).toBeVisible()
   await page.waitForTimeout(HELD_MS)
