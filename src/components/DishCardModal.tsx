@@ -7,6 +7,7 @@ import { useAuth } from "@/store/auth";
 import { useSubscriptionStore } from "@/store/subscription";
 import { useFavoritesStore } from "@/store/favorites";
 import { openAnyEatLaunchModal } from "@/components/AnyEatLaunchModal";
+import { useOpenSubscribeWindow } from "@/hooks/useOpenSubscribeWindow";
 import { computeMacroGeometry, formatDishPriceRub, formatNumeric } from "@/lib/nutrition";
 import { analytics } from "@/services/analytics";
 import MacroRing from "@/components/MenuRedesign/MacroRing";
@@ -20,6 +21,7 @@ const root = typeof document !== "undefined" ? document.body : null;
 export default function DishCardModal() {
   const navigate = useNavigate();
   const location = useLocation();
+  const openSubscribeWindow = useOpenSubscribeWindow();
   const { isOpen, isLoading, isReadOnly, data, error, close } = useDishCardStore((s) => ({
     isOpen: s.isOpen,
     isLoading: s.isLoading,
@@ -70,14 +72,8 @@ export default function DishCardModal() {
   }, [isOpen, isReadOnly, hasDishAccess, data]);
 
   const handleSubscribeClick = () => {
-    const returnTo = location.pathname + location.search;
-    if (accessToken) {
-      close();
-      navigate("/account/subscription", { state: { from: returnTo } });
-      return;
-    }
     close();
-    navigate("/login", { state: { from: "/account/subscription", returnTo } });
+    openSubscribeWindow();
   };
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
