@@ -52,6 +52,7 @@ const venueMenu = {
 }
 
 const plainMenu = {
+  kbjuKind: 'estimated',
   name: 'Тестовое меню',
   categories: [],
   plainMenu: {
