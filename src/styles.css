@@ -29085,3 +29085,33 @@ button.tariffs-nav__cta {
   cursor: pointer;
 }
 .gift-promo{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px auto 0;padding:18px 22px;border:1.5px solid #75845a;border-radius:16px;background:#eef0e2;max-width:860px;color:#2c2923}.gift-promo strong,.gift-promo span{display:block}.gift-promo strong{font-size:18px}.gift-promo span{font-size:14px;color:#766d5e}.gift-promo a{background:#75845a;color:#fff;padding:11px 20px;border-radius:12px;text-decoration:none;font-weight:700;white-space:nowrap}@media(max-width:520px){.gift-promo{display:block}.gift-promo a{display:inline-block;margin-top:12px}}
+
+.anyeat-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.anyeat-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.anyeat-logo__word {
+  width: 87px;
+  height: 30px;
+  flex: none;
+}
+
+@media (max-width: 360px) {
+  .anyeat-logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .anyeat-logo__word {
+    width: 75px;
+    height: 26px;
+  }
+}

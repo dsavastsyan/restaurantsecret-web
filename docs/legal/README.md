@@ -1,5 +1,7 @@
 # Юридические документы
 
+- [Сверка раскрытий AnyEat перед новой редакцией](anyeat-disclosure-audit.md) — построчный аудит политики, согласия и соглашения; предложения не опубликованы.
+
 - [Согласие RestaurantSecret и AnyEat от 29.11.2026](pdn-consent-2026-11-29.md) — исходный текст текущего PDF. [Редакция от 24.10.2026](pdn-consent-2026-10-24.md) сохранена в архиве.
 - Текущая политика выбирается в `src/pages/Privacy.jsx`, архив регистрируется в `src/pages/legal-versions/registry.js`. Прямые HTML-входы для текущей и архивных политик перечислены в `scripts/generate-spa-entrypoints.js`.
 - Текущий PDF: `/legal/pdn-consent.pdf`; датированная копия: `/legal/versions/pdn-consent-2026-11-29.pdf`. Редакция от 24 октября: `/legal/versions/pdn-consent-2026-10-24.pdf`.
