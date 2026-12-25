@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test.use({ serviceWorkers: 'block' })
 
+// Перед экраном сбоя сайт сам повторяет запрос через 2,5-3,3 с (retryTransient),
+// вместе с загрузкой страницы это не укладывается в обычные 5 с ожидания.
+const AFTER_RETRY = { timeout: 20_000 }
+
 const setupCatalogApi = async (page, restaurantsStatus = 503) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('catalog_city', 'Москва')
@@ -49,7 +53,7 @@ test('@smoke shows a clear service state for a 503 and retries the request', asy
 
   await page.goto('/catalog?city=Москва')
 
-  await expect(page.getByRole('heading', { name: 'Сервис временно недоступен' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Сервис временно недоступен' })).toBeVisible(AFTER_RETRY)
   await expect(page.getByText('Request timed out')).toHaveCount(0)
   await expect(page.locator('.catalog-results__summary')).toHaveCount(0)
   await expect(page.locator('.catalog-map-panel__count')).not.toContainText('0 на карте')
@@ -69,7 +73,7 @@ test('@smoke shows the service state on the mobile map and retries the request',
   await page.goto('/catalog?city=Москва')
 
   const serviceAlert = page.getByRole('alert')
-  await expect(serviceAlert).toContainText('Сервис временно недоступен')
+  await expect(serviceAlert).toContainText('Сервис временно недоступен', AFTER_RETRY)
   await expect(serviceAlert.getByRole('button', { name: 'Обновить' })).toBeVisible()
 
   await serviceAlert.getByRole('button', { name: 'Обновить' }).click()
