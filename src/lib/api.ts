@@ -3,6 +3,7 @@ import { IS_PREVIEW, PD_API_BASE, PUBLIC_API_BASE } from "@/config/api";
 import { isPlainMenusEnabled } from "@/lib/featureFlags";
 import { markOnboardingCompletedForToken } from "@/lib/onboarding";
 import { paymentAttribution } from "@/lib/paymentAttribution";
+import { retryTransient } from "@/lib/retryTransient.js";
 import { requestTurnstileToken } from "@/lib/turnstile";
 import { setToken } from "@/store/auth";
 
@@ -11,6 +12,7 @@ export type SearchSuggestionRestaurant = {
   slug: string;
   name: string;
   city?: string | null;
+  chainSlug?: string;
 };
 
 export type SearchSuggestionDish = {
@@ -198,7 +200,11 @@ async function doFetch(path: string, init: RequestInit = {}, token?: string) {
   return res;
 }
 
-async function publicGet<T>(path: string): Promise<T> {
+async function publicGet<T>(path: string, { retry = true } = {}): Promise<T> {
+  return retry ? retryTransient(() => publicGetOnce<T>(path)) : publicGetOnce<T>(path);
+}
+
+async function publicGetOnce<T>(path: string): Promise<T> {
   const fetchPublic = (captchaToken?: string) => fetch(`${PUBLIC_API_BASE}${path}`, {
     method: "GET",
     // Same-origin production requests must carry the Anubis clearance cookie.
@@ -496,14 +502,16 @@ export function postFeedback(body: FeedbackRequest, token?: string) {
 export async function searchSuggest(query: string): Promise<SearchSuggestions> {
   const plain = (await isPlainMenusEnabled()) ? "&plain=1" : "";
   return publicGet<SearchSuggestions>(
-    `/search/suggest?query=${encodeURIComponent(query)}${plain}`
+    `/search/suggest?query=${encodeURIComponent(query)}&chains=1${plain}`,
+    // Подсказки не повторяем: человек печатает дальше, и следующий запрос всё равно уйдёт.
+    { retry: false },
   );
 }
 
 export async function searchFull(query: string, city = "Москва"): Promise<SearchResult> {
   const plain = (await isPlainMenusEnabled()) ? "&plain=1" : "";
   return publicGet<SearchResult>(
-    `/search?query=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}${plain}`
+    `/search?query=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}&chains=1${plain}`
   );
 }
 

@@ -17,7 +17,7 @@ test('admin navigation contains only populated sections', () => {
     { label: 'Публикация', to: '/admin/restaurants/publication' },
   ])
   const quality = ADMIN_NAV.restaurants.sections.find(({ key }) => key === 'quality')
-  assert.deepEqual(quality.children.map(({ label }) => label), ['Полнота', 'Точность'])
+  assert.deepEqual(quality.children.map(({ label }) => label), ['Полнота', 'Не загружено', 'Точность'])
   assert.deepEqual(ADMIN_NAV.products.sections.map(({ label, to }) => ({ label, to })), [
     { label: 'Сбор', to: '/admin/products/collection/retailers' },
     { label: 'Актуальность', to: '/admin/products/freshness/duplicates' },

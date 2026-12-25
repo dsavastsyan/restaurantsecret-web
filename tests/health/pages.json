@@ -1,0 +1,23 @@
+[
+  { "id": "home", "path": "/", "name": "Главная", "h1": "выбирай", "speed": true },
+  { "id": "catalog", "path": "/catalog/", "name": "Каталог", "h1": "Куда пойдём", "speed": true },
+  { "id": "catalog-spb", "path": "/catalog/sankt-peterburg/", "name": "Каталог Петербурга", "h1": "Куда пойдём", "speed": true },
+  { "id": "search", "path": "/search", "name": "Поиск", "h1": "Найдите", "speed": true },
+  { "id": "chain", "path": "/restaurants/frank-by-basta/", "name": "Страница сети", "h1": "Frank", "speed": true },
+  { "id": "menu", "path": "/restaurants/mouflon/menu/", "name": "Меню ресторана", "h1": "Mouflon", "speed": true },
+  { "id": "tariffs", "path": "/tariffs/", "name": "Тарифы", "h1": "тариф", "speed": true },
+  { "id": "how", "path": "/how-it-works/", "name": "Как это работает" },
+  { "id": "support", "path": "/support/", "name": "Поддержка", "h1": "Поддержка" },
+  { "id": "feedback", "path": "/feedback", "name": "Отзыв", "h1": "мнение" },
+  { "id": "suggest", "path": "/suggest-kbju/", "name": "Предложить КБЖУ", "h1": "Предложить" },
+  { "id": "login", "path": "/login", "name": "Вход", "h1": "Войти" },
+  { "id": "subscribe", "path": "/subscribe", "name": "Вход и подписка" },
+  { "id": "legal", "path": "/legal/", "name": "Соглашение", "h1": "условия" },
+  { "id": "privacy", "path": "/privacy/", "name": "Политика", "h1": "ПОЛИТИКА" },
+  { "id": "licenses", "path": "/licenses", "name": "Лицензии", "h1": "лицензии" },
+  { "id": "partners", "path": "/partners/login/", "name": "Вход для ресторанов", "h1": "ресторан" },
+  { "id": "admin", "path": "/admin/login/", "name": "Вход в админку", "h1": "Управление" },
+  { "id": "404", "path": "/net-takoy-stranicy", "name": "Страница 404", "h1": "404" },
+  { "id": "pay-success", "path": "/pay/success", "name": "После оплаты", "h1": "Оплата" },
+  { "id": "pay-result", "path": "/payments/result", "name": "Результат оплаты" }
+]

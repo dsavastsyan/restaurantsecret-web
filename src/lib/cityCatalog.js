@@ -50,6 +50,9 @@ export const CITY_SLUGS = {
   'Череповец': 'cherepovets',
   'Ижевск': 'izhevsk',
   'Шебекино': 'shebekino',
+  'Алматы': 'almaty',
+  'Астана': 'astana',
+  'Шымкент': 'shymkent',
   'Старый Оскол': 'staryy-oskol',
   'Белгород': 'belgorod',
   'Валуйки': 'valuyki',
@@ -104,6 +107,7 @@ export const CITY_SLUGS = {
   'Мурино': 'murino',
   'Мурманск': 'murmansk',
   'Мытищи': 'mytishchi',
+  'Королёв': 'korolev',
   'Набережные Челны': 'naberezhnye-chelny',
   'Незнамово': 'neznamovo',
   'Новодвинск': 'novodvinsk',
@@ -171,6 +175,7 @@ export const CITY_SLUGS = {
   'Ивантеевка': 'ivanteevka',
   'Котельники': 'kotelniki',
   'Боброво': 'bobrovo',
+  'Гаврилково': 'gavrilkovo',
 }
 
 function decodeSlug(value) {
@@ -242,6 +247,9 @@ export const CITY_GENITIVE = {
   'Череповец': 'Череповца',
   'Ижевск': 'Ижевска',
   'Шебекино': 'Шебекино',
+  'Алматы': 'Алматы',
+  'Астана': 'Астаны',
+  'Шымкент': 'Шымкента',
   'Старый Оскол': 'Старого Оскола',
   'Белгород': 'Белгорода',
   'Валуйки': 'Валуек',
@@ -296,6 +304,7 @@ export const CITY_GENITIVE = {
   'Мурино': 'Мурино',
   'Мурманск': 'Мурманска',
   'Мытищи': 'Мытищ',
+  'Королёв': 'Королёва',
   'Набережные Челны': 'Набережных Челнов',
   'Незнамово': 'Незнамово',
   'Новодвинск': 'Новодвинска',
@@ -363,6 +372,7 @@ export const CITY_GENITIVE = {
   'Ивантеевка': 'Ивантеевки',
   'Котельники': 'Котельников',
   'Боброво': 'Боброво',
+  'Гаврилково': 'Гаврилкова',
 }
 
 const normalizeCityName = (cityName) => String(cityName || '').trim().toLowerCase()

@@ -28,6 +28,7 @@ const spaRoutes = [
   'admin',
   'admin/login',
   'admin/restaurants/collection',
+  'admin/restaurants/quality/not-loaded',
   'admin/restaurants/freshness/manual',
   'admin/restaurants/freshness/auto',
   'admin/restaurants/quality/accuracy/kbju',
