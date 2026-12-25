@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMeta } from '@/lib/useMeta'
 
 export default function NotFound() {
-  useMeta({ title: 'Страница не найдена — RestaurantSecret' })
+  useMeta({ title: 'Страница не найдена — AnyEat' })
 
   return (
     <main style={{
@@ -16,8 +16,8 @@ export default function NotFound() {
       padding: '80px 24px',
       fontFamily: 'Inter, system-ui, sans-serif',
     }}>
-      <h1 style={{ fontSize: '5rem', fontWeight: 700, margin: '0 0 8px', color: '#0f172a' }}>404</h1>
-      <p style={{ fontSize: '1.2rem', color: '#64748b', margin: '0 0 32px' }}>
+      <h1 style={{ fontSize: '5rem', fontWeight: 700, margin: '0 0 8px', color: '#2b1d18' }}>404</h1>
+      <p style={{ fontSize: '1.2rem', color: '#6a5047', margin: '0 0 32px' }}>
         Такой страницы не существует
       </p>
       <Link

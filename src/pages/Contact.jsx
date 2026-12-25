@@ -37,8 +37,8 @@ const contacts = [
 
 export default function Contact() {
   useMeta({
-    title: 'Поддержка веб-сервиса RestaurantSecret и мобильного приложения AnyEat',
-    description: 'Контакты и реквизиты RestaurantSecret. Поддержка по подписке и общие вопросы.',
+    title: 'Поддержка сайта и приложения AnyEat',
+    description: 'Контакты и реквизиты AnyEat. Поддержка по подписке и общие вопросы.',
     canonical: 'https://restaurantsecret.ru/support/',
   })
 
@@ -47,7 +47,7 @@ export default function Contact() {
       <section className="contact-hero" aria-labelledby="support-title">
         <div className="container contact-hero__inner">
           <h1 className="contact-hero__title" id="support-title">
-            Поддержка веб-сервиса RestaurantSecret и мобильного приложения AnyEat
+            Поддержка сайта и приложения AnyEat
           </h1>
         </div>
       </section>

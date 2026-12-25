@@ -120,12 +120,12 @@ export default function PartnersLogin() {
       <div className="partners-login-layout">
         <div className="partners-login__intro">
           <div className="partners-login__brand">
-            <img className="partners-login__logo" src="/assets/logo.png" alt="RestaurantSecret" />
-            <span>RestaurantSecret</span>
+            <img className="partners-login__logo" src="/assets/logo.png" alt="AnyEat" />
+            <span>AnyEat</span>
           </div>
           <h1 className="partners-login__title">Ваш ресторан<br /><em>в центре внимания</em></h1>
           <p className="partners-login__lead">
-            Кабинет партнёра RestaurantSecret: публикуйте меню с КБЖУ, обновляйте блюда
+            Кабинет партнёра AnyEat: публикуйте меню с КБЖУ, обновляйте блюда
             и делитесь ссылкой и QR-кодом с гостями.
           </p>
         </div>

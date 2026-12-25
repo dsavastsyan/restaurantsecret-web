@@ -42,15 +42,15 @@ export default function QrMenuAccess() {
     }}>
       {error ? (
         <>
-          <h1 style={{ fontSize: '1.6rem', fontWeight: 700, margin: '0 0 8px', color: '#0f172a' }}>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 700, margin: '0 0 8px', color: '#2b1d18' }}>
             Ссылка недействительна
           </h1>
-          <p style={{ fontSize: '1rem', color: '#64748b', margin: 0 }}>
+          <p style={{ fontSize: '1rem', color: '#6a5047', margin: 0 }}>
             Попробуйте отсканировать QR-код ещё раз.
           </p>
         </>
       ) : (
-        <p style={{ fontSize: '1rem', color: '#64748b', margin: 0 }}>Открываем меню…</p>
+        <p style={{ fontSize: '1rem', color: '#6a5047', margin: 0 }}>Открываем меню…</p>
       )}
     </main>
   )

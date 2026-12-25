@@ -1,4 +1,4 @@
-// Base URL for the RestaurantSecret API. Centralized here so the same value is
+// Base URL for the AnyEat API. Centralized here so the same value is
 // reused by fetch helpers and hooks. Prefer the Vite-powered environment
 // variables so CI workflows can point the frontend at staging or review
 // backends without touching the source.

@@ -46,7 +46,7 @@ export default function AppMenuBlock({ slug, restaurantName, subscribed, seen })
 
   return (
     <div className="rsm2-appblock" ref={cardRef}>
-      <small className="rsm2-appblock__label">AnyEat от RestaurantSecret</small>
+      <small className="rsm2-appblock__label">AnyEat</small>
       <h3 className="rsm2-appblock__title">
         {name ? `Добавляйте блюда ${name} в дневник питания` : 'Добавляйте блюда в дневник питания'}
       </h3>

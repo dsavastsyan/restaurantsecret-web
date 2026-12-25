@@ -265,7 +265,7 @@ function FlowSidebar({ restaurant, step, completedStep, furthestStep, onStep, in
       <div>
         <Link className="partners-update__brand" to="/partners/dashboard">
           <img src="/assets/logo-64.png" alt="" width="42" height="42" />
-          <span>RestaurantSecret</span>
+          <span>AnyEat</span>
         </Link>
         <Link className="partners-update__cabinet" to="/partners/dashboard">Партнёрский кабинет</Link>
         <div className="partners-update__restaurant">{restaurant.name}</div>
@@ -323,7 +323,7 @@ function MethodCards({ onSelect, initial = false }) {
         <button className="partners-update__method" type="button" onClick={() => onSelect('upload')}>
           <span className="partners-update__method-icon"><FileSpreadsheet size={29} /></span>
           <strong>Загрузить шаблон меню</strong>
-          <p>Замените меню заполненным Excel-шаблоном RestaurantSecret. Мы сравним его с опубликованной версией.</p>
+          <p>Замените меню заполненным Excel-шаблоном AnyEat. Мы сравним его с опубликованной версией.</p>
           <span className="partners-update__method-action">Загрузить шаблон <ChevronRight size={18} /></span>
           <small>Подойдёт для сезонной или полной замены меню</small>
         </button>
@@ -337,7 +337,7 @@ function MethodSwitcher({ activeMethod, busy, onSelect }) {
     <section className="partners-update__method-switcher" aria-labelledby="partners-update-method-switcher-title">
       <div>
         <strong id="partners-update-method-switcher-title">Выберите способ обновления меню</strong>
-        <p>Для полной замены загрузите Excel-шаблон RestaurantSecret; точечные правки можно внести вручную.</p>
+        <p>Для полной замены загрузите Excel-шаблон AnyEat; точечные правки можно внести вручную.</p>
       </div>
       <div className="partners-update__method-switcher-actions" role="group" aria-label="Способ обновления меню">
         <button
@@ -813,7 +813,7 @@ function RevisionWaiting({
                 )}
                 <article className={`partners-update__message partners-update__message--${item.sender_role}`}>
                   <header>
-                    <strong>{item.sender_role === 'admin' ? 'RestaurantSecret' : 'Вы'}</strong>
+                    <strong>{item.sender_role === 'admin' ? 'AnyEat' : 'Вы'}</strong>
                     <time dateTime={item.created_at}>{formatMessageTime(item.created_at)}</time>
                   </header>
                   <p>{item.body}</p>
@@ -863,7 +863,7 @@ function UploadStep({
           <p>Вы остаетесь в текущем черновике. Его фотографии и превью сохранены, пока вы не измените шаблон.</p>
         )}
       </div>
-      <a className="partners-update__template" href={restaurantPortalApi.templateDownloadUrl()} download><FileSpreadsheet size={25} /><span><strong>Шаблон Excel</strong><small>Меню принимается только в шаблоне RestaurantSecret</small></span><span>Скачать</span></a>
+      <a className="partners-update__template" href={restaurantPortalApi.templateDownloadUrl()} download><FileSpreadsheet size={25} /><span><strong>Шаблон Excel</strong><small>Меню принимается только в шаблоне AnyEat</small></span><span>Скачать</span></a>
       {hasUploadedFile ? (
         <SourceFiles
           payload={payload}

@@ -797,13 +797,13 @@ export default function Statistics() {
                     <div className="diary-empty">
                         <div className="diary-empty__plate" aria-hidden="true">
                             <svg viewBox="0 0 160 160" fill="none">
-                                <circle cx="74" cy="82" r="52" fill="#EEF4E7" />
-                                <circle cx="74" cy="82" r="36" fill="#F8FAF3" />
-                                <path d="M39 49v69M29 51v27c0 8 5 13 10 13s10-5 10-13V51M112 48c13 14 13 32 0 46v25" stroke="#88A96F" strokeWidth="7" strokeLinecap="round" />
-                                <rect x="56" y="51" width="48" height="62" rx="9" fill="#FFFDF7" stroke="#D9E2CE" strokeWidth="3" />
-                                <path d="M67 68h27M67 82h27M67 96h20" stroke="#D2DDC3" strokeWidth="5" strokeLinecap="round" />
-                                <path d="M105 95c15-4 26-15 31-31 8 18 2 36-14 47-8 5-17 7-26 6 3-9 6-16 9-22Z" fill="#6DA466" />
-                                <path d="M110 99c10-2 18-9 23-20" stroke="#4F8A52" strokeWidth="4" strokeLinecap="round" />
+                                <circle cx="74" cy="82" r="52" fill="#fff0ea" />
+                                <circle cx="74" cy="82" r="36" fill="#fff0ea" />
+                                <path d="M39 49v69M29 51v27c0 8 5 13 10 13s10-5 10-13V51M112 48c13 14 13 32 0 46v25" stroke="#b94741" strokeWidth="7" strokeLinecap="round" />
+                                <rect x="56" y="51" width="48" height="62" rx="9" fill="#fff8f3" stroke="#fde4de" strokeWidth="3" />
+                                <path d="M67 68h27M67 82h27M67 96h20" stroke="#fde4de" strokeWidth="5" strokeLinecap="round" />
+                                <path d="M105 95c15-4 26-15 31-31 8 18 2 36-14 47-8 5-17 7-26 6 3-9 6-16 9-22Z" fill="#b94741" />
+                                <path d="M110 99c10-2 18-9 23-20" stroke="#b94741" strokeWidth="4" strokeLinecap="round" />
                             </svg>
                         </div>
                         <div className="diary-empty__content">

@@ -1,10 +1,10 @@
 {
-  "name": "RestSecret",
-  "short_name": "RestSecret",
+  "name": "AnyEat",
+  "short_name": "AnyEat",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#f6f8fb",
-  "background_color": "#f6f8fb",
+  "theme_color": "#fff8f3",
+  "background_color": "#fff8f3",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

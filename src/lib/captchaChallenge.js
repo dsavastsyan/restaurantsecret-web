@@ -2,7 +2,7 @@
 // file: src/lib/captchaChallenge.js
 //
 // Solves the Cloudflare Turnstile challenge the API asks for once a
-// visitor's anti-scraping score crosses the threshold (see RestaurantSecret
+// visitor's anti-scraping score crosses the threshold (see AnyEat
 // functions/index.js — `{ error: "captcha_required", sitekey }`). Before
 // this module existed the frontend had no way to clear that gate at all:
 // the request just failed with a raw 403 and looked like a broken site
@@ -54,15 +54,15 @@ export function solveCaptcha(sitekey) {
         overlay.setAttribute('role', 'dialog')
         overlay.setAttribute('aria-modal', 'true')
         overlay.style.cssText =
-          'position:fixed;inset:0;background:rgba(20,16,12,0.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;'
+          'position:fixed;inset:0;background:rgba(43,29,24,0.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;'
 
         const card = document.createElement('div')
         card.style.cssText =
-          'background:#fdf8f1;border-radius:16px;padding:24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center;font-family:inherit;'
+          'background:#fff8f3;border-radius:16px;padding:24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center;font-family:inherit;'
 
         const title = document.createElement('p')
         title.textContent = 'Подтвердите, что Вы не робот'
-        title.style.cssText = 'margin:0 0 16px;font-size:15px;font-weight:600;color:#2a2118;'
+        title.style.cssText = 'margin:0 0 16px;font-size:15px;font-weight:600;color:#2b1d18;'
         card.appendChild(title)
 
         const widgetHost = document.createElement('div')
@@ -73,7 +73,7 @@ export function solveCaptcha(sitekey) {
         cancelBtn.type = 'button'
         cancelBtn.textContent = 'Отмена'
         cancelBtn.style.cssText =
-          'margin-top:16px;background:none;border:none;color:#8a7c68;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px;'
+          'margin-top:16px;background:none;border:none;color:#6a5047;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px;'
         card.appendChild(cancelBtn)
 
         overlay.appendChild(card)

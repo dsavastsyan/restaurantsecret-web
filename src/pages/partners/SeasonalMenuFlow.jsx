@@ -64,7 +64,7 @@ function SeasonalSidebar({ restaurant, step, furthestStep, onStep }) {
       <div>
         <Link className="partners-update__brand" to="/partners/dashboard">
           <img src="/assets/logo-64.png" alt="" width="42" height="42" />
-          <span>RestaurantSecret</span>
+          <span>AnyEat</span>
         </Link>
         <Link className="partners-update__cabinet" to="/partners/dashboard">Партнёрский кабинет</Link>
         <div className="partners-update__restaurant">{restaurant.name}</div>

@@ -13,8 +13,8 @@ const initialForm = {
 
 export default function Feedback() {
   useMeta({
-    title: 'Оставить отзыв — RestaurantSecret',
-    description: 'Поделитесь идеей, вопросом или проблемой по работе RestaurantSecret.',
+    title: 'Оставить отзыв — AnyEat',
+    description: 'Поделитесь идеей, вопросом или проблемой по работе AnyEat.',
     canonical: 'https://restaurantsecret.ru/feedback/',
   })
 

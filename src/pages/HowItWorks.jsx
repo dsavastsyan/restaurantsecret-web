@@ -1,3 +1,4 @@
+import AnyEatLogo from '../components/AnyEatLogo.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useMeta } from '@/lib/useMeta'
@@ -93,7 +94,7 @@ const buildComparison = (prices) => [
     verdict: 'bad',
   },
   {
-    option: 'RestaurantSecret',
+    option: 'AnyEat',
     costMonth: monthlyLabel(prices, 'Цена при оформлении'),
     costYear: `${formatRub(prices?.annual ?? FALLBACK_ANNUAL_PRICE_RUB)}/год`,
     what: 'КБЖУ по реальным меню с быстрым поиском и фильтрами',
@@ -133,8 +134,8 @@ const buildFaq = (prices) => [
 
 export default function HowItWorks() {
   useMeta({
-    title: 'Как это работает — RestaurantSecret',
-    description: 'Узнайте, как RestaurantSecret помогает следить КБЖУ в ресторанах Москвы. Реальные данные из меню каждого заведения, фильтры по целям питания.',
+    title: 'Как это работает — AnyEat',
+    description: 'Узнайте, как AnyEat помогает следить КБЖУ в ресторанах Москвы. Реальные данные из меню каждого заведения, фильтры по целям питания.',
     canonical: 'https://restaurantsecret.ru/how-it-works/',
   })
 
@@ -218,9 +219,8 @@ export default function HowItWorks() {
       {/* ── Навбар ── */}
       <header className="landing-warm__nav">
         <div className="landing-warm__nav-left">
-          <Link to="/" className="landing-warm__brand-link" aria-label="RestaurantSecret">
-            <HomeIcon />
-            <span className="landing-warm__brand">RestaurantSecret</span>
+          <Link to="/" className="landing-warm__brand-link" aria-label="AnyEat">
+            <AnyEatLogo />
           </Link>
         </div>
         <nav className="landing-warm__nav-center" aria-label="Разделы">
@@ -356,7 +356,7 @@ export default function HowItWorks() {
       <section className="hiw__compare" aria-labelledby="compare-title">
         <div className="hiw__section-head">
           <h2 id="compare-title">
-            RestaurantSecret против <em>альтернатив</em>
+            AnyEat против <em>альтернатив</em>
           </h2>
         </div>
 
@@ -481,7 +481,7 @@ export default function HowItWorks() {
           </div>
 
           <div className="landing-warm__footer-meta">
-            <span>© 2026 RestaurantSecret</span>
+            <span>© 2026 AnyEat</span>
             <span>•</span>
             <span>Самозанятое лицо (НПД), Савастьян Дарья, ИНН 771007750946</span>
           </div>
@@ -619,10 +619,10 @@ function SearchScreenIcon() {
   return (
     <svg viewBox="0 0 200 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       {/* Строка поиска */}
-      <rect x="16" y="20" width="168" height="36" rx="10" fill="rgba(212,122,58,.12)" stroke="var(--warm-warm)" strokeWidth="1.5" />
+      <rect x="16" y="20" width="168" height="36" rx="10" fill="rgba(254,98,88,.12)" stroke="var(--warm-warm)" strokeWidth="1.5" />
       <circle cx="38" cy="38" r="8" stroke="var(--warm-warm)" strokeWidth="1.5" />
       <line x1="44" y1="44" x2="48" y2="48" stroke="var(--warm-warm)" strokeWidth="1.5" strokeLinecap="round" />
-      <rect x="56" y="32" width="80" height="10" rx="5" fill="rgba(212,122,58,.3)" />
+      <rect x="56" y="32" width="80" height="10" rx="5" fill="rgba(254,98,88,.3)" />
       {/* Популярное */}
       <text x="16" y="76" fill="rgba(251,243,225,.4)" fontSize="10" fontFamily="Inter,sans-serif">Популярные рестораны</text>
       {/* Карточки */}
@@ -630,8 +630,8 @@ function SearchScreenIcon() {
         <g key={i}>
           <rect x="16" y={88 + i * 58} width="168" height="46" rx="10" fill="rgba(255,255,255,.06)" />
           <rect x="28" y={98 + i * 58} width="60" height="8" rx="4" fill="rgba(251,243,225,.5)" />
-          <rect x="28" y={112 + i * 58} width="40" height="6" rx="3" fill="rgba(212,122,58,.4)" />
-          <rect x="140" y={100 + i * 58} width="32" height="20" rx="6" fill="rgba(212,122,58,.2)" />
+          <rect x="28" y={112 + i * 58} width="40" height="6" rx="3" fill="rgba(254,98,88,.4)" />
+          <rect x="140" y={100 + i * 58} width="32" height="20" rx="6" fill="rgba(254,98,88,.2)" />
           <text x="148" y={114 + i * 58} fill="var(--warm-warm)" fontSize="9" fontFamily="Inter,sans-serif" fontWeight="600">{['247', '512', '318', '680'][i]} кк</text>
         </g>
       ))}
@@ -647,20 +647,20 @@ function KbzhuScreenIcon() {
       <rect x="16" y="36" width="80" height="7" rx="3.5" fill="rgba(251,243,225,.3)" />
       {/* Пончик КБЖУ */}
       <circle cx="100" cy="120" r="52" stroke="rgba(255,255,255,.08)" strokeWidth="14" />
-      <circle cx="100" cy="120" r="52" stroke="#8a9a6b" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#b94741" strokeWidth="14"
         strokeDasharray="100 228" strokeDashoffset="0"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
-      <circle cx="100" cy="120" r="52" stroke="#e8a15e" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#fe6258" strokeWidth="14"
         strokeDasharray="70 228" strokeDashoffset="-100"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
-      <circle cx="100" cy="120" r="52" stroke="#d87a5e" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#fe6258" strokeWidth="14"
         strokeDasharray="58 228" strokeDashoffset="-170"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
       <text x="100" y="115" textAnchor="middle" fill="rgba(251,243,225,.9)" fontSize="22" fontFamily="Inter,sans-serif" fontWeight="700">412</text>
       <text x="100" y="130" textAnchor="middle" fill="rgba(251,243,225,.4)" fontSize="9" fontFamily="Inter,sans-serif">ККАЛ</text>
       {/* Легенда */}
       <g transform="translate(16, 196)">
-        {[['Б','#8a9a6b','28г'], ['Ж','#e8a15e','18г'], ['У','#d87a5e','42г']].map(([l, c, v], i) => (
+        {[['Б','#b94741','28г'], ['Ж','#fe6258','18г'], ['У','#fe6258','42г']].map(([l, c, v], i) => (
           <g key={l} transform={`translate(${i * 58}, 0)`}>
             <circle cx="8" cy="8" r="5" fill={c} />
             <text x="16" y="12" fill="rgba(251,243,225,.7)" fontSize="11" fontFamily="Inter,sans-serif">{l} {v}</text>
@@ -698,12 +698,12 @@ function FilterScreenIcon() {
       ].map(([name, rest, kcal, fit], i) => (
         <g key={name}>
           <rect x="16" y={80 + i * 74} width="168" height="62" rx="12"
-            fill={fit ? 'rgba(138,154,107,.12)' : 'rgba(255,255,255,.05)'}
-            stroke={fit ? 'rgba(138,154,107,.3)' : 'none'} strokeWidth="1" />
-          {fit && <text x="152" y={95 + i * 74} fill="#8a9a6b" fontSize="9" fontFamily="Inter,sans-serif">✓ цель</text>}
+            fill={fit ? 'rgba(185,71,65,.12)' : 'rgba(255,255,255,.05)'}
+            stroke={fit ? 'rgba(185,71,65,.3)' : 'none'} strokeWidth="1" />
+          {fit && <text x="152" y={95 + i * 74} fill="#b94741" fontSize="9" fontFamily="Inter,sans-serif">✓ цель</text>}
           <rect x="28" y={92 + i * 74} width="70" height="8" rx="4" fill="rgba(251,243,225,.55)" />
           <rect x="28" y={106 + i * 74} width="48" height="6" rx="3" fill="rgba(251,243,225,.25)" />
-          <rect x="28" y={120 + i * 74} width="34" height="14" rx="6" fill="rgba(212,122,58,.2)" />
+          <rect x="28" y={120 + i * 74} width="34" height="14" rx="6" fill="rgba(254,98,88,.2)" />
           <text x="45" y={131 + i * 74} textAnchor="middle" fill="var(--warm-warm)" fontSize="9" fontFamily="Inter,sans-serif" fontWeight="600">{kcal}</text>
         </g>
       ))}
@@ -719,7 +719,7 @@ function VerdictIcon({ verdict }) {
   if (verdict === 'good') {
     return (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" fill="#4ade80" />
+        <circle cx="12" cy="12" r="10" fill="#fe6258" />
         <path d="M7 12 L10.5 15.5 L17 8.5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     )
@@ -758,18 +758,18 @@ const hiwStyles = `
   --warm-bg: #f3ede2;
   --warm-bg-soft: #fbf3e1;
   --warm-card: #ffffff;
-  --warm-ink: #2a2620;
-  --warm-ink-soft: #7a6f5f;
+  --warm-ink: #2b1d18;
+  --warm-ink-soft: #6a5047;
   --warm-rule: #ded3bf;
-  --warm-rule-strong: rgba(42, 38, 32, 0.15);
-  --warm-warm: #d47a3a;
-  --warm-accent-dk: #a95725;
-  --warm-p: #8a9a6b;
-  --warm-f: #e8a15e;
-  --warm-c: #d87a5e;
+  --warm-rule-strong: rgba(43, 29, 24, 0.15);
+  --warm-warm: #fe6258;
+  --warm-accent-dk: #fe6258;
+  --warm-p: #b94741;
+  --warm-f: #fe6258;
+  --warm-c: #fe6258;
   color: var(--warm-ink);
   background: var(--warm-bg);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: "Golos Text", system-ui, sans-serif;
   width: 100%;
   min-height: 100vh;
 }
@@ -791,7 +791,7 @@ const hiwStyles = `
   padding: 64px 24px 0;
   position: relative;
   background:
-    radial-gradient(ellipse 800px 400px at 50% 0%, rgba(212,122,58,.13), transparent 60%),
+    radial-gradient(ellipse 800px 400px at 50% 0%, rgba(254,98,88,.13), transparent 60%),
     var(--warm-bg);
 }
 
@@ -800,7 +800,7 @@ const hiwStyles = `
 }
 
 .hiw__hero-title {
-  font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+  font-family: "Golos Text", system-ui, sans-serif;
   font-size: clamp(2rem, 5vw, 3.2rem);
   line-height: 1.12;
   font-weight: 400;
@@ -839,7 +839,7 @@ const hiwStyles = `
   font-weight: 600;
   text-decoration: none;
   transition: opacity .18s, transform .18s;
-  box-shadow: 0 6px 24px rgba(212,122,58,.35);
+  box-shadow: 0 6px 24px rgba(254,98,88,.35);
 }
 .hiw__hero-btn-primary:hover {
   opacity: .9;
@@ -875,7 +875,7 @@ const hiwStyles = `
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--warm-warm);
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: "Golos Text", system-ui, sans-serif;
 }
 .hiw__hero-stat span {
   font-size: .78rem;
@@ -915,7 +915,7 @@ const hiwStyles = `
   margin: 0 auto 56px;
 }
 .hiw__section-head h2 {
-  font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+  font-family: "Golos Text", system-ui, sans-serif;
   font-size: clamp(1.6rem, 3.5vw, 2.4rem);
   font-weight: 400;
   margin: 0 0 14px;
@@ -935,7 +935,7 @@ const hiwStyles = `
 }
 .hiw__problem--intro {
   background:
-    radial-gradient(ellipse 900px 420px at 50% 0%, rgba(212,122,58,.13), transparent 60%),
+    radial-gradient(ellipse 900px 420px at 50% 0%, rgba(254,98,88,.13), transparent 60%),
     var(--warm-bg);
 }
 .hiw__pain-grid {
@@ -952,7 +952,7 @@ const hiwStyles = `
   padding: 32px 28px;
   transition: box-shadow .2s;
 }
-.hiw__pain-card:hover { box-shadow: 0 8px 28px rgba(42,38,32,.1); }
+.hiw__pain-card:hover { box-shadow: 0 8px 28px rgba(43,29,24,.1); }
 .hiw__pain-icon { margin-bottom: 20px; }
 .hiw__pain-card h3 { font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; color: var(--warm-ink); }
 .hiw__pain-card p  { font-size: .92rem; color: var(--warm-ink-soft); line-height: 1.65; margin: 0; }
@@ -981,7 +981,7 @@ const hiwStyles = `
 
 .hiw__step-num {
   display: block;
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: "Golos Text", system-ui, sans-serif;
   font-size: 3.5rem;
   color: var(--warm-warm);
   opacity: .5;
@@ -998,7 +998,7 @@ const hiwStyles = `
 }
 .hiw__phone-mock-inner {
   width: 220px;
-  background: #16110a;
+  background: #2b1d18;
   border-radius: 36px;
   border: 2px solid rgba(255,255,255,.12);
   padding: 20px 10px 28px;
@@ -1062,7 +1062,7 @@ const hiwStyles = `
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(212,122,58,.2);
+  background: rgba(254,98,88,.2);
   color: var(--warm-warm);
   font-size: .8rem;
   font-weight: 700;
@@ -1087,7 +1087,7 @@ const hiwStyles = `
 .hiw__compare-table-wrap {
   overflow-x: auto;
   border-radius: 20px;
-  box-shadow: 0 12px 40px rgba(42,38,32,.1);
+  box-shadow: 0 12px 40px rgba(43,29,24,.1);
   width: 100%;
 }
 .hiw__compare-table {
@@ -1114,8 +1114,8 @@ const hiwStyles = `
   border-top: 1px solid var(--warm-rule);
   vertical-align: middle;
 }
-.hiw__compare-row--highlight { background: rgba(212,122,58,.06); }
-.hiw__compare-row--highlight td { border-top-color: rgba(212,122,58,.25); font-weight: 500; }
+.hiw__compare-row--highlight { background: rgba(254,98,88,.06); }
+.hiw__compare-row--highlight td { border-top-color: rgba(254,98,88,.25); font-weight: 500; }
 .hiw__compare-name {
   font-weight: 500;
   color: var(--warm-ink);
@@ -1181,7 +1181,7 @@ const hiwStyles = `
   background: var(--warm-card);
   transition: border-color .15s;
 }
-.hiw__faq-item.is-open { border-color: rgba(212,122,58,.4); }
+.hiw__faq-item.is-open { border-color: rgba(254,98,88,.4); }
 .hiw__faq-q {
   width: 100%;
   display: flex;
@@ -1232,14 +1232,14 @@ const hiwStyles = `
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(42, 38, 32, .42);
+  background: rgba(43, 29, 24, .42);
 }
 .hiw__suggest-dialog {
   position: relative;
   width: min(420px, 100%);
   max-height: min(720px, calc(100vh - 48px));
   overflow-y: auto;
-  box-shadow: 0 24px 72px rgba(42, 38, 32, .24);
+  box-shadow: 0 24px 72px rgba(43, 29, 24, .24);
 }
 
 /* ── CTA ── */
@@ -1250,7 +1250,7 @@ const hiwStyles = `
   padding: 80px 24px 72px;
 }
 .hiw__cta h2 {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: "Golos Text", system-ui, sans-serif;
   font-size: clamp(2rem, 5vw, 3.4rem);
   font-weight: 400;
   margin: 0 0 14px;
@@ -1330,7 +1330,7 @@ const hiwStyles = `
     gap: 6px;
     border-radius: 16px;
     background: var(--warm-ink);
-    box-shadow: 0 10px 28px rgba(42, 38, 32, .12);
+    box-shadow: 0 10px 28px rgba(43, 29, 24, .12);
   }
   .hiw__hero-stat strong {
     font-size: 1.42rem;
@@ -1383,11 +1383,11 @@ const hiwStyles = `
     border: 1px solid var(--warm-rule);
     border-radius: 16px;
     background: var(--warm-card);
-    box-shadow: 0 8px 24px rgba(42,38,32,.07);
+    box-shadow: 0 8px 24px rgba(43,29,24,.07);
   }
   .hiw__compare-row--highlight {
-    border-color: rgba(212,122,58,.34);
-    background: rgba(212,122,58,.08) !important;
+    border-color: rgba(254,98,88,.34);
+    background: rgba(254,98,88,.08) !important;
   }
   .hiw__compare-table td {
     border-top: 0;

@@ -52,7 +52,7 @@ export default function Footer() {
           </nav>
 
           <div className="site-footer__meta">
-            <span className="site-footer__copy">© {year} RestaurantSecret</span>
+            <span className="site-footer__copy">© {year} AnyEat</span>
             <span className="site-footer__dot" aria-hidden="true">•</span>
             <span className="site-footer__legal">Самозанятое лицо (НПД), Савастьян Дарья, ИНН 771007750946</span>
           </div>

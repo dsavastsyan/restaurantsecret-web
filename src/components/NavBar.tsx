@@ -9,6 +9,7 @@ import AccountButton from "./AccountButton";
 import GuestEntryButton from "./GuestEntryButton";
 import kbjuCopy from "./kbju/copy.ru.json";
 import HomeIcon from "./HomeIcon";
+import AnyEatLogo from "./AnyEatLogo";
 
 export default function NavBar({ forceGuest = false }: { forceGuest?: boolean }) {
   const token = useAuth((state) => state.accessToken);
@@ -62,7 +63,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
             )}
 
             <Link to="/" className="navbar__brand navbar__brand--guest">
-              <span>RestaurantSecret</span>
+              <AnyEatLogo />
             </Link>
           </div>
 
@@ -156,7 +157,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
         </div>
 
         <Link to="/" className="navbar__brand navbar__brand--center">
-          <span>RestaurantSecret</span>
+          <AnyEatLogo />
         </Link>
 
         <div className="navbar__right">

@@ -1,3 +1,4 @@
+import AnyEatLogo from '../components/AnyEatLogo.jsx'
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
@@ -431,10 +432,9 @@ export default function Landing() {
       <main className={`landing-warm landing-warm--${themeMode}`} data-theme={themeMode}>
         <header className="landing-warm__nav">
           <div className="landing-warm__nav-left">
-            <Link to="/" className="landing-warm__brand-link" aria-label="RestaurantSecret">
-              <img src="/assets/logo-64.png" width="32" height="32" alt="" aria-hidden="true" className="landing-warm__logo" />
-              <span className="landing-warm__brand">RestaurantSecret</span>
-            </Link>
+            <Link to="/" className="landing-warm__brand-link" aria-label="AnyEat">
+            <AnyEatLogo />
+          </Link>
           </div>
 
           <nav className="landing-warm__nav-center" aria-label="Разделы">
@@ -902,7 +902,7 @@ export default function Landing() {
           </div>
 
           <div className="landing-warm__footer-meta">
-            <span>© 2026 RestaurantSecret</span>
+            <span>© 2026 AnyEat</span>
             <span>•</span>
             <span>Самозанятое лицо (НПД), Савастьян Дарья, ИНН 771007750946</span>
           </div>
@@ -924,7 +924,7 @@ export default function Landing() {
 const WEBSITE_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'RestaurantSecret',
+  name: 'AnyEat',
   url: 'https://restaurantsecret.ru',
   potentialAction: {
     '@type': 'SearchAction',
