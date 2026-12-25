@@ -23,6 +23,7 @@ import {
 
 import { LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
 import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, paymentConditions, retryOffer, storeSubscriptionSource, trialReturnOutcome, withRetryPrice } from "@/lib/subscribeFlow.js";
+import { useGiftSales } from "@/lib/gifts";
 import subscriptionExpiredPng from "@/assets/subscription/subscription-expired.png";
 
 type SubscriptionStatusResponse = {
@@ -41,6 +42,7 @@ type SubscriptionStatusResponse = {
   promo_requires_subscribing?: boolean | null;
   auto_renewal_enabled?: boolean;
   price_rub?: number | null;
+  gift_term_months?: number | null;
   payment_retry_scheduled?: boolean;
   retry_pay_price_rub?: number | null;
   card_update_required?: boolean;
@@ -222,6 +224,7 @@ function SubscriptionSkeleton() {
 }
 
 export default function AccountSubscription() {
+  const giftSales = useGiftSales();
   const location = useLocation() as { state: SubscriptionLocationState };
   const navigate = useNavigate();
   const { accessToken, logout } = useAuth((state) => ({
@@ -505,12 +508,12 @@ export default function AccountSubscription() {
   const expiresLabel = useMemo(() => formatDate(statusData?.expires_at), [statusData?.expires_at, formatDate]);
   const currentPlanKey = typeof statusData?.plan === "string" ? statusData.plan.trim().toLowerCase() : "";
   const currentUiPlan: UiPlan | null = currentPlanKey === "monthly" ? "month" : currentPlanKey === "annual" ? "year" : null;
-  const planTitle = PLAN_LABELS[currentPlanKey] || "Тариф";
+  const planTitle = statusData?.gift_term_months ? `Подарочная подписка на ${statusData.gift_term_months === 12 ? '1 год' : '6 месяцев'}` : PLAN_LABELS[currentPlanKey] || "Тариф";
   // Действующий месячный тариф стоит столько, на сколько оформлен (price_rub из /status),
   // а не столько, сколько платят новые. Ответ без поля описывает старые подписки: 199 ₽.
   const statusPrice = Number(statusData?.price_rub);
   const currentMonthlyPriceRub = Number.isFinite(statusPrice) && statusPrice > 0 ? statusPrice : LEGACY_MONTHLY_PRICE_RUB;
-  const planPriceBadge = currentPlanKey === "monthly"
+  const planPriceBadge = statusData?.gift_term_months ? 'ПОДАРОЧНЫЙ ДОСТУП' : currentPlanKey === "monthly"
     ? `${currentMonthlyPriceRub} РУБ / МЕСЯЦ`
     : PLAN_PRICE_BADGES[currentPlanKey] || "ТЕКУЩИЙ ТАРИФ";
   const expiredTitle = isPaymentRetryScheduled ? "Оплата не прошла" : "Подписка истекла";
@@ -520,15 +523,17 @@ export default function AccountSubscription() {
       : "Мы попробуем списать оплату ещё раз. Вы можете отменить повторное списание ниже."
     : `Ваша подписка на ${planTitle} закончилась ${expiresLabel ?? ""}`.trim();
   const isAnnualPlan = currentPlanKey === "annual";
-  const canShowAnnualOffer = isActive && currentPlanKey === "monthly";
+  const canShowAnnualOffer = isActive && currentPlanKey === "monthly" && !statusData?.gift_term_months;
+  // Подарок: ни тарифа с ценой, ни списаний, ни промодоступа.
+  const isGift = Boolean(statusData?.gift_term_months);
   const isNonRenewingPromoAccess =
-    statusData?.source?.startsWith("promo:") && statusData?.promo_requires_subscribing === false;
+    !isGift && statusData?.source?.startsWith("promo:") && statusData?.promo_requires_subscribing === false;
   const isAutoRenewalEnabled = Boolean(statusData?.auto_renewal_enabled);
   // Пробный с картой: до первого списания кнопка называется «Отменить автосписание».
   const isTrialAutopay = Boolean(statusData?.is_trial && isAutoRenewalEnabled && statusData?.next_charge_at);
-  const activePlanTitle = isNonRenewingPromoAccess ? "Промодоступ" : currentPlanKey === "annual" ? "Год" : currentPlanKey === "monthly" ? "Месяц" : currentPlanKey === "mock" ? "Промодоступ" : planTitle;
-  const activePlanPrice = isNonRenewingPromoAccess ? "0 ₽" : currentPlanKey === "annual" ? "1 490 ₽" : currentPlanKey === "monthly" ? formatRub(currentMonthlyPriceRub) : currentPlanKey === "mock" ? "0 ₽" : planPriceBadge;
-  const activePlanPeriod = isNonRenewingPromoAccess ? "" : currentPlanKey === "annual" ? "/год" : currentPlanKey === "monthly" ? "/мес" : "";
+  const activePlanTitle = isGift ? (statusData?.gift_term_months === 12 ? "Подарок на год" : "Подарок на 6 месяцев") : isNonRenewingPromoAccess ? "Промодоступ" : currentPlanKey === "annual" ? "Год" : currentPlanKey === "monthly" ? "Месяц" : currentPlanKey === "mock" ? "Промодоступ" : planTitle;
+  const activePlanPrice = isGift ? "" : isNonRenewingPromoAccess ? "0 ₽" : currentPlanKey === "annual" ? "1 490 ₽" : currentPlanKey === "monthly" ? formatRub(currentMonthlyPriceRub) : currentPlanKey === "mock" ? "0 ₽" : planPriceBadge;
+  const activePlanPeriod = isGift || isNonRenewingPromoAccess ? "" : currentPlanKey === "annual" ? "/год" : currentPlanKey === "monthly" ? "/мес" : "";
   const activeRenewalLabel = isCancellationScheduled
     ? "Автопродление отключено"
     : isAutoRenewalEnabled
@@ -1214,6 +1219,7 @@ export default function AccountSubscription() {
 
       {!loading && (
         <div className="account-subscription-v2">
+          {giftSales && <Link to="/gift" className="account-subscription-v2__btn-history">Подарить подписку →</Link>}
           {showAnnualOffer && (
             <div className="account-subscription-v2__annual-upgrade" aria-label="Переход на годовой тариф">
               <div className="account-subscription-v2__annual-toolbar">

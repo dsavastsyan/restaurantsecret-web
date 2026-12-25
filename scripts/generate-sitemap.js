@@ -757,6 +757,13 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       }),
     },
     {
+      path: '/gift',
+      title: 'Подписка AnyEat в подарок',
+      description: 'Подарите подписку AnyEat. Открытка с кодом появится сразу после оплаты.',
+      canonical: `${BASE_URL}/gift/`,
+      fallbackHtml: fallbackPage({ title: 'Подписка AnyEat в подарок', description: 'Открытка с кодом сразу после оплаты.' }),
+    },
+    {
       path: '/suggest-kbju',
       title: 'Предложить КБЖУ — RestaurantSecret',
       description: 'Помогите нам добавить в AnyEat больше ресторанов с актуальными КБЖУ',

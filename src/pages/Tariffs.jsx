@@ -13,6 +13,7 @@ import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { PriceDeadlineBlock } from '@/components/PriceDeadline'
 import { FALLBACK_ANNUAL_PRICE_RUB, formatRub } from '@/lib/subscriptionPrices'
+import { useGiftSales } from '@/lib/gifts'
 import kbjuCopy from '@/components/kbju/copy.ru.json'
 
 const freeFeatures = [
@@ -34,6 +35,7 @@ const proFeatures = [
 ]
 
 export default function Tariffs() {
+  const giftSales = useGiftSales()
   useMeta({
     title: 'Подписка и тарифы — RestaurantSecret',
     description: 'Бесплатный и премиум доступ к КБЖУ всех ресторанов Москвы. Есть бесплатный пробный период.',
@@ -204,6 +206,7 @@ export default function Tariffs() {
               </div>
             </article>
           </div>
+          {giftSales && <div className="gift-promo"><div><strong>Подписка в подарок</strong><span>Открытка с кодом сразу после оплаты</span></div><Link to="/gift">Подарить</Link></div>}
         </section>
       </main>
 
