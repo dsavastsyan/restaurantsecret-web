@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { APP_SCREENS, appUrlForDevice } from "./appScreens";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, apiGet, apiPost, quotePromo, redeemPromo, isUnauthorizedError, PromoQuote, attachPaymentMethod, syncTrialPayment } from "@/lib/api";
 import { paymentAttribution } from "@/lib/paymentAttribution";
@@ -251,8 +252,8 @@ export default function AccountSubscription() {
   const [canceling, setCanceling] = useState(false);
   const [resuming, setResuming] = useState(false);
   const [isCancelReasonOpen, setIsCancelReasonOpen] = useState(false);
-  // Отмена в два шага: сначала причина, потом подтверждение с датой, до которой доступ сохранится.
-  const [cancelStep, setCancelStep] = useState<"reason" | "confirm">("reason");
+  // Отмена: сначала напоминаем, что есть в приложении, потом причина и подтверждение с датой конца доступа.
+  const [cancelStep, setCancelStep] = useState<"app" | "reason" | "confirm">("app");
   const [cancelReason, setCancelReason] = useState<CancellationReason | null>(null);
   const [cancelReasonDetails, setCancelReasonDetails] = useState("");
   const resumingRef = useRef(false);
@@ -573,7 +574,7 @@ export default function AccountSubscription() {
       : isPaymentRetryScheduled
         ? "Управление подпиской"
         : isNeverSubscribed
-          ? "Оформить подписку"
+          ? "Выберите тариф"
           : isActive
             ? "Моя подписка"
             : "Управление подпиской";
@@ -925,7 +926,7 @@ export default function AccountSubscription() {
     if (!accessToken || canceling) return;
     setCancelReason(null);
     setCancelReasonDetails("");
-    setCancelStep("reason");
+    setCancelStep("app");
     setIsCancelReasonOpen(true);
     analytics.track("subscription_cancel_reason_opened", {
       plan: statusData?.plan || "unknown",
@@ -1199,9 +1200,6 @@ export default function AccountSubscription() {
         <h2 id="account-subscription-heading" className="account-panel-v2__title">
           {pageTitle}
         </h2>
-        {isNeverSubscribed && (
-          <p className="account-panel-v2__subtitle">Выберите подходящий тариф</p>
-        )}
         {showRenewCheckout && (
           <p className="account-panel-v2__subtitle">Выберите месячный или годовой тариф</p>
         )}
@@ -1555,6 +1553,32 @@ export default function AccountSubscription() {
               </svg>
             </button>
 
+            {cancelStep === "app" ? (
+              <>
+                <div className="subscription-cancel-modal__header">
+                  <h3 id="subscription-cancel-modal-title" className="subscription-cancel-modal__title">
+                    Вы уже пробовали это?
+                  </h3>
+                  <p id="subscription-cancel-modal-description" className="subscription-cancel-modal__description">
+                    Всё это входит в вашу подписку и ждёт в приложении
+                  </p>
+                </div>
+                <ul className="cab-cancel-list">
+                  {APP_SCREENS.map((feature) => <li key={feature}>{feature}</li>)}
+                </ul>
+                <a
+                  className="cab-button cab-button--primary"
+                  href={appUrlForDevice()}
+                  onClick={() => analytics.track("cabinet_app_click", { store: "cancel_step" })}
+                >
+                  Открыть приложение
+                </a>
+                <button className="cab-cancel-anyway" type="button" onClick={() => setCancelStep("reason")}>
+                  Всё равно отменить
+                </button>
+              </>
+            ) : (
+              <>
             <div className="subscription-cancel-modal__header">
               <h3 id="subscription-cancel-modal-title" className="subscription-cancel-modal__title">
                 Жаль, что Вы уходите 😔
@@ -1647,6 +1671,8 @@ export default function AccountSubscription() {
                 </button>
               )}
             </div>
+              </>
+            )}
           </div>
         </div>
       )}

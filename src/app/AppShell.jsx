@@ -281,9 +281,10 @@ export default function AppShell() {
   const isChainHubPage = /^\/restaurants\/[^/]+\/?$/.test(normalizedPath)
   const isSearchPage = normalizedPath === '/search' || normalizedPath === '/app/search'
   // Broader than the modal's own auto-trigger pages — the banner is meant to
-  // be a persistent presence on every key page, including the account area.
+  // be a persistent presence on every key page. Не в кабинете: там приложение
+  // и так занимает весь экран.
   const isAnyEatBannerEligible =
-    isLanding || isRestaurantsCatalogPage || isSearchPage || isRestaurantMenuPage || isAccountPage
+    isLanding || isRestaurantsCatalogPage || isSearchPage || isRestaurantMenuPage
 
   // Idle guard for QR-scanned menu access: any interaction resets the clock,
   // and 15 minutes of inactivity revokes the temporary pass and, if the user
