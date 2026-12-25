@@ -29084,3 +29084,33 @@ button.tariffs-nav__cta {
   font-family: inherit;
   cursor: pointer;
 }
+
+.anyeat-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.anyeat-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.anyeat-logo__word {
+  width: 87px;
+  height: 30px;
+  flex: none;
+}
+
+@media (max-width: 360px) {
+  .anyeat-logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .anyeat-logo__word {
+    width: 75px;
+    height: 26px;
+  }
+}

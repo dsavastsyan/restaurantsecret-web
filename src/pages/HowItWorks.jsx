@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom'
 import { useMeta } from '@/lib/useMeta'
 
 import { CookieSettingsModal } from '@/components/CookieSettingsModal'
-import HomeIcon from '@/components/HomeIcon'
 import GuestEntryButton from '@/components/GuestEntryButton'
 import PublicAccountLink from '@/components/PublicAccountLink'
 import TelegramFooterLink from '@/components/TelegramFooterLink'
@@ -16,6 +15,7 @@ import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { FALLBACK_ANNUAL_PRICE_RUB, formatPerDay, formatRub, monthlyLabel, trialDaysLabel, trialFreeLabel } from '@/lib/subscriptionPrices'
 import kbjuCopy from '@/components/kbju/copy.ru.json'
+import AnyEatLogo from '@/components/AnyEatLogo'
 
 // ─────────────────────────────────────────────
 // Данные
@@ -218,9 +218,8 @@ export default function HowItWorks() {
       {/* ── Навбар ── */}
       <header className="landing-warm__nav">
         <div className="landing-warm__nav-left">
-          <Link to="/" className="landing-warm__brand-link" aria-label="RestaurantSecret">
-            <HomeIcon />
-            <span className="landing-warm__brand">RestaurantSecret</span>
+          <Link to="/" className="landing-warm__brand-link" aria-label="AnyEat, на главную">
+            <AnyEatLogo />
           </Link>
         </div>
         <nav className="landing-warm__nav-center" aria-label="Разделы">
