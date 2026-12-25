@@ -17,15 +17,15 @@ const PAGES = [
     path: '/legal/',
     dir: 'legal',
     module: '/src/pages/Legal.jsx',
-    title: 'Пользовательское соглашение — RestaurantSecret',
-    description: 'Пользовательское соглашение (оферта) сервиса RestaurantSecret',
+    title: 'Пользовательское соглашение — AnyEat',
+    description: 'Пользовательское соглашение (оферта) сервиса AnyEat',
   },
   {
     path: '/privacy/',
     dir: 'privacy',
     module: '/src/pages/Privacy.jsx',
-    title: 'Политика конфиденциальности — RestaurantSecret',
-    description: 'Политика конфиденциальности сервиса RestaurantSecret',
+    title: 'Политика конфиденциальности — AnyEat',
+    description: 'Политика конфиденциальности сервиса AnyEat',
   },
 ]
 
