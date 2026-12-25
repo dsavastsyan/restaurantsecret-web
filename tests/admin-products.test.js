@@ -53,7 +53,8 @@ test('coverage percent and D1 timestamps', () => {
 test('curator cards get their own source label and the all-products view exists', () => {
   assert.equal(PRODUCT_SOURCES.curator, 'Обходчик (скан этикетки)')
   assert.ok(COMPLETENESS_ISSUES.all)
-  assert.match(formatDate('2026-11-18 17:30:15'), /18 ноября 2026/)
+  // Дата показывается по местному времени: середина дня по UTC даёт одно число в любом поясе.
+  assert.match(formatDate('2026-11-18 10:30:15'), /18 ноября 2026/)
   assert.equal(formatDate(null), '—')
 })
 
