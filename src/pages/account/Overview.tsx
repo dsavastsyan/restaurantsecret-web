@@ -11,6 +11,8 @@ import { useSubscriptionPrices } from "@/hooks/useSubscriptionPrices";
 import { APP_SCREENS, APP_STORE_URL, ANDROID_APK_URL } from "./appScreens";
 
 const SECONDS_PER_SCREEN = 3;
+// Номер картинки в public/cabinet и подпись. Экрана дневника в слайд-шоу нет, в списке при отмене он остаётся.
+const SLIDES = APP_SCREENS.map((caption, index) => ({ caption, image: index + 1 })).filter((slide) => slide.image !== 5);
 
 export default function AccountOverview() {
   const { token } = useOutletContext<AccountOutletContext>();
@@ -61,7 +63,7 @@ export default function AccountOverview() {
           Всё самое интересное <span>в приложении</span>
         </h1>
         <p className="cab-hero__text">
-          Дневник, сканер, рацион и меню ресторанов в телефоне.{" "}
+          Дневник, сканер, ввод по фразе, рацион и меню ресторанов в телефоне.{" "}
           {isActive
             ? "Подписка уже ваша: войдите с той же почтой"
             : "Скачайте и начните вести дневник уже сегодня"}
@@ -69,12 +71,12 @@ export default function AccountOverview() {
 
         <div className="cab-phone">
           <div className="cab-phone__screens">
-            {APP_SCREENS.map((caption, index) => (
+            {SLIDES.map(({ caption, image }, index) => (
               <img
                 key={caption}
                 className="cab-phone__screen"
                 style={{ animationDelay: `${index * SECONDS_PER_SCREEN - 0.5}s` }}
-                src={`/cabinet/screen-${index + 1}.webp`}
+                src={`/cabinet/screen-${image}.webp`}
                 alt={caption}
                 width={557}
                 height={1056}
@@ -82,7 +84,7 @@ export default function AccountOverview() {
             ))}
           </div>
           <div className="cab-phone__captions" aria-hidden="true">
-            {APP_SCREENS.map((caption, index) => (
+            {SLIDES.map(({ caption }, index) => (
               <div key={caption} style={{ animationDelay: `${index * SECONDS_PER_SCREEN - 0.5}s` }}>
                 {caption}
               </div>

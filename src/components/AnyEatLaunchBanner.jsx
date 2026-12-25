@@ -60,7 +60,7 @@ const CTA_URL = getCtaUrl(IS_IOS)
 
 // Один текст для всех: сайт переезжает в приложение, подписка остаётся той же.
 const BANNER_TEXT =
-  'RestaurantSecret переезжает в приложение AnyEat. Подписка, оформленная на сайте, продолжает работать и там'
+  'RestaurantSecret теперь AnyEat. Подписка с сайта действует и в приложении'
 
 export default function AnyEatLaunchBanner({ eligible = false }) {
   const token = useAuth((state) => state.accessToken)
