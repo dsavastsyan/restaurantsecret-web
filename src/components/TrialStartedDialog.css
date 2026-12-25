@@ -68,8 +68,8 @@
 
 .trial-started__button--app,
 .trial-started__button--app:hover {
-  border-color: #b94741;
-  background: linear-gradient(180deg, #b94741 0%, #b94741 100%);
+  border-color: #5f6e49;
+  background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
   color: #fffdfb;
 }
 

@@ -148,8 +148,8 @@ export default function MapCuisineFilter({ cuisines = [], selectedCuisines = [],
                     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
                 }
                 .filter-trigger.active {
-                    border-color: var(--rs-accent, #b94741);
-                    box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.1);
+                    border-color: var(--rs-accent, #5f6e49);
+                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.1);
                     background: var(--app-surface, #fff);
                 }
                 .trigger-text-wrapper {
@@ -217,7 +217,7 @@ export default function MapCuisineFilter({ cuisines = [], selectedCuisines = [],
                 .filter-trigger.active .chevron::before {
                     transform: rotate(-135deg);
                     margin-top: 4px;
-                    border-color: var(--rs-accent, #b94741);
+                    border-color: var(--rs-accent, #5f6e49);
                 }
                 .filter-dropdown {
                     position: absolute;
@@ -255,8 +255,8 @@ export default function MapCuisineFilter({ cuisines = [], selectedCuisines = [],
                     transition: all 0.2s ease;
                 }
                 .toggle-all-btn:hover {
-                    border-color: var(--rs-accent, #b94741);
-                    color: var(--rs-accent, #b94741);
+                    border-color: var(--rs-accent, #5f6e49);
+                    color: var(--rs-accent, #5f6e49);
                     background: var(--app-surface-2, #fff8f3);
                 }
                 .search-input-wrapper {
@@ -281,9 +281,9 @@ export default function MapCuisineFilter({ cuisines = [], selectedCuisines = [],
                     transition: all 0.2s ease;
                 }
                 .search-box input:focus {
-                    border-color: var(--rs-accent, #b94741);
+                    border-color: var(--rs-accent, #5f6e49);
                     background: var(--app-surface, #fff);
-                    box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.08);
+                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.08);
                 }
                 .options-list {
                     max-height: 320px;
@@ -311,7 +311,7 @@ export default function MapCuisineFilter({ cuisines = [], selectedCuisines = [],
                     background: var(--app-surface-2, #fff8f3);
                 }
                 .option-item.selected {
-                    background: rgba(185, 71, 65, 0.08);
+                    background: rgba(95, 110, 73, 0.08);
                 }
                 .checkbox {
                     width: 20px;
@@ -326,8 +326,8 @@ export default function MapCuisineFilter({ cuisines = [], selectedCuisines = [],
                     flex-shrink: 0;
                 }
                 .option-item.selected .checkbox {
-                    background: var(--rs-accent, #b94741);
-                    border-color: var(--rs-accent, #b94741);
+                    background: var(--rs-accent, #5f6e49);
+                    border-color: var(--rs-accent, #5f6e49);
                     transform: scale(1.05);
                 }
                 .check {

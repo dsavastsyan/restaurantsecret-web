@@ -26,9 +26,9 @@
   justify-self: center;
   min-height: 40px;
   padding: 8px 18px;
-  border: 1px solid #b94741;
+  border: 1px solid #5f6e49;
   border-radius: 999px;
-  background: #b94741;
+  background: #5f6e49;
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -36,6 +36,6 @@
 }
 
 .service-unavailable__button:hover {
-  background: #9d3532;
-  border-color: #9d3532;
+  background: #3f4a31;
+  border-color: #3f4a31;
 }

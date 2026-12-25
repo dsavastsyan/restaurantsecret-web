@@ -769,7 +769,7 @@ export default function RestaurantMap({
         .map-fastfood-filter input {
           width: 16px;
           height: 16px;
-          accent-color: #b94741;
+          accent-color: #5f6e49;
           margin: 0;
           flex-shrink: 0;
         }
@@ -782,7 +782,7 @@ export default function RestaurantMap({
         }
 
         .badge {
-          background: var(--brand, #b94741);
+          background: var(--brand, #5f6e49);
           color: #fff;
           padding: 3px 8px;
           border-radius: 8px;
@@ -880,7 +880,7 @@ export default function RestaurantMap({
         }
 
         .popup-link {
-          color: var(--brand, #b94741);
+          color: var(--brand, #5f6e49);
           font-weight: 600;
           text-decoration: none;
           display: inline-flex;

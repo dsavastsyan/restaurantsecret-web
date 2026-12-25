@@ -455,14 +455,14 @@ const styles = `
   gap: 8px;
   padding: 10px 14px;
   border-radius: 14px;
-  border-color: rgba(185, 71, 65, 0.28);
-  background: linear-gradient(120deg, rgba(185, 71, 65, 0.12), rgba(43, 29, 24, 0.04));
+  border-color: rgba(95, 110, 73, 0.28);
+  background: linear-gradient(120deg, rgba(95, 110, 73, 0.12), rgba(43, 29, 24, 0.04));
   color: #2b1d18;
   box-shadow: 0 10px 26px rgba(43, 29, 24, 0.08);
 }
 .rp__outdated:hover {
-  border-color: rgba(185, 71, 65, 0.4);
-  background: linear-gradient(120deg, rgba(185, 71, 65, 0.16), rgba(43, 29, 24, 0.06));
+  border-color: rgba(95, 110, 73, 0.4);
+  background: linear-gradient(120deg, rgba(95, 110, 73, 0.16), rgba(43, 29, 24, 0.06));
   box-shadow: 0 12px 30px rgba(43, 29, 24, 0.12);
 }
 .rp__outdated-icon {
@@ -471,7 +471,7 @@ const styles = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #9d3532;
+  color: #3f4a31;
   font-size: 15px;
 }
 

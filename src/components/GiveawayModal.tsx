@@ -115,19 +115,19 @@ function MaxIcon() {
 
 function BotanicalDecor() {
   const dots = [
-    ['8%', '72%', 'rgba(254,98,88,0.16)', 4],
-    ['88%', '62%', 'rgba(185,71,65,0.14)', 3.5],
-    ['18%', '28%', 'rgba(254,98,88,0.12)', 3],
-    ['82%', '28%', 'rgba(254,98,88,0.14)', 3],
-    ['50%', '8%', 'rgba(185,71,65,0.14)', 2.5],
-    ['35%', '88%', 'rgba(254,98,88,0.12)', 3],
-    ['65%', '90%', 'rgba(254,98,88,0.12)', 2.5],
+    ['8%', '72%', 'rgba(95,110,73,0.16)', 4],
+    ['88%', '62%', 'rgba(95,110,73,0.14)', 3.5],
+    ['18%', '28%', 'rgba(95,110,73,0.12)', 3],
+    ['82%', '28%', 'rgba(95,110,73,0.14)', 3],
+    ['50%', '8%', 'rgba(95,110,73,0.14)', 2.5],
+    ['35%', '88%', 'rgba(95,110,73,0.12)', 3],
+    ['65%', '90%', 'rgba(95,110,73,0.12)', 2.5],
   ] as const
 
   return (
     <div className="rs-giveaway__decor" aria-hidden="true">
       <svg viewBox="0 0 520 620" preserveAspectRatio="none">
-        <ellipse cx="260" cy="-36" rx="280" ry="320" fill="none" stroke="rgba(254,98,88,0.06)" strokeWidth="1" />
+        <ellipse cx="260" cy="-36" rx="280" ry="320" fill="none" stroke="rgba(95,110,73,0.06)" strokeWidth="1" />
         <g className="rs-giveaway__wheat">
           <line x1="470" y1="612" x2="472" y2="458" />
           {[0, 1, 2, 3, 4].map((item) => {

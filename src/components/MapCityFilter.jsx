@@ -78,8 +78,8 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
                 }
                 .city-filter-container .filter-trigger.active {
-                    border-color: var(--rs-accent, #b94741);
-                    box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.1);
+                    border-color: var(--rs-accent, #5f6e49);
+                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.1);
                 }
                 .city-filter-container .trigger-text-wrapper {
                     display: flex;
@@ -121,7 +121,7 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                 .city-filter-container .filter-trigger.active .chevron::before {
                     transform: rotate(-135deg);
                     margin-top: 4px;
-                    border-color: var(--rs-accent, #b94741);
+                    border-color: var(--rs-accent, #5f6e49);
                 }
                 .city-filter-container .filter-dropdown {
                     position: absolute;
@@ -161,7 +161,7 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                     background: var(--app-surface-2, #fff8f3);
                 }
                 .city-filter-container .option-item.selected {
-                    background: rgba(185, 71, 65, 0.08);
+                    background: rgba(95, 110, 73, 0.08);
                 }
                 .city-filter-container .city-name {
                     font-size: 14px;
@@ -173,7 +173,7 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                     font-weight: 700;
                 }
                 .city-filter-container .check {
-                    color: var(--rs-accent, #b94741);
+                    color: var(--rs-accent, #5f6e49);
                     font-size: 13px;
                     font-weight: bold;
                 }

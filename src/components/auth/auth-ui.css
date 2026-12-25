@@ -6,9 +6,9 @@
   --rsa-ink: #2b1d18;
   --rsa-muted: #6a5047;
   --rsa-rule: #dfd3be;
-  --rsa-green: #b94741;
-  --rsa-green-dark: #b94741;
-  --rsa-orange: #fe6258;
+  --rsa-green: #5f6e49;
+  --rsa-green-dark: #5f6e49;
+  --rsa-orange: #5f6e49;
   --rsa-danger: #b3402f;
   --rsa-serif: "Golos Text", system-ui, sans-serif;
   color: var(--rsa-ink);
@@ -74,7 +74,7 @@
 
 .rsa-input:focus {
   border-color: var(--rsa-green);
-  box-shadow: 0 0 0 3px rgba(185, 71, 65, 0.22);
+  box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.22);
 }
 
 .rsa-input[aria-invalid="true"] {

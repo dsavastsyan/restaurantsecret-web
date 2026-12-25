@@ -28,7 +28,7 @@ export default function MaintenanceScreen({ cfg }) {
             justifyContent: 'center',
             padding: '24px',
             textAlign: 'center',
-            background: 'radial-gradient(circle at 18% 20%, rgba(185, 71, 65, 0.08), transparent 32%), radial-gradient(circle at 82% 0%, rgba(254, 98, 88, 0.12), transparent 38%), linear-gradient(135deg, #fff8f3, #ffffff)',
+            background: 'radial-gradient(circle at 18% 20%, rgba(95, 110, 73, 0.08), transparent 32%), radial-gradient(circle at 82% 0%, rgba(95, 110, 73, 0.12), transparent 38%), linear-gradient(135deg, #fff8f3, #ffffff)',
             fontFamily: 'system-ui, -apple-system, sans-serif',
             color: 'var(--rs-text, #2b1d18)'
         }}>
@@ -48,7 +48,7 @@ export default function MaintenanceScreen({ cfg }) {
                     width: '64px',
                     height: '64px',
                     borderRadius: '20px',
-                    background: 'linear-gradient(135deg, var(--rs-accent, #b94741), var(--rs-primary, #fe6258))',
+                    background: 'linear-gradient(135deg, var(--rs-accent, #5f6e49), var(--rs-primary, #5f6e49))',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -74,11 +74,11 @@ export default function MaintenanceScreen({ cfg }) {
                         <div style={{
                             padding: '8px 16px',
                             borderRadius: '999px',
-                            background: 'rgba(185, 71, 65, 0.08)',
-                            color: '#9d3532',
+                            background: 'rgba(95, 110, 73, 0.08)',
+                            color: '#3f4a31',
                             fontSize: '14px',
                             fontWeight: '600',
-                            border: '1px solid rgba(185, 71, 65, 0.15)'
+                            border: '1px solid rgba(95, 110, 73, 0.15)'
                         }}>
                             {fromDate && <>с <b>{fromDate}</b></>}
                             {toDate && <> по <b>{toDate}</b></>}
