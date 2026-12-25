@@ -34,7 +34,7 @@ export function ConsentBlock({ auth }: { auth: EmailCodeAuth }) {
           onChange={(event) => auth.setMarketingConsent(event.target.checked)}
           disabled={auth.loading}
         />
-        <span>Хочу получать от RestaurantSecret персональные рекомендации, полезные материалы и рекламные предложения.</span>
+        <span>Хочу получать от AnyEat (ранее RestaurantSecret) персональные рекомендации, полезные материалы и рекламные предложения.</span>
       </label>
     </div>
   );
