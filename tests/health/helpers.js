@@ -27,7 +27,9 @@ export function watch(page) {
 export async function seePage(page, timeout = 30_000) {
   await page.waitForFunction(() => {
     const s = document.getElementById('rs-splash')
-    return !s || s.classList.contains('rs-splash--hide') || getComputedStyle(s).display === 'none'
+    // Пока страница разбирается, заставки в ней может ещё не быть: это не «уже видно».
+    if (!s) return document.readyState !== 'loading'
+    return s.classList.contains('rs-splash--hide') || getComputedStyle(s).display === 'none'
   }, null, { timeout })
   return Math.round(await page.evaluate(() => performance.now()))
 }
