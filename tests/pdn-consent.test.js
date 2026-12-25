@@ -10,7 +10,7 @@ import {
 } from '../src/lib/pdnConsent.js'
 
 const visitor = { isLoggedIn: false, stored: false, checked: false }
-const consentFields = { pdn_consent: true, pdn_consent_version: 'pdn-consent-2026-11-29' }
+const consentFields = { pdn_consent: true, pdn_consent_version: 'pdn-consent-2026-12-25' }
 
 test('no contact, no checkbox and no consent fields', () => {
   assert.deepEqual(pdnConsentState({ ...visitor, contact: '   ' }), { ask: false, blocked: false, fields: {} })

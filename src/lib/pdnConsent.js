@@ -1,7 +1,7 @@
 // Согласие на обработку персональных данных в формах, где посетитель без входа
 // оставляет почту или телефон. Вошедший дал согласие при регистрации.
 
-export const PDN_CONSENT_VERSION = 'pdn-consent-2026-11-29'
+export const PDN_CONSENT_VERSION = 'pdn-consent-2026-12-25'
 // Версия в ключе: после новой редакции согласия спросим заново.
 export const PDN_CONSENT_STORAGE_KEY = `rs_pdn_consent:${PDN_CONSENT_VERSION}`
 
