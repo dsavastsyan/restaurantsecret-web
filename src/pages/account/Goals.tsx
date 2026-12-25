@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/store/auth';
 import { useGoalsStore } from '@/store/goals';
 import { analytics } from '@/services/analytics';
+import { belowFloorMessage, calorieFloor } from '@/lib/goalFloor.js';
 
 import goalMenuImg from '@/assets/icons/goal-menu.png';
 
@@ -95,6 +96,13 @@ export default function Goals() {
 
         if ([calories, protein, fat, carbs].some(value => !Number.isFinite(value) || value < 0)) {
             alert('Значения КБЖУ не могут быть отрицательными');
+            return;
+        }
+
+        const floor = calorieFloor(data);
+        if (floor !== null && calories < floor) {
+            analytics.track('goal_floor_blocked', { source: 'goals' });
+            alert(belowFloorMessage(floor));
             return;
         }
 

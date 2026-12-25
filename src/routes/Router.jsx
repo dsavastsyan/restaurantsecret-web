@@ -8,14 +8,15 @@ import { isTelegramLaunch } from '../lib/telegram'
 import NotFound from '../pages/NotFound.jsx'
 import { analytics } from '../services/analytics'
 import { PARTNER_ADMIN_ENABLED } from '../pages/admin/adminFeatures'
+import { loadCatalog, loadChainHub, loadLanding, loadMenu, loadSearch, loadTariffs } from './pageLoaders'
 
-const Landing = lazy(() => import('../pages/Landing.jsx'))
+const Landing = lazy(loadLanding)
 const QrMenuAccess = lazy(() => import('../pages/QrMenuAccess.jsx'))
-const Catalog = lazy(() => import('../pages/Catalog.jsx'))
+const Catalog = lazy(loadCatalog)
 const HighProteinMoscow = lazy(() => import('../pages/HighProteinMoscow.jsx'))
-const Menu = lazy(() => import('../pages/Menu.jsx'))
-const ChainHub = lazy(() => import('../pages/ChainHub.jsx'))
-const Search = lazy(() => import('../pages/Search.jsx'))
+const Menu = lazy(loadMenu)
+const ChainHub = lazy(loadChainHub)
+const Search = lazy(loadSearch)
 const PaySuccess = lazy(() => import('../pages/PaySuccess.jsx'))
 const PaymentResult = lazy(() => import('../pages/PaymentResult.jsx'))
 const Login = lazy(() => import('../pages/Login.tsx'))
@@ -29,7 +30,8 @@ const IOSLegalDocument = lazy(() => import('../pages/IOSLegalDocument.jsx'))
 const LegalVersionRoute = lazy(() => import('../pages/LegalVersionRoute.jsx'))
 const PrivacyVersionRoute = lazy(() => import('../pages/PrivacyVersionRoute.jsx'))
 const AppAnalyticsConsent = lazy(() => import('../pages/AppAnalyticsConsent.jsx'))
-const Tariffs = lazy(() => import('../pages/Tariffs.jsx'))
+const Tariffs = lazy(loadTariffs)
+const Gift = lazy(() => import('../pages/Gift.jsx'))
 const Licenses = lazy(() => import('../pages/Licenses.jsx'))
 const PartnerShell = lazy(() => import('../pages/partners/PartnerShell.jsx'))
 const PartnersLogin = lazy(() => import('../pages/partners/Login.jsx'))
@@ -121,6 +123,7 @@ function AppRoutes({ onReady }) {
           <Route path="legal/versions/:date" element={<LegalVersionRoute />} />
           <Route path="legal/app-analytics-consent" element={<AppAnalyticsConsent />} />
           <Route path="tariffs" element={<Tariffs />} />
+          <Route path="gift" element={<Gift />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="privacy/versions/:date" element={<PrivacyVersionRoute />} />
           <Route path="licenses" element={<Licenses />} />

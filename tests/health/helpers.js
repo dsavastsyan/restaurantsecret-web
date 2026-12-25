@@ -26,8 +26,14 @@ export function watch(page) {
 /** Ждёт, пока уйдёт заставка. Возвращает, через сколько мс человек увидел страницу. */
 export async function seePage(page, timeout = 30_000) {
   await page.waitForFunction(() => {
+    // Сразу после перехода заставки в документе ещё нет: это не «ушла», а «не появилась».
+    if (document.readyState === 'loading') return false
+    const root = document.getElementById('root')
+    if (root && !root.innerText.trim()) return false
     const s = document.getElementById('rs-splash')
-    return !s || s.classList.contains('rs-splash--hide') || getComputedStyle(s).display === 'none'
+    // Пока страница разбирается, заставки в ней может ещё не быть: это не «уже видно».
+    if (!s) return document.readyState !== 'loading'
+    return s.classList.contains('rs-splash--hide') || getComputedStyle(s).display === 'none'
   }, null, { timeout })
   return Math.round(await page.evaluate(() => performance.now()))
 }

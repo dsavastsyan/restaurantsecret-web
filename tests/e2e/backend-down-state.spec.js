@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test'
 
 test.use({ serviceWorkers: 'block' })
 
+// Перед экраном сбоя сайт сам повторяет запрос через 2,5-3,3 с (retryTransient),
+// вместе с загрузкой страницы это не укладывается в обычные 5 с ожидания.
+// 404 и 401 не повторяются, но на занятой машине одна загрузка бывает дольше 5 с.
+const SLOW_LOAD = { timeout: 20_000 }
+
 const setupCatalogApi = async (page, restaurantsStatus = 503) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('catalog_city', 'Москва')
@@ -49,13 +54,15 @@ test('@smoke shows a clear service state for a 503 and retries the request', asy
 
   await page.goto('/catalog?city=Москва')
 
-  await expect(page.getByRole('heading', { name: 'Сервис временно недоступен' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Сервис временно недоступен' })).toBeVisible(SLOW_LOAD)
   await expect(page.getByText('Request timed out')).toHaveCount(0)
   await expect(page.locator('.catalog-results__summary')).toHaveCount(0)
   await expect(page.locator('.catalog-map-panel__count')).not.toContainText('0 на карте')
 
+  // Автоповтор уже сделал второй запрос, поэтому считаем от числа до нажатия.
+  const beforeRetry = catalogRequests
   await page.locator('.catalog-results').getByRole('button', { name: 'Обновить' }).click()
-  await expect.poll(() => catalogRequests).toBeGreaterThan(1)
+  await expect.poll(() => catalogRequests).toBeGreaterThan(beforeRetry)
 })
 
 test('@smoke shows the service state on the mobile map and retries the request', async ({ page }) => {
@@ -69,11 +76,12 @@ test('@smoke shows the service state on the mobile map and retries the request',
   await page.goto('/catalog?city=Москва')
 
   const serviceAlert = page.getByRole('alert')
-  await expect(serviceAlert).toContainText('Сервис временно недоступен')
+  await expect(serviceAlert).toContainText('Сервис временно недоступен', SLOW_LOAD)
   await expect(serviceAlert.getByRole('button', { name: 'Обновить' })).toBeVisible()
 
+  const beforeRetry = catalogRequests
   await serviceAlert.getByRole('button', { name: 'Обновить' }).click()
-  await expect.poll(() => catalogRequests).toBeGreaterThan(1)
+  await expect.poll(() => catalogRequests).toBeGreaterThan(beforeRetry)
 })
 
 test('@smoke keeps the existing raw error path for a 404', async ({ page }) => {
@@ -81,7 +89,7 @@ test('@smoke keeps the existing raw error path for a 404', async ({ page }) => {
 
   await page.goto('/catalog?city=Москва')
 
-  await expect(page.locator('.catalog-results .err')).toContainText('Ошибка:')
+  await expect(page.locator('.catalog-results .err')).toContainText('Ошибка:', SLOW_LOAD)
   await expect(page.getByRole('heading', { name: 'Сервис временно недоступен' })).toHaveCount(0)
 })
 
@@ -90,6 +98,6 @@ test('@smoke keeps the existing raw error path for a 401', async ({ page }) => {
 
   await page.goto('/catalog?city=Москва')
 
-  await expect(page.locator('.catalog-results .err')).toContainText('Ошибка:')
+  await expect(page.locator('.catalog-results .err')).toContainText('Ошибка:', SLOW_LOAD)
   await expect(page.getByRole('heading', { name: 'Сервис временно недоступен' })).toHaveCount(0)
 })

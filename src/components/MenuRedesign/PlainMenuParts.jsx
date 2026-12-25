@@ -8,8 +8,7 @@ import { plainMenuNotice } from '@/lib/plainMenu';
 import { Clock } from 'lucide-react';
 import { useSubscriptionStore } from '@/store/subscription';
 import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@/store/auth';
+import { useOpenSubscribeWindow } from '@/hooks/useOpenSubscribeWindow';
 import { DiaryIcon } from './icons';
 
 const pluralPositions = (n) => {
@@ -73,9 +72,7 @@ function HowCalculated({ dish }) {
 // Плитка (десктоп) и строка (мобильный) позиции с оценкой. Доступ как у обычных блюд:
 // первые позиции бесплатно, остальное по подписке.
 export function PlainOfferTile({ dish, isFreeAccess = false, readOnly = false, compact = false }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const accessToken = useAuth((state) => state.accessToken);
+  const openSubscribeWindow = useOpenSubscribeWindow();
   const { hasActiveSub, hasSubscriptionHistory } = useSubscriptionStore((state) => ({
     hasActiveSub: state.hasActiveSub,
     hasSubscriptionHistory: state.hasSubscriptionHistory,
@@ -95,9 +92,7 @@ export function PlainOfferTile({ dish, isFreeAccess = false, readOnly = false, c
   };
   const handleSubscribe = (event) => {
     event.stopPropagation();
-    const returnTo = location.pathname + location.search;
-    if (accessToken) navigate('/account/subscription', { state: { from: returnTo } });
-    else navigate('/login', { state: { from: '/account/subscription', returnTo } });
+    openSubscribeWindow();
   };
 
   const macros = macrosHidden ? (
