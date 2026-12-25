@@ -18,7 +18,7 @@ import kbjuCopy from '@/components/kbju/copy.ru.json'
 
 const freeFeatures = [
   {
-    title: 'Просмотр 5 блюд без регистрации',
+    title: 'Просмотр 3 блюд без регистрации',
     included: true,
   },
   { title: 'Все рестораны и блюда', included: false },
