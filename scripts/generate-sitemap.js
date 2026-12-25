@@ -450,7 +450,7 @@ function fallbackPage({ title, description, links = [] }) {
     .map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`)
     .join('')
 
-  return `<main style="font-family:"Golos Text", system-ui, sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>${escapeHtml(title)}</h1>
   ${description ? `<p>${escapeHtml(description)}</p>` : ''}
   ${linkHtml ? `<nav><ul>${linkHtml}</ul></nav>` : ''}
@@ -509,7 +509,7 @@ function cityCatalogFallback(cityName, cityRestaurants) {
     ? `<p><a href="${HIGH_PROTEIN_MOSCOW_PATH}">${escapeHtml(HIGH_PROTEIN_MOSCOW_TITLE)}</a></p>`
     : ''
 
-  return `<main style="font-family:"Golos Text", system-ui, sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>КБЖУ ресторанов ${escapeHtml(cityGenitive(cityName))}</h1>
   <p>${escapeHtml(description)}</p>
   ${collectionLink}
@@ -520,7 +520,7 @@ function cityCatalogFallback(cityName, cityRestaurants) {
 
 function highProteinMoscowFallback() {
   const links = highProteinMoscow.dishes.map((item) => `<li>${escapeHtml(item.dish)} — ${escapeHtml(item.restaurant)}: <a href="/restaurants/${escapeHtml(item.slug)}/menu/">меню</a>, <a href="${escapeHtml(item.source)}">источник</a>; меню сверено ${escapeHtml(item.capturedAt)}</li>`).join('')
-  return `<main style="font-family:"Golos Text", system-ui, sans-serif;max-width:800px;margin:0 auto;padding:48px 20px;line-height:1.5">
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:800px;margin:0 auto;padding:48px 20px;line-height:1.5">
     <nav><a href="/catalog/">Каталог</a> / <a href="/catalog/moskva/">Москва</a></nav>
     <h1>${escapeHtml(HIGH_PROTEIN_MOSCOW_TITLE)}</h1>
     <p>${highProteinMoscow.dishes.length} блюд из ${new Set(highProteinMoscow.dishes.map((item) => item.slug)).size} ресторанов Москвы. Критерий: до 400 ккал и от 25 г белка на порцию. Точные КБЖУ смотрите в меню ресторана.</p>
@@ -605,7 +605,7 @@ function chainHubFallback(chainSlug, chainName, branches, dishCount = 0, seo = n
     .sort((a, b) => a.label.localeCompare(b.label, 'ru'))
   const linkHtml = links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')
 
-  return `<main style="font-family:"Golos Text", system-ui, sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>${escapeHtml(chainName)}</h1>
   ${intro}
   <p>${escapeHtml(description)}</p>
@@ -671,7 +671,7 @@ function restaurantFallback(restaurant, dishes, seo = null, plain = null) {
     dishCount ? `${plain ? 'Позиций' : 'Блюд'} в меню: ${dishCount}` : '',
   ].filter(Boolean)
 
-  return `<main style="font-family:"Golos Text", system-ui, sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1 aria-label="${escapeHtml(plain ? `Меню ${name}` : `Меню ${name} с КБЖУ`)}">${escapeHtml(name)}</h1>
   <p>${escapeHtml(description)}</p>
   ${seo?.introText ? `<p>${escapeHtml(seo.introText)}</p>` : ''}

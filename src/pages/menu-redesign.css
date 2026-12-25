@@ -57,7 +57,7 @@
   --rsm2-elev-3: 0 8px 20px rgba(119, 98, 61, 0.18);
   --rsm2-surface-grad: linear-gradient(180deg, #fffefc 0%, #fff8f3 100%);
 
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   background: var(--rsm2-cream);
   color: var(--rsm2-ink);
 }
@@ -94,7 +94,7 @@ html[data-rs-menu-guide-lock] body {
 }
 
 .rsm2-serif {
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: "DM Serif Display", Georgia, serif;
 }
 
 /* ---------- Hero (ink panel) ---------- */
@@ -2286,7 +2286,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1.5px solid var(--rsm2-border);
   box-shadow: 0 18px 44px rgba(43, 29, 24, 0.12);
   overflow: hidden;
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   color: var(--rsm2-ink);
 }
 

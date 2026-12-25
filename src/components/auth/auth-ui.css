@@ -10,9 +10,9 @@
   --rsa-green-dark: #5f6e49;
   --rsa-orange: #5f6e49;
   --rsa-danger: #b3402f;
-  --rsa-serif: "Golos Text", system-ui, sans-serif;
+  --rsa-serif: "DM Serif Display", "Fraunces", Georgia, serif;
   color: var(--rsa-ink);
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .rsa-theme *,

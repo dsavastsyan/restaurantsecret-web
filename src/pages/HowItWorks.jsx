@@ -769,7 +769,7 @@ const hiwStyles = `
   --warm-c: #5f6e49;
   color: var(--warm-ink);
   background: var(--warm-bg);
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   width: 100%;
   min-height: 100vh;
 }
@@ -800,7 +800,7 @@ const hiwStyles = `
 }
 
 .hiw__hero-title {
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
   font-size: clamp(2rem, 5vw, 3.2rem);
   line-height: 1.12;
   font-weight: 400;
@@ -875,7 +875,7 @@ const hiwStyles = `
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--warm-warm);
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: 'DM Serif Display', Georgia, serif;
 }
 .hiw__hero-stat span {
   font-size: .78rem;
@@ -915,7 +915,7 @@ const hiwStyles = `
   margin: 0 auto 56px;
 }
 .hiw__section-head h2 {
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
   font-size: clamp(1.6rem, 3.5vw, 2.4rem);
   font-weight: 400;
   margin: 0 0 14px;
@@ -981,7 +981,7 @@ const hiwStyles = `
 
 .hiw__step-num {
   display: block;
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: 'DM Serif Display', Georgia, serif;
   font-size: 3.5rem;
   color: var(--warm-warm);
   opacity: .5;
@@ -1250,7 +1250,7 @@ const hiwStyles = `
   padding: 80px 24px 72px;
 }
 .hiw__cta h2 {
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: 'DM Serif Display', Georgia, serif;
   font-size: clamp(2rem, 5vw, 3.4rem);
   font-weight: 400;
   margin: 0 0 14px;

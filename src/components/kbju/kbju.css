@@ -6,7 +6,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--app-text);
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
 }
 
 .kbju-modal:focus {
