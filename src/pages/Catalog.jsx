@@ -142,7 +142,7 @@ const ScrollingRestaurantName = ({ name }) => {
 export default function Catalog() {
   const { city: cityPath } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { data: citiesData } = useSWRLite('cities', () => api.cities())
+  const { data: citiesData, error: citiesError } = useSWRLite('cities', () => api.cities())
   const cities = citiesData?.items || []
   const cityFromList = cities.find((item) => citySlug(item.id) === cityPath || item.id === cityPath)
   const cityFromKnownSlug = cityPath ? cityFromSlug(cityPath) : null
@@ -488,8 +488,12 @@ export default function Catalog() {
   // Text search is owned by /search. Keep the paginated catalog request
   // independent so a long result set cannot turn into an oversized cache key.
   const serverPage = debouncedQuery ? 0 : Math.floor((currentPage - 1) / catalogPagesPerFetch)
+  // «В центре» работает только с координатами центра из списка городов. Пока его нет,
+  // рестораны не просим: иначе уходят два запроса и карточки перескакивают.
+  const awaitingCityCenter = !citiesData && !citiesError && locationMode === 'center' && radiusKm != null
+  const fetchRestaurants = hasSelectedCity && !awaitingCityCenter
   const { data: rawData, loading, error } = useSWRLite(
-    hasSelectedCity
+    fetchRestaurants
       ? `restaurants:${selectedCityId}:${serverPage}:${catalogFetchLimit}:${sort}:${selectedCuisines.join(',')}:${selectedVenueTypes.join(',')}:${safeJsonStringify(nutritionCriteria)}:${locationAnchorPoints.map((point) => `${point.lat}:${point.lon}`).join('|')}:${radiusKm}:${retryNonce}`
       : null,
     () => api.restaurants({
@@ -506,7 +510,7 @@ export default function Catalog() {
       sort,
       ...getCatalogNutritionQueryParams(nutritionCriteria),
     }),
-    { enabled: hasSelectedCity },
+    { enabled: fetchRestaurants },
   )
   const { data: rawMapData, loading: mapLoading, error: mapError } = useSWRLite(
     hasSelectedCity ? `restaurants-map:${selectedCityId}:${retryNonce}` : null,
@@ -705,7 +709,8 @@ export default function Catalog() {
     })
   }, [debouncedQuery, hasNutritionFilter, hasSelectedCity, hydratedSearchError, hydratedSearchLoading, hydratedSearchRestaurants, nutritionMenuData, selectedCityId, visibleItems])
 
-  const catalogLoading = debouncedQuery ? searchLoading : loading
+  // Без данных и без ошибки список ещё грузится, даже если запрос только собирается уйти.
+  const catalogLoading = debouncedQuery ? searchLoading : loading || (!rawData && !error)
   const catalogError = debouncedQuery ? searchError : error
   const isInitialLoading = catalogLoading && !(debouncedQuery ? crossCityResults : rawData)
 

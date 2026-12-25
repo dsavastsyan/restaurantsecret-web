@@ -105,6 +105,10 @@ test('places the confirmation below the city picker on mobile', async ({ page })
 })
 
 test('restores a previously saved city before showing the detection prompt', async ({ page }) => {
+  // Город сервер находит по номеру посетителя: у нового гостя без номера спрашивать нечего.
+  await page.addInitScript(() => {
+    window.localStorage.setItem('rs_city_visitor_id', '11111111-1111-4111-8111-111111111111')
+  })
   await page.route('**/api/city-preference**', (route) => {
     if (route.request().method() === 'GET') {
       return route.fulfill({

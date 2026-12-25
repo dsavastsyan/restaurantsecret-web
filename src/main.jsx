@@ -3,13 +3,15 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Router from './routes/Router.jsx'
+import { preloadRoute } from './routes/pageLoaders'
+import { fetchFeatureFlags } from './lib/featureFlags'
 import ToastViewport from './components/ui/ToastViewport.tsx'
 import TrialStartedDialog from './components/TrialStartedDialog.jsx'
 import MaintenanceScreen from './components/MaintenanceScreen.jsx'
 import { ConsentBanner } from './components/ConsentBanner.jsx'
 import { analytics } from './services/analytics'
 import { loadTelegramWebApp } from './lib/telegram'
-import { hydrateCityPreference } from './lib/cityPreference'
+import { cityPreferenceBeforeRender } from './lib/cityPreference'
 import { getAuthState } from './store/auth'
 import PreviewPersonaPanel from './components/PreviewPersonaPanel.jsx'
 import { IS_PREVIEW } from './config/api'
@@ -90,6 +92,17 @@ const initialFetchTracker = (() => {
 })()
 
 loadTelegramWebApp().catch(() => { })
+
+// Код открытой страницы и настройки функций просим сразу: раньше они ждали
+// ответов о технических работах и городе и удлиняли загрузку.
+if (!isStandaloneIOSLegalPage && !isEmailCheckoutPage) {
+  fetchFeatureFlags()
+  // 404.html запоминает путь и уводит на «/», а в Telegram путь лежит после решётки.
+  let savedPath = ''
+  try { savedPath = window.sessionStorage.getItem('redirectPath') || '' } catch { /* хранилище закрыто */ }
+  const { pathname, hash } = window.location
+  preloadRoute(pathname === '/' ? savedPath || (hash.startsWith('#/') ? hash.slice(1) : '/') : pathname)
+}
 
 function showInitialSplash() {
   const splash = document.getElementById('rs-splash')
@@ -294,11 +307,11 @@ function Root() {
       .catch(() => setMaintenance(null))
 
     // Pull in a previously saved city preference (by account, or by this
-    // browser's visitor id) before any page reads `catalog_city` from
-    // localStorage, so it isn't shadowed by a fresh IP-based guess.
+    // browser's visitor id). The render waits for it only when this browser has
+    // no `catalog_city` yet, so it isn't shadowed by a fresh IP-based guess.
     const cityReady = isEmailCheckoutPage
       ? Promise.resolve()
-      : hydrateCityPreference(getAuthState().accessToken).catch(() => { })
+      : cityPreferenceBeforeRender(getAuthState().accessToken)
 
     Promise.all([maintenanceReady, cityReady]).finally(() => setReady(true))
 
