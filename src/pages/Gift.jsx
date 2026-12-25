@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { PD_API_BASE } from '@/config/api'
 import { useAuth } from '@/store/auth'
 import { useMeta } from '@/lib/useMeta'
+import { useGiftSales } from '@/lib/gifts'
+import { giftCardPng } from '@/lib/giftCard'
 import './Gift.css'
 
 const titles = { base: 'Вам подарили AnyEat', birthday: 'С днём рождения', new_year: 'С Новым годом' }
@@ -14,7 +16,6 @@ const api = async (path, options = {}) => {
   if (!response.ok) throw new Error(body.error || 'request_failed')
   return body
 }
-const escapeXml = (value) => String(value || '').replace(/[<>&"']/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[ch])
 const readableError = (error) => ({
   already_redeemed: 'Этот код уже активирован.',
   gift_unavailable: 'Код недоступен. Проверьте его или обратитесь в поддержку.',
@@ -41,15 +42,18 @@ export default function Gift() {
   const [code, setCode] = useState(() => window.location.hash.slice(1) || sessionStorage.getItem(codeKey) || '')
   const [info, setInfo] = useState(null)
   const [done, setDone] = useState(null)
+  const [lostOrder, setLostOrder] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const orderId = params.get('order')
+  const salesEnabled = useGiftSales()
   const update = (key, value) => setForm((old) => ({ ...old, [key]: value }))
 
   useEffect(() => {
     if (!orderId) return
-    const buyerToken = sessionStorage.getItem(orderKey(orderId))
-    if (!buyerToken) return
+    // localStorage: после оплаты через приложение банка страница может открыться в новой вкладке.
+    const buyerToken = localStorage.getItem(orderKey(orderId))
+    if (!buyerToken) { setLostOrder(true); return }
     let live = true
     const poll = async () => {
       try {
@@ -66,14 +70,16 @@ export default function Gift() {
     if (code) sessionStorage.setItem(codeKey, code)
     if (!code || !token) return
     api(`/gifts/code/${encodeURIComponent(code)}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(setInfo).catch((e) => setError(readableError(e)))
+      // Активированный код больше не должен заслонять форму покупки на этой странице.
+      .then((result) => { setInfo(result); if (result.status === 'redeemed') sessionStorage.removeItem(codeKey) })
+      .catch((e) => setError(readableError(e)))
   }, [code, token])
 
   const buy = async (event) => {
     event.preventDefault(); setError(''); setBusy(true)
     try {
       const result = await api('/gifts/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
-      sessionStorage.setItem(orderKey(result.id), result.buyer_token)
+      localStorage.setItem(orderKey(result.id), result.buyer_token)
       window.location.assign(result.confirmation_url)
     } catch (e) { setError(readableError(e)); setBusy(false) }
   }
@@ -85,20 +91,29 @@ export default function Gift() {
       setDone(result); sessionStorage.removeItem(codeKey); window.history.replaceState({}, '', '/gift')
     } catch (e) { setError(readableError(e)) } finally { setBusy(false) }
   }
-  const saveCard = () => {
+  const saveCard = async () => {
     if (!order?.code) return
-    const title = escapeXml(order.title), names = escapeXml(`${order.recipient_name} от ${order.sender_name} · подписка на ${order.term_months === 12 ? '1 год' : '6 месяцев'}`), value = escapeXml(order.code)
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><defs><linearGradient id="g"><stop stop-color="#fe6258"/><stop offset="1" stop-color="#ff8121"/></linearGradient></defs><rect width="960" height="600" rx="40" fill="url(#g)"/><text x="55" y="100" fill="white" font-family="Arial" font-size="50" font-weight="bold">AnyEat</text><text x="55" y="275" fill="white" font-family="Georgia" font-size="64">${title}</text><text x="55" y="330" fill="white" font-family="Arial" font-size="30">${names}</text><rect x="55" y="435" width="850" height="100" rx="20" fill="#ffffff" fill-opacity=".2"/><text x="85" y="500" fill="white" font-family="Arial" font-size="30">Код</text><text x="270" y="500" fill="white" font-family="monospace" font-size="36" font-weight="bold">${value}</text></svg>`
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
-    const link = document.createElement('a'); link.href = url; link.download = 'anyeat-podarok.svg'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setError('')
+    try {
+      const file = new File([await giftCardPng(order)], 'anyeat-podarok.png', { type: 'image/png' })
+      // На телефоне удобнее сразу переслать или сохранить в «Фото»; без такой возможности скачиваем.
+      if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] })
+        return
+      }
+      const url = URL.createObjectURL(file)
+      const link = document.createElement('a'); link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (e) { if (e?.name !== 'AbortError') setError('Не удалось сохранить открытку. Она есть в письме.') }
   }
   const title = form.occasion === 'custom' ? form.custom_title || 'Ваше поздравление' : titles[form.occasion]
   return <main className="gift-page"><div className="gift-panel">
     <Link className="gift-close" to="/tariffs" aria-label="Закрыть">×</Link>
     {done ? <div className="gift-center"><div className="gift-ok">✓</div><h1>Подарок активирован</h1><p>Подписка действует до {new Date(done.expires_at).toLocaleDateString('ru-RU')}. Войдите в приложение с той же почтой.</p><a className="gift-button" href="https://anyeat.ru/">Скачать приложение</a><Link className="gift-button gift-button--secondary" to="/account/subscription">Открыть на сайте</Link></div>
     : order?.status === 'paid' || order?.status === 'redeemed' ? <div className="gift-center"><div className="gift-ok">✓</div><h1>Подарок готов</h1><p>Перешлите открытку или ссылку тому, кому дарите</p><Card title={order.title} recipient={order.recipient_name} sender={order.sender_name} months={order.term_months} code={order.code} occasion={order.occasion}/><button className="gift-button" onClick={() => navigator.clipboard.writeText(order.link)}>Скопировать ссылку для получателя</button><button className="gift-button gift-button--secondary" onClick={saveCard}>Сохранить открытку</button><p className="gift-fine">Копия и чек отправлены на вашу почту.<br/>Активировать код можно до {new Date(order.activate_before).toLocaleDateString('ru-RU')}.</p></div>
+    : orderId && lostOrder ? <div className="gift-center"><h1>Открытка придёт на почту</h1><p>Как только платёж подтвердится, мы пришлём открытку с кодом на почту, указанную при покупке.</p></div>
     : orderId ? <div className="gift-center"><h1>{order?.status === 'canceled' ? 'Оплата не состоялась' : 'Проверяем оплату'}</h1><p>{order?.status === 'canceled' ? 'Подарок не оплачен. Вы можете начать оформление заново.' : 'Открытка появится здесь после подтверждения платежа и придёт вам на почту.'}</p>{order?.status === 'canceled' && <Link className="gift-button" to="/gift">Попробовать ещё раз</Link>}</div>
     : code ? <div className="gift-center"><h1>Вам подарили AnyEat</h1><p>Войдите по почте, затем активируйте подарок. Карта не нужна, списаний не будет.</p><div className="gift-code-input">{code}</div>{info?.status === 'redeemed' ? <p>Этот код уже активирован. Войдите с почтой, на которую его активировали.</p> : info?.apple_subscription ? <p>У вас есть подписка App Store. <Link to="/support">Напишите в поддержку</Link> перед активацией подарка.</p> : <button className="gift-button" disabled={busy} onClick={redeem}>{token ? 'Активировать подарок' : 'Войти по почте'}</button>}</div>
+    : salesEnabled !== true ? <div className="gift-center"><h1>Подарочная подписка</h1><p>{salesEnabled === null ? 'Загружаем…' : 'Сейчас подарок оформить нельзя.'}</p>{salesEnabled === false && <Link className="gift-button" to="/tariffs">К тарифам</Link>}</div>
     : <><h1>Подарите AnyEat</h1><p className="gift-subtitle">Тому, кто осознанно следит за своим питанием</p><Card title={title} recipient={form.recipient_name || 'Близкому'} sender={form.sender_name || 'Вас'} months={form.term_months} occasion={form.occasion}/>
     <form onSubmit={buy}><label className="gift-label">Повод для открытки</label><div className="gift-occasions">{[['base','Без повода'],['birthday','День рождения'],['new_year','Новый год'],['custom','Свой повод']].map(([value,label]) => <button key={value} type="button" className={form.occasion === value ? 'selected' : ''} onClick={() => update('occasion',value)}>{label}</button>)}</div>
     {form.occasion === 'custom' && <label className="gift-label">Ваш текст на открытке<input maxLength={40} required value={form.custom_title} onChange={(e) => update('custom_title',e.target.value)}/></label>}

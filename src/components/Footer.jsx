@@ -2,8 +2,10 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CookieSettingsModal } from './CookieSettingsModal'
 import TelegramFooterLink from './TelegramFooterLink'
+import { useGiftSales } from '@/lib/gifts'
 
 export default function Footer() {
+  const giftSales = useGiftSales()
   const year = 2026
   const [isCookieModalOpen, setIsCookieModalOpen] = useState(false)
 
@@ -24,7 +26,7 @@ export default function Footer() {
             <Link to="/tariffs" className="site-footer__link">
               Тарифы
             </Link>
-            <Link to="/gift" className="site-footer__link">Подарить подписку</Link>
+            {giftSales && <Link to="/gift" className="site-footer__link">Подарить подписку</Link>}
             <Link to="/licenses" className="site-footer__link">
               Лицензии
             </Link>
