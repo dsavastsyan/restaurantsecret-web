@@ -37,11 +37,12 @@ function FitToPoints({ points }) {
     // # before fitting bounds, or fitBounds computes the wrong zoom/pan
     // # against that stale size.
     map.invalidateSize()
+    // # Без анимации: новая команда во время анимации прежней теряется, и карта остаётся в старом городе
     if (points.length === 1) {
-      map.setView([points[0].lat, points[0].lon], 14)
+      map.setView([points[0].lat, points[0].lon], 14, { animate: false })
       return
     }
-    map.fitBounds(points.map((p) => [p.lat, p.lon]), { padding: [32, 32], maxZoom: 15 })
+    map.fitBounds(points.map((p) => [p.lat, p.lon]), { padding: [32, 32], maxZoom: 15, animate: false })
   }, [map, points])
   return null
 }
