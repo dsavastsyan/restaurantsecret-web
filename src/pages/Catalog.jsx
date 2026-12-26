@@ -76,6 +76,7 @@ const NUTRITION_PRESETS = [
   { key: 'fat', label: 'Жиров до 10 г', field: 'max', value: 10 },
 ]
 const SEARCH_RESTAURANT_BATCH_SIZE = 45
+const NUTRITION_REQUEST_DELAY_MS = 600
 
 const getNutritionMenuKey = (city, slug) => `${city}:${slug}`
 
@@ -176,6 +177,9 @@ export default function Catalog() {
   const [selectedMetro, setSelectedMetro] = useState(() => initialCatalogFilters.selectedMetro)
   const [selectedVenueTypes, setSelectedVenueTypes] = useState(() => initialCatalogFilters.selectedVenueTypes)
   const [nutritionCriteria, setNutritionCriteria] = useState(() => initialCatalogFilters.nutritionCriteria)
+  // Запросы с фильтром КБЖУ ждут паузу в наборе: без этого «100» уходило тремя
+  // тяжёлыми запросами и за минуту перегружало базу (25.12.2026).
+  const [requestNutritionCriteria, setRequestNutritionCriteria] = useState(nutritionCriteria)
   const [nutritionMenuData, setNutritionMenuData] = useState({})
   const [isNutritionCustomOpen, setIsNutritionCustomOpen] = useState(false)
   const [query, setQuery] = useState(searchParams.get('q') || '')
@@ -364,6 +368,11 @@ export default function Catalog() {
     return () => clearTimeout(handle)
   }, [query])
 
+  useEffect(() => {
+    const handle = setTimeout(() => setRequestNutritionCriteria(nutritionCriteria), NUTRITION_REQUEST_DELAY_MS)
+    return () => clearTimeout(handle)
+  }, [nutritionCriteria])
+
   const changeCity = useCallback((city) => {
     analytics.track('city_changed', { from_city: selectedCityId, selected_city: city.id })
     saveCatalogCity(city.id, 'manual', accessToken)
@@ -446,7 +455,7 @@ export default function Catalog() {
     loading: hydratedSearchLoading,
   } = useSWRLite(
     hasSelectedCity && searchRestaurantSlugs.length
-      ? `search-restaurants:${selectedCityId}:${searchRestaurantSlugs.join(',')}:${safeJsonStringify(nutritionCriteria)}:${retryNonce}`
+      ? `search-restaurants:${selectedCityId}:${searchRestaurantSlugs.join(',')}:${safeJsonStringify(requestNutritionCriteria)}:${retryNonce}`
       : null,
     async () => {
       const batches = []
@@ -457,7 +466,7 @@ export default function Catalog() {
         city: selectedCityId,
         limit: slugs.length,
         slugs,
-        ...getCatalogNutritionQueryParams(nutritionCriteria),
+        ...getCatalogNutritionQueryParams(requestNutritionCriteria),
       })))
       return responses.flatMap((response) => response?.items || [])
     },
@@ -479,7 +488,7 @@ export default function Catalog() {
       : []
   ), [locationMode, radiusKm, selectedMetro, selectedMetroPoints])
   const usesClientVenueFilter = selectedVenueTypes.length > 1
-  const hasNutritionFilter = hasCatalogNutritionCriteria(nutritionCriteria)
+  const hasNutritionFilter = hasCatalogNutritionCriteria(requestNutritionCriteria)
   const usesClientSortedCatalog = sort !== DEFAULT_CATALOG_SORT
   const loadsCuisinePopularity = openFilter === 'place' && !debouncedQuery
   const usesClientFilteredCatalog = usesClientMetroFilter || usesClientVenueFilter || hasNutritionFilter || loadsCuisinePopularity || usesClientSortedCatalog
@@ -494,7 +503,7 @@ export default function Catalog() {
   const fetchRestaurants = hasSelectedCity && !awaitingCityCenter
   const { data: rawData, loading, error } = useSWRLite(
     fetchRestaurants
-      ? `restaurants:${selectedCityId}:${serverPage}:${catalogFetchLimit}:${sort}:${selectedCuisines.join(',')}:${selectedVenueTypes.join(',')}:${safeJsonStringify(nutritionCriteria)}:${locationAnchorPoints.map((point) => `${point.lat}:${point.lon}`).join('|')}:${radiusKm}:${retryNonce}`
+      ? `restaurants:${selectedCityId}:${serverPage}:${catalogFetchLimit}:${sort}:${selectedCuisines.join(',')}:${selectedVenueTypes.join(',')}:${safeJsonStringify(requestNutritionCriteria)}:${locationAnchorPoints.map((point) => `${point.lat}:${point.lon}`).join('|')}:${radiusKm}:${retryNonce}`
       : null,
     () => api.restaurants({
       limit: catalogFetchLimit,
@@ -508,7 +517,7 @@ export default function Catalog() {
       near_lon: isRadiusFilterActive && !usesClientMetroFilter ? locationAnchorPoints.map((point) => point.lon) : undefined,
       radius_m: isRadiusFilterActive && !usesClientMetroFilter ? radiusKm * 1000 : undefined,
       sort,
-      ...getCatalogNutritionQueryParams(nutritionCriteria),
+      ...getCatalogNutritionQueryParams(requestNutritionCriteria),
     }),
     { enabled: fetchRestaurants },
   )
