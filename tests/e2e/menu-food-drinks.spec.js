@@ -417,7 +417,7 @@ test('sends a guest to the subscription flow when sorting is attempted', async (
 
   const firstSort = page.locator('.rsm2-section__head').first().getByRole('button', { name: /Сортировка категории/ })
   await firstSort.click()
-  await expect(page.getByRole('dialog', { name: 'Оформите подписку' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Вход или регистрация' })).toBeVisible()
   await expect(page.getByRole('menu')).toHaveCount(0)
 })
 
