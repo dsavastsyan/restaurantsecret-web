@@ -6,6 +6,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import UpdateKbjuModal from '@/components/kbju/UpdateKbjuModal';
 import kbjuCopy from '@/components/kbju/copy.ru.json';
 import AutoUpdatedBadge from '@/components/AutoUpdatedBadge.jsx';
+import InstagramIcon from '@/components/InstagramIcon.jsx';
+import { normalizeInstagramUrl } from '@/lib/instagram';
 import DishTileV2 from './DishTileV2';
 import DishRowV2 from './DishRowV2';
 import { PlainDrinksSection, PlainMenuBanner, PlainNoDataSection, PlainOfferTile } from './PlainMenuParts';
@@ -475,6 +477,17 @@ export default function MenuRedesignView({
             <button type="button" className="rsm2-icon-btn" onClick={openMapInBrowser} aria-label="Показать на карте">
               <MapPinIcon size={17} />
             </button>
+            {normalizeInstagramUrl(menu?.instagramUrl) && (
+              <a
+                className="rsm2-icon-btn"
+                href={normalizeInstagramUrl(menu.instagramUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Открыть Instagram"
+              >
+                <InstagramIcon />
+              </a>
+            )}
             <button type="button" className="rsm2-icon-btn" onClick={handleShare} aria-label="Поделиться">
               <ShareIcon size={17} />
             </button>
