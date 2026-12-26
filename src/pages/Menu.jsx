@@ -37,6 +37,7 @@ import {
   plainNoDataDishes,
   resolvePlainView,
 } from '@/lib/plainMenu.js'
+import { nameWithCity, seoTextWithCity } from '@/lib/cityCatalog'
 import { plainMenuSeoDescription, plainMenuSeoTitle } from '@/lib/seoDescriptions'
 
 const createDefaultPresets = () => ({ highProtein: false, lowFat: false, lowKcal: false })
@@ -600,6 +601,9 @@ export default function Menu({
     rawSeoName && !isSlugLike(rawSeoName)
       ? rawSeoName.charAt(0).toUpperCase() + rawSeoName.slice(1)
       : 'ресторана'
+  // Город в заголовке и описании поиска (не в тексте страницы).
+  const seoCity = menu?.city || seoHint?.city
+  const seoTitleName = nameWithCity(seoRestaurantName, seoCity)
   const seoDishCount = menu ? restaurantGroupCount : (seoHint?.dishCount ?? menuGroups.length)
   const seoDishWord = pluralizeRu(seoDishCount, ['позиция', 'позиции', 'позиций'])
   // Ресторан только с обычным меню: позиций больше, чем блюд с цифрами, и «полного КБЖУ» нет.
@@ -612,9 +616,9 @@ export default function Menu({
   }, [menu, plainView, seoHint])
   const seoDescription = useMemo(
     () => (plainSeo
-      ? plainMenuSeoDescription(seoRestaurantName, plainSeo.total, plainSeo.pending)
-      : `${seoDishCount} ${seoDishWord} с полным КБЖУ. Постоянное обновление. Быстрые фильтры. Много белков. Мало жиров. Лучшая калорийность. Сравнивайте блюда ${seoRestaurantName} перед посещением ресторана.`),
-    [plainSeo, seoDishCount, seoDishWord, seoRestaurantName]
+      ? plainMenuSeoDescription(seoTitleName, plainSeo.total, plainSeo.pending)
+      : `${seoDishCount} ${seoDishWord} с полным КБЖУ. Постоянное обновление. Быстрые фильтры. Много белков. Мало жиров. Лучшая калорийность. Сравнивайте блюда ${seoTitleName} перед посещением ресторана.`),
+    [plainSeo, seoDishCount, seoDishWord, seoTitleName]
   )
   const mapOpenUrl = useMemo(() => {
     if (restaurantPoint) {
@@ -635,10 +639,10 @@ export default function Menu({
   useMeta({
     title: previewMode
       ? `Превью меню ${seoRestaurantName} — не опубликовано`
-      : menu?.seo?.title || (plainSeo
-        ? plainMenuSeoTitle(seoRestaurantName)
-        : `Меню ${seoRestaurantName} с полным КБЖУ — калории, белки, жиры, углеводы`),
-    description: previewMode ? seoDescription : menu?.seo?.description || seoDescription,
+      : seoTextWithCity(menu?.seo?.title, seoRestaurantName, seoCity) || (plainSeo
+        ? plainMenuSeoTitle(seoTitleName)
+        : `Меню ${seoTitleName} с полным КБЖУ — калории, белки, жиры, углеводы`),
+    description: previewMode ? seoDescription : seoTextWithCity(menu?.seo?.description, seoRestaurantName, seoCity) || seoDescription,
     canonical: previewMode ? undefined : `https://restaurantsecret.ru${canonicalPath}`,
     // Preview must say it itself: an `undefined` here makes useMeta drop the
     // portal-wide noindex set by PartnerShell.
