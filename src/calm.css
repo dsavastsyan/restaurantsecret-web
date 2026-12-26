@@ -19,6 +19,12 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 .landing-warm .landing-warm__hero::before, .landing-warm .landing-warm__hero::after { content: none !important; }
 .landing-warm .landing-warm__hero-title { font-weight: 600; letter-spacing: -.01em; }
 .landing-warm__search { position: relative; }
+/* Галочка «постоянное обновление» зелёная (26.12.2026) */
+html .auto-updated-badge, html .rsm2-hero .rsm2-hero__auto-updated { color: #5c7a36; }
+
+/* Список поиска выходит за нижний край первого блока: не обрезаем и держим поверх следующего */
+.landing-warm .landing-warm__hero { overflow: visible; }
+.landing-warm .landing-warm__hero:has(.search-input__dropdown) { z-index: 20; }
 .landing-warm__typed { position: absolute; pointer-events: none; white-space: nowrap; color: #7b7069; font: 400 14px 'Golos Text', system-ui, sans-serif; }
 .landing-warm__typed::after { content: ''; display: inline-block; width: 1px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--calm-ink); animation: calm-caret 1s steps(1) infinite; }
 @keyframes calm-caret { 50% { opacity: 0; } }
@@ -157,3 +163,24 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
   .catalog-page .catalog-search-line { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr) !important; }
   .catalog-page .catalog-city-filter select { text-overflow: ellipsis; }
 }
+
+/* Страница сети (26.12.2026): на телефоне карта сверху, список филиалов с поиском лежит поверх неё */
+.chain-hub-map { isolation: isolate; }
+.chain-hub__panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.chain-hub__search { width: 100%; box-sizing: border-box; height: 46px; padding: 0 16px; font: inherit; font-size: 16px; color: #2e2621; background: #ede7df; border: 0; border-radius: 14px; }
+.chain-hub__nothing { margin: 8px 0; text-align: center; font-size: 14px; color: #7b7069; }
+.chain-hub__panel .chain-hub__list { max-height: 500px; align-content: start; }
+.chain-hub__instagram { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-top: 8px; border: 1px solid #e3dbd2; border-radius: 999px; background: #fcfaf7; color: #2e2621; }
+.chain-hub__instagram svg { width: 18px; height: 18px; }
+
+@media (max-width: 860px) {
+  .chain-hub__body { gap: 0; }
+  .chain-hub-map { order: -1; }
+  .chain-hub__panel { position: relative; z-index: 1; margin: -28px -8px 0; padding: 14px 8px 0; background: var(--calm-bg, #f6f2ec); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px rgba(43, 29, 24, 0.1); }
+  .chain-hub__panel .chain-hub__list { max-height: none; }
+}
+@media (max-width: 860px) {
+  /* подпись карты не должна прятаться под списком */
+  .chain-hub-map .leaflet-bottom { bottom: 28px; }
+}
+.rsm2-hero .rsm2-icon-btn svg.instagram-icon, .rsm2-hero .rsm2-icon-btn > svg { max-width: 17px; max-height: 17px; }

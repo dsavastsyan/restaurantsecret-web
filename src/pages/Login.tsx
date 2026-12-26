@@ -76,7 +76,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className={`rsa-theme rsa-page ${isCodeStep ? "" : "rsa-page--enter"}`}
+      className={`rsa-theme rsa-page rsa-page--nav ${isCodeStep ? "" : "rsa-page--enter"}`}
       style={{ backgroundImage: `url(${loginArt})` } as CSSProperties}
     >
       <div className="rsa-card">
