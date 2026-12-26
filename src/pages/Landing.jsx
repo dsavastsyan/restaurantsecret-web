@@ -341,14 +341,15 @@ export default function Landing() {
 
   function handleSearchSubmit(event) {
     event.preventDefault()
-    openCatalogSearch(query)
+    openSearch(query)
   }
 
-  function openCatalogSearch(value) {
+  // Поиск блюд и ресторанов. Каталог ищет только рестораны, туда запрос не ведём.
+  function openSearch(value) {
     const trimmed = value.trim()
     if (!trimmed) return
     analytics.track('search_submit', { type: 'query', selected_city: selectedCatalogCity, has_query: true })
-    navigate(`/catalog/${citySlug(selectedCatalogCity)}/?q=${encodeURIComponent(trimmed)}`)
+    navigate(`/search?${new URLSearchParams({ q: trimmed, type: 'dish', city: selectedCatalogCity })}`)
   }
 
 
@@ -518,7 +519,7 @@ export default function Landing() {
               <span className="landing-warm__search-icon" aria-hidden="true">
                 <SearchIcon />
               </span>
-              <SearchInput value={query} onChange={setQuery} onSubmit={openCatalogSearch} />
+              <SearchInput value={query} onChange={setQuery} onSubmit={openSearch} city={selectedCatalogCity} />
               {!query && <TypedHint />}
               <button type="submit" className="landing-warm__search-submit">Найти</button>
             </form>

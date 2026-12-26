@@ -68,7 +68,14 @@ test('@smoke landing to restaurant flow is gated by paywall', async ({ page }) =
   await expect(search).toBeVisible()
   await search.fill('суши')
 
-  // Moving past the landing page should fetch the catalog data.
+  // The landing search opens /search: it finds dishes too, the catalog only restaurants.
+  await Promise.all([
+    page.waitForURL(/\/search\?/),
+    search.press('Enter')
+  ])
+  await expect(page.locator('.search-results li').first()).toBeAttached({ timeout: 30_000 })
+
+  // The catalog with the same query should fetch the catalog data.
   const catalogResponsePromise = waitForSuccessfulResponse(page, (response) => {
     const url = new URL(response.url())
     const limit = Number(url.searchParams.get('limit'))
@@ -84,17 +91,14 @@ test('@smoke landing to restaurant flow is gated by paywall', async ({ page }) =
     new URL(response.url()).pathname.endsWith('/search')
       && response.request().method() === 'GET')
 
-  await Promise.all([
-    page.waitForURL(/\/catalog(\/|$|\?)/),
-    search.press('Enter')
-  ])
+  await page.goto(`/catalog/?q=${encodeURIComponent('суши')}`)
 
   const searchResponse = await searchResponsePromise
   expect(searchResponse.status(), 'catalog search failed; 403 means the «not a robot» check').toBe(200)
 
   const catalogResponse = await catalogResponsePromise
   const catalogPayload = await catalogResponse.json()
-  // Note: the frontend re-sorts fetched restaurants by search relevance, so
+  // Note: search results keep the /search order, so
   // the first rendered card is not necessarily catalogPayload.items[0] —
   // don't assume identity between the two, just that results exist.
   expect(catalogPayload?.items?.length).toBeGreaterThan(0)

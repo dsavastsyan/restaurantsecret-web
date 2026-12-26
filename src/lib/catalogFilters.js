@@ -189,3 +189,14 @@ export function filterCatalogRestaurants(
     .sort((left, right) => right.score - left.score || left.index - right.index)
     .map(({ item }) => item)
 }
+
+// # Точки карты для найденного сервером: по ресторану или по его сети. Названия на
+// # клиенте не сравниваем — сервер находит и по опечатке, и по чужой раскладке.
+export function pickSearchedItems(items, found) {
+  const key = (value) => String(value || '').trim().toLowerCase()
+  const slugs = new Set(found.map((item) => key(item?.slug)).filter(Boolean))
+  const chains = new Set(found.map((item) => key(item?.chainName)).filter(Boolean))
+  return items.filter((item) => (
+    slugs.has(key(item?.slug)) || chains.has(key(item?.chainName)) || chains.has(key(item?.name))
+  ))
+}
