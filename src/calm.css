@@ -139,11 +139,11 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 }
 
 /* Значки блока «не предавая цели»: тонкие, приглушённые, на мягком круге вместо чёрных (26.12). */
-.landing-warm .landing-warm__why-mark { --warm-warm: #8f7f72; --warm-ink: #8f7f72; --warm-rule-strong: #d6cbc0; width: 72px; height: 72px; margin-bottom: 18px; display: grid; place-items: center; border-radius: 50%; background: #ede7df; }
+.landing-warm .landing-warm__why-mark { --warm-warm: #5f6e49; --warm-ink: #5f6e49; --warm-rule-strong: #b9c4a5; width: 72px; height: 72px; margin-bottom: 18px; display: grid; place-items: center; border-radius: 50%; background: #eef1e6; }
 .landing-warm .landing-warm__why-mark svg { width: 46px; height: 46px; }
-.landing-warm .landing-warm__why-mark, .landing-warm .landing-warm__why-mark * { color: #8f7f72 !important; }
-.landing-warm .landing-warm__why-mark [stroke]:not([stroke="none"]) { stroke: #8f7f72; }
-.landing-warm .landing-warm__why-mark [stroke-dasharray="2 4"] { stroke: #cfc3b7; }
+.landing-warm .landing-warm__why-mark, .landing-warm .landing-warm__why-mark * { color: #5f6e49 !important; }
+.landing-warm .landing-warm__why-mark [stroke]:not([stroke="none"]) { stroke: #5f6e49; }
+.landing-warm .landing-warm__why-mark [stroke-dasharray="2 4"] { stroke: #b9c4a5; }
 .landing-warm .landing-warm__why-mark svg { width: 54px; height: 54px; }
 
 /* Окно выбора города: страны и области (26.12). */
