@@ -13,6 +13,9 @@ import { branchMenuLabel } from '@/lib/branchMenuLabel.js'
 import { api } from '../api/client.js'
 import { useSWRLite } from '../hooks/useSWRLite.js'
 import ChainLocationsMap from '../components/ChainLocationsMap.jsx'
+import InstagramIcon from '../components/InstagramIcon.jsx'
+import { normalizeInstagramUrl } from '@/lib/instagram'
+import { filterBranches } from '@/lib/filterBranches.js'
 import '@/pages/menu-redesign.css'
 
 const restaurantWord = (n) => getRussianPluralWord(n, 'ресторан', 'ресторана', 'ресторанов')
@@ -50,6 +53,7 @@ export default function ChainHub() {
   const cityGroups = useMemo(() => groupByCity(hub?.locations ?? []), [hub])
 
   const [selectedCity, setSelectedCity] = useState(null)
+  const [branchQuery, setBranchQuery] = useState('')
   useEffect(() => {
     if (!cityGroups.length || selectedCity) return
     const fromUrl = searchParams.get('city')
@@ -62,6 +66,7 @@ export default function ChainHub() {
   }, [cityGroups, searchParams, selectedCity])
 
   function changeCity(city) {
+    setBranchQuery('')
     setSelectedCity(city)
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
@@ -71,6 +76,13 @@ export default function ChainHub() {
   }
 
   const activeGroup = cityGroups.find((g) => g.city === selectedCity) ?? cityGroups[0] ?? null
+
+  // Один и тот же массив, пока не меняется запрос: иначе карта перестраивается на каждый рендер
+  const visibleLocations = useMemo(
+    () => filterBranches(activeGroup?.locations ?? [], branchQuery),
+    [activeGroup, branchQuery],
+  )
+  const instagramUrl = normalizeInstagramUrl(hub?.instagramUrl)
 
   useMeta(
     hub?.isHub
@@ -100,6 +112,11 @@ export default function ChainHub() {
         <div className="rsm2-hero__lead">
           <span className="rsm2-hero__eyebrow">Сеть ресторанов</span>
           <h1 className="rsm2-hero__title">{hub.name}</h1>
+          {instagramUrl && (
+            <a className="chain-hub__instagram" href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Открыть Instagram">
+              <InstagramIcon />
+            </a>
+          )}
         </div>
         <div className="rsm2-hero__stats">
           <div className="rsm2-hero__stat">
@@ -151,20 +168,31 @@ export default function ChainHub() {
 
       {activeGroup ? (
         <div className="chain-hub__body">
-          <div className="chain-hub__list">
-            {activeGroup.locations.map((loc) => (
-              <a key={loc.slug} className="chain-hub__card" href={`/restaurants/${loc.slug}/menu/`}>
-                <div className="chain-hub__card-main">
-                  <div className="chain-hub__card-name">{loc.branch || loc.city}</div>
-                  <div className="chain-hub__card-meta">
-                    {branchMenuLabel(loc)}{loc.metro ? ` · м. ${loc.metro}` : ''}
+          <div className="chain-hub__panel">
+            <input
+              type="search"
+              className="chain-hub__search"
+              value={branchQuery}
+              onChange={(event) => setBranchQuery(event.target.value)}
+              placeholder="Филиал или метро"
+              aria-label="Поиск по филиалам"
+            />
+            <div className="chain-hub__list">
+              {visibleLocations.map((loc) => (
+                <a key={loc.slug} className="chain-hub__card" href={`/restaurants/${loc.slug}/menu/`}>
+                  <div className="chain-hub__card-main">
+                    <div className="chain-hub__card-name">{loc.branch || loc.city}</div>
+                    <div className="chain-hub__card-meta">
+                      {branchMenuLabel(loc)}{loc.metro ? ` · м. ${loc.metro}` : ''}
+                    </div>
                   </div>
-                </div>
-                <span className="chain-hub__card-cta">Открыть меню →</span>
-              </a>
-            ))}
+                  <span className="chain-hub__card-cta">Открыть меню →</span>
+                </a>
+              ))}
+              {!visibleLocations.length && <p className="chain-hub__nothing">Таких филиалов нет</p>}
+            </div>
           </div>
-          <ChainLocationsMap locations={activeGroup.locations} />
+          <ChainLocationsMap locations={visibleLocations} />
         </div>
       ) : null}
 
