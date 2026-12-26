@@ -295,7 +295,7 @@ test.describe('Вход и формы', () => {
     await dismissHints(page)
     await expect(page.locator('#root')).toContainText('299 ₽')
     await expect(page.locator('#root')).toContainText('1 490 ₽')
-    await page.getByRole('link', { name: 'Попробовать Премиум' }).click()
+    await page.getByRole('link', { name: 'Оформить подписку' }).click()
     await expect(page.getByPlaceholder('name@mail.ru')).toBeVisible()
   })
 })

@@ -5,7 +5,7 @@
   { "id": "search", "path": "/search", "name": "Поиск", "h1": "Найдите", "speed": true },
   { "id": "chain", "path": "/restaurants/frank-by-basta/", "name": "Страница сети", "h1": "Frank", "speed": true },
   { "id": "menu", "path": "/restaurants/mouflon/menu/", "name": "Меню ресторана", "h1": "Mouflon", "speed": true },
-  { "id": "tariffs", "path": "/tariffs/", "name": "Тарифы", "h1": "тариф", "speed": true },
+  { "id": "tariffs", "path": "/tariffs/", "name": "Тарифы", "h1": "подписка", "speed": true },
   { "id": "how", "path": "/how-it-works/", "name": "Как это работает" },
   { "id": "support", "path": "/support/", "name": "Поддержка", "h1": "Поддержка" },
   { "id": "feedback", "path": "/feedback", "name": "Отзыв", "h1": "мнение" },

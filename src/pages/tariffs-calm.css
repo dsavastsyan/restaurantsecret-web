@@ -1,27 +1,68 @@
-/* Тарифы: Премиум одной карточкой, бесплатный тариф и подарок тихими строками. */
-.tariffs-page .tariffs-hero { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; max-width: 440px; margin: 0 auto; }
-.tariffs-page .tariffs-title { font-family: 'Lora', Georgia, serif; font-size: 30px; line-height: 1.15; text-align: center; margin: 0 0 8px; color: #2e2621; }
-.tf-plan, .tf-row { background: #fcfaf7; border: 1px solid #e3dbd2; color: #2e2621; font-family: 'Golos Text', system-ui, sans-serif; }
-.tf-plan { border-radius: 22px; padding: 16px; text-align: left; }
-.tf-price, .tf-app, .tf-fine { text-align: center; }
-.tf-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: #ede7df; border-radius: 999px; padding: 3px; }
-.tf-seg i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: #fcfaf7; border-radius: 999px; box-shadow: 0 1px 4px rgba(46, 38, 33, .14); transition: transform .35s cubic-bezier(.3, .8, .3, 1); }
-.tf-seg.is-month i { transform: translateX(100%); }
-.tf-seg button { position: relative; border: 0; background: transparent; padding: 10px; min-height: 40px; font: 600 14px 'Golos Text', system-ui, sans-serif; color: #2e2621; cursor: pointer; border-radius: 999px; }
-.tf-price { margin: 16px 0 0; min-height: 66px; color: #7b7069; }
-.tf-price strong { font-size: 38px; letter-spacing: -.02em; color: #2e2621; }
-.tf-price small { display: block; font-size: 13px; }
-.tf-list { list-style: none; margin: 14px 0; padding: 10px 0 0; border-top: 1px solid #e3dbd2; }
-.tf-list li { position: relative; padding: 4px 0 4px 26px; font-size: 14px; line-height: 1.4; }
-.tf-list li::before { content: ''; position: absolute; left: 3px; top: 8px; width: 5px; height: 10px; border: solid #2e2621; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.tf-app { background: #ede7df; border-radius: 16px; padding: 12px; margin-bottom: 12px; text-align: center; }
-.tf-app b { display: block; font-size: 13px; line-height: 1.35; margin-bottom: 9px; }
-.tf-app div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tf-app a { display: flex; align-items: center; justify-content: center; min-height: 40px; background: #fcfaf7; border: 1px solid #e3dbd2; border-radius: 999px; font-size: 13px; font-weight: 600; color: #2e2621; text-decoration: none; }
-.tariffs-page a.tf-cta { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; background: #2e2621; color: #fbf8f4; font-weight: 600; font-size: 15px; text-decoration: none; }
-.tf-fine { margin: 10px 0 0; font-size: 12px; line-height: 1.4; text-align: center; color: #7b7069; }
-.tf-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-radius: 18px; padding: 13px 16px; font-size: 14px; }
-.tf-row span { display: block; color: #7b7069; font-size: 12px; }
-.tf-row a { color: #2e2621; font-weight: 600; font-size: 13px; text-underline-offset: 3px; padding: 10px 0; }
-.tf-seg button:focus-visible, .tf-app a:focus-visible, a.tf-cta:focus-visible, .tf-row a:focus-visible { outline: 2px solid #2e2621; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .tf-seg i { transition: none; } }
+/* Тарифы: тот же блок подписки, что на anyeat.ru. */
+/* ---- Подписка: одна для сайта и приложения ---- */
+.tfx { width: 100%; max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 40px; align-items: center; padding: clamp(24px,4vw,56px); border: 1px solid rgb(43 29 24 / .12); border-radius: 32px; background: #F7F1E4; color: #2B1D18; font: 400 16px/1.55 "Golos Text", sans-serif; }
+.tfx * { box-sizing: border-box; }
+.tfx h2 { margin: 0 0 12px; font: 400 clamp(30px,3.6vw,48px)/1.1 Lora, serif; letter-spacing: -.035em; }
+.tfx p { margin: 0; color: #6A5047; }
+.tfx-sync { display: grid; grid-template-columns: minmax(0,1fr) 56px minmax(0,1fr); align-items: center; margin-top: 30px; }
+.tfx-sync__col { display: grid; gap: 10px; justify-items: center; text-align: center; font-size: 13px; font-weight: 600; }
+.tfx-sync__web, .tfx-sync__app { position: relative; width: 100%; height: 176px; overflow: hidden; background: #FFFDF8; box-shadow: 0 10px 26px rgb(43 29 24 / .1); }
+.tfx-sync__web { border: 1px solid rgb(43 29 24 / .14); border-radius: 14px; }
+.tfx-sync__app { max-width: 128px; border: 5px solid #1D1411; border-radius: 24px; }
+.tfx-sync__bar { display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid rgb(43 29 24 / .1); }
+.tfx-sync__bar i { width: 6px; height: 6px; border-radius: 50%; background: rgb(43 29 24 / .2); }
+.tfx-sync__price { margin: 18px 14px 10px; font: 500 22px Lora, serif; }
+.tfx-sync__pay { margin: 0 14px; padding: 8px; border-radius: 99px; background: #2B1D18; color: #FFFDF8; font-size: 12px; animation: tfx-press 6s infinite; }
+.tfx-sync__ok { position: absolute; inset: 27px 0 0; display: grid; place-content: center; justify-items: center; gap: 8px; background: #FFFDF8; color: #5F6E49; opacity: 0; animation: tfx-ok 6s infinite; }
+.tfx-sync__ok b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #E9EDDD; font-size: 20px; }
+.tfx-sync__row { height: 30px; margin: 8px 9px 0; border-radius: 9px; background: #F1EADB; }
+.tfx-sync__row:first-child { margin-top: 20px; }
+.tfx-sync__row::after { content: ""; display: block; width: 62%; height: 4px; margin: 0 8px; position: relative; top: 20px; border-radius: 4px; background: linear-gradient(90deg,#5F6E49 0 30%,#D49830 0 60%,#A96347 0); opacity: 0; animation: tfx-open 6s infinite; }
+.tfx-sync__lock { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(247 241 228 / .72); animation: tfx-lock 6s infinite; }
+.tfx-sync__lock svg { width: 30px; height: 30px; }
+.tfx-sync__wire { position: relative; height: 2px; margin: 0 8px 28px; background: rgb(95 110 73 / .25); }
+.tfx-sync__wire i { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #5F6E49; opacity: 0; animation: tfx-fly 6s infinite; }
+@keyframes tfx-press { 0%,16%,24%,100% { transform: none } 20% { transform: scale(.94) } }
+@keyframes tfx-ok { 0%,22% { opacity: 0 } 28%,92% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes tfx-fly { 0%,32% { left: 0; opacity: 0 } 36% { opacity: 1 } 52% { left: calc(100% - 10px); opacity: 1 } 56%,100% { left: calc(100% - 10px); opacity: 0 } }
+@keyframes tfx-lock { 0%,52% { opacity: 1 } 60%,94% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes tfx-open { 0%,54% { opacity: 0 } 64%,94% { opacity: 1 } 100% { opacity: 0 } }
+.tfx-plan { padding: clamp(22px,3vw,34px); border-radius: 24px; background: #FFFDF8; box-shadow: 0 14px 34px rgb(43 29 24 / .07); }
+.tfx-plan h3 { margin: 22px 0 10px; font: 600 14px "Golos Text", sans-serif; }
+.tfx-plan ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.tfx-plan li { position: relative; padding-left: 22px; }
+.tfx-plan li::before { content: "✓"; position: absolute; left: 0; color: #5F6E49; font-weight: 600; }
+.tfx-plan__cta { display: block; margin: 22px 0 10px; padding: 15px; border-radius: 99px; background: #2B1D18; color: #FFFDF8; font-weight: 600; text-align: center; text-decoration: none; }
+.tfx-plan p { font-size: 13px; text-align: center; }
+.tfx-plan .tfx-plan__hint { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(43 29 24 / .12); font-size: 14px; color: #2B1D18; }
+/* переключатель срока */
+.tfx-plan__switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 18px; padding: 4px; border: 0; border-radius: 99px; background: #F1EADB; min-width: 0; }
+.tfx-plan__switch legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tfx-plan__switch label { position: relative; cursor: pointer; }
+.tfx-plan__switch input { position: absolute; opacity: 0; }
+.tfx-plan__switch span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 99px; color: #6A5047; font-weight: 600; transition: background-color .2s ease, color .2s ease; }
+.tfx-plan__switch input:checked + span { background: #FFFDF8; color: #2B1D18; box-shadow: 0 3px 10px rgb(43 29 24 / .12); }
+.tfx-plan__switch input:focus-visible + span { outline: 2px solid #5F6E49; outline-offset: 2px; }
+.tfx-plan__switch b { padding: 2px 8px; border-radius: 99px; background: #E9EDDD; color: #4E5C3A; font-size: 12px; }
+.tfx-plan__prices { display: grid; text-align: center; }
+.tfx-plan__price { grid-area: 1 / 1; align-self: center; }
+.tfx-plan:has(input[value="year"]:checked) .tfx-plan__price--month, .tfx-plan:has(input[value="month"]:checked) .tfx-plan__price--year { visibility: hidden; }
+.tfx-plan .tfx-plan__price p { color: #6A5047; font-size: 16px; }
+.tfx-plan__price strong { color: #2B1D18; font: 500 44px/1.15 Lora, serif; white-space: nowrap; }
+.tfx-plan__price small { display: block; color: #6A5047; font-size: 14px; }
+.tfx-plan__price em { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 99px; background: #E9EDDD; color: #4E5C3A; font-size: 14px; font-style: normal; font-weight: 600; }
+@media (max-width: 800px) { .tfx { grid-template-columns: 1fr; gap: 26px; padding: 22px; border-radius: 24px; } }
+@media (prefers-reduced-motion: reduce) { .tfx-sync * , .tfx-sync *::after { animation: none !important; } .tfx-sync__ok, .tfx-sync__row::after { opacity: 1; } .tfx-sync__lock { opacity: 0; } }
+
+.tariffs-page .tariffs-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px 16px 40px; box-sizing: border-box; }
+.tfx h1 { margin: 0 0 12px; font: 400 clamp(30px,3.6vw,48px)/1.1 'Lora', Georgia, serif; letter-spacing: -.035em; color: #2B1D18; text-align: left; }
+.tfx a.tfx-plan__cta { color: #FFFDF8; }
+.tfx-plan .tfx-plan__hint a { color: #2B1D18; font-weight: 600; text-underline-offset: 3px; }
+.tfx-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 520px; padding: 13px 16px; box-sizing: border-box; border: 1px solid #e3dbd2; border-radius: 18px; background: #fcfaf7; color: #2B1D18; font-size: 14px; }
+.tfx-row span { display: block; color: #6A5047; font-size: 12px; }
+.tfx-row a { padding: 10px 0; color: #2B1D18; font-weight: 600; font-size: 13px; text-underline-offset: 3px; }
+.tfx-row a:focus-visible, .tfx a:focus-visible { outline: 2px solid #2B1D18; outline-offset: 2px; }
+
+.tariffs-page .tfx, .tariffs-page .tfx .tfx-plan { text-align: left; }
+.tariffs-page .tfx-plan__prices, .tariffs-page .tfx-plan__cta, .tariffs-page .tfx-plan > p, .tariffs-page .tfx-sync__col { text-align: center; }
+.tariffs-page .tfx-row { text-align: left; }
