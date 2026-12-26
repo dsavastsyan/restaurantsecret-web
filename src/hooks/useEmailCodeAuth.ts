@@ -63,6 +63,11 @@ export function useEmailCodeAuth({ source, onAuthenticated }: Options) {
     if (rateLimitSeconds === 0 && error === "otp_rate_limit") setError(null);
   }, [error, rateLimitSeconds]);
 
+  // Подсказка про согласие исчезает, как только галочку поставили.
+  useEffect(() => {
+    if (pdnConsent) setError((current) => (current === AUTH_ERRORS.consentRequired ? null : current));
+  }, [pdnConsent]);
+
   const rateLimited = rateLimitSeconds > 0;
   const errorMessage =
     error === "otp_rate_limit"
