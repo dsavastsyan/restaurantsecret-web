@@ -36,10 +36,11 @@ test.describe('Главная', () => {
     await expect(page.locator('.catalog-card').first()).toBeAttached()
   })
 
-  test('популярный запрос ведёт к результатам', async ({ page }) => {
+  test('поиск с главной ведёт к результатам', async ({ page }) => {
     await open(page, '/')
     await dismissHints(page)
-    await page.locator('.landing-warm__chip').first().click()
+    await homeSearch(page).fill('бургер')
+    await page.getByRole('button', { name: 'Найти', exact: true }).click()
     await expect(page).toHaveURL(/\/(catalog|search)/)
     await seePage(page)
     skipIfCaptcha(log)
