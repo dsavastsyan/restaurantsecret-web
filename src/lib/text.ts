@@ -323,7 +323,7 @@ function tokenFormScore(query: TokenForms, target: TokenForms, typedLength: numb
       if (q === t) score = 100;
       else if (t.startsWith(q)) score = 80;
       // Середина слова — только для длинного запроса: «бургер» находит «Чизбургер».
-      else if (q.length >= 4 && t.includes(q)) score = 60;
+      else if (q.length >= 5 && t.includes(q)) score = 60;
       // Разные окончания: «тортов» — торт, «капучина» — капучино.
       else if (qStem === tStem) score = 50;
       // Производные: «тортик» — торт, «грибной» — грибы.
