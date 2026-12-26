@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url'
 import { chainHubSeoDescription, plainMenuSeoDescription, plainMenuSeoTitle, pluralizeRu, restaurantSeoDescription } from '../src/lib/seoDescriptions.js'
 import { HOME_BLOCK_TEXT, HOME_BLOCK_TITLE, HOME_CHAIN_LINKS, HOME_CITY_LINKS, HOME_DESCRIPTION, HOME_TITLE } from '../src/lib/homeSeo.js'
 import { plainMenuCounts, plainMenuNotice } from '../src/lib/plainMenu.js'
-import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity } from '../src/lib/cityCatalog.js'
+import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity, nameWithCity } from '../src/lib/cityCatalog.js'
 import {
   HIGH_PROTEIN_MOSCOW_DESCRIPTION,
   HIGH_PROTEIN_MOSCOW_PATH,
@@ -487,6 +487,9 @@ function groupByCity(restaurants) {
 const ownKbjuCount = (restaurants) =>
   restaurants.filter((restaurant) => !isPlainOnly(restaurant)).length || restaurants.length
 
+const cityDescriptionCount = (cityName, restaurants) =>
+  cityName === 'Москва' ? ownKbjuCount(restaurants) : restaurants.length
+
 function cityCatalogSchema(cityName, cityRestaurants) {
   return {
     '@context': 'https://schema.org',
@@ -503,7 +506,7 @@ function cityCatalogSchema(cityName, cityRestaurants) {
 }
 
 function cityCatalogFallback(cityName, cityRestaurants) {
-  const description = cityCatalogDescription(cityName, ownKbjuCount(cityRestaurants))
+  const description = cityCatalogDescription(cityName, cityDescriptionCount(cityName, cityRestaurants))
   const links = restaurantCatalogLinks(cityRestaurants)
   const linkHtml = links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')
   const collectionLink = cityName === 'Москва'
@@ -802,7 +805,7 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       `/catalog/${slug}`,
       applySeoTags(baseHtml, {
         title: cityCatalogTitle(cityName),
-        description: cityCatalogDescription(cityName, ownKbjuCount(cityRestaurants)),
+        description: cityCatalogDescription(cityName, cityDescriptionCount(cityName, cityRestaurants)),
         canonical: `${BASE_URL}/catalog/${slug}/`,
         schema: cityCatalogSchema(cityName, cityRestaurants),
         fallbackHtml: cityCatalogFallback(cityName, cityRestaurants),
@@ -875,12 +878,13 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
           ? plainMenuCounts(menu.plainMenu)
           : { total: Number(restaurant.menuPositions) || 0, estimated: 0, pending: restaurant.kbjuPending ? 1 : 0 }))
       : null
+    const seoName = nameWithCity(name, stripEmpty(restaurant.city))
     const description = seo?.description || (plain
-      ? plainMenuSeoDescription(name, plain.total, plain.pending > 0)
-      : getRestaurantDescription(restaurant, dishCount))
+      ? plainMenuSeoDescription(seoName, plain.total, plain.pending > 0)
+      : restaurantSeoDescription(seoName, dishCount))
     const title = seo?.title || (plain
-      ? plainMenuSeoTitle(name)
-      : `Меню ${name} с полным КБЖУ — калории, белки, жиры, углеводы`)
+      ? plainMenuSeoTitle(seoName)
+      : `Меню ${seoName} с полным КБЖУ — калории, белки, жиры, углеводы`)
     // # Branches of a chain with a resolvable hub carry heavily overlapping
     // # menus (often the same name and most of the same dishes across
     // # cities) — canonicalizing to the hub tells Google to consolidate
@@ -912,6 +916,7 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
         fallbackHtml: restaurantFallback(restaurant, dishes, seo, plain),
         seoHint: {
           name,
+          city: stripEmpty(restaurant.city) || undefined,
           dishCount,
           dishGroups: dishNamesByCategory(dishes),
           ...(plain ? { plain: { total: plain.total, pending: plain.pending > 0 } } : {}),
