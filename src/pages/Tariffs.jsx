@@ -1,5 +1,5 @@
 import AnyEatLogo from '../components/AnyEatLogo.jsx'
-import React from 'react'
+import React, { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import Footer from '@/components/Footer'
@@ -13,26 +13,18 @@ import { useMeta } from '@/lib/useMeta'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { PriceDeadlineBlock } from '@/components/PriceDeadline'
-import { FALLBACK_ANNUAL_PRICE_RUB, formatRub } from '@/lib/subscriptionPrices'
+import { FALLBACK_ANNUAL_PRICE_RUB, formatRub, trialFreeLabel } from '@/lib/subscriptionPrices'
+import { APP_STORE_URL, RUSTORE_URL, trackAnyEatStoreClick } from '@/components/AnyEatLaunchModal'
+import './tariffs-calm.css'
 import { useGiftSales } from '@/lib/gifts'
 import kbjuCopy from '@/components/kbju/copy.ru.json'
 
-const freeFeatures = [
-  {
-    title: 'Просмотр 3 блюд без регистрации',
-    included: true,
-  },
-  { title: 'Все рестораны и блюда', included: false },
-  { title: 'Дневник питания + цели по КБЖУ', included: false },
-  { title: 'Избранные рестораны и блюда', included: false },
-  { title: 'Полный поиск по меню и осознанный выбор без ограничений', included: false },
-]
-
 const proFeatures = [
-  'Все рестораны и блюда',
-  'Дневник питания + цели по КБЖУ',
-  'Избранные рестораны и блюда',
-  'Полный поиск по меню и осознанный выбор без ограничений',
+  'Все рестораны с КБЖУ',
+  'Дневник питания, сканер продуктов',
+  'Подбор рациона по Вашим предпочтениям',
+  'Ввод продуктов по фразе или фото',
+  'Рецепты',
 ]
 
 export default function Tariffs() {
@@ -45,6 +37,10 @@ export default function Tariffs() {
 
   const prices = useSubscriptionPrices()
   const annualPrice = prices?.annual ?? FALLBACK_ANNUAL_PRICE_RUB
+  const [period, setPeriod] = useState('year')
+  const monthlyFull = prices?.monthly ? prices.monthly * 12 : null
+  const saving = monthlyFull && monthlyFull > annualPrice ? Math.round((1 - annualPrice / monthlyFull) * 100) : null
+  const trial = trialFreeLabel(prices, '')
   const location = useLocation()
   const accessToken = useAuth((state) => state.accessToken)
   const { showAccountAction, isSubscriptionStatusLoaded } = useSubscriptionStore((state) => ({
@@ -116,97 +112,58 @@ export default function Tariffs() {
 
       <main className="tariffs-main">
         <section className="tariffs-hero" aria-labelledby="tariffs-title">
-          <h1 className="tariffs-title" id="tariffs-title">
-            Выберите тариф <em>под свою цель</em>
-          </h1>
+          <h1 className="tariffs-title" id="tariffs-title">Выберите тариф</h1>
 
-          <div className="tariffs-cards" aria-label="Варианты тарифов">
-            <article className="tariff-card tariff-card--free">
-              <div className="tariff-card__body">
-                <h2 className="tariff-card__title">Бесплатно</h2>
-                <div className="tariff-card__price-row">
-                  <span className="tariff-card__price">0 ₽</span>
-                </div>
-                <p className="tariff-card__desc">Для знакомства с сервисом</p>
+          <article className="tf-plan" aria-label="Премиум">
+            <div className={`tf-seg${period === 'month' ? ' is-month' : ''}`} role="group" aria-label="Период оплаты">
+              <i aria-hidden="true" />
+              <button type="button" aria-pressed={period === 'year'} onClick={() => setPeriod('year')}>Год</button>
+              <button type="button" aria-pressed={period === 'month'} onClick={() => setPeriod('month')}>Месяц</button>
+            </div>
 
-                <ul className="tariff-card__features" aria-label="Возможности бесплатного тарифа">
-                  {freeFeatures.map((feature) => (
-                    <li
-                      className={`tariff-card__feature${feature.included ? '' : ' tariff-card__feature--muted'}`}
-                      key={feature.title}
-                    >
-                      <span className="tariff-card__feature-icon" aria-hidden="true" />
-                      <span>
-                        <strong>{feature.title}</strong>
-                        {feature.description && <small>{feature.description}</small>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+            <div className="tf-price" aria-live="polite">
+              {period === 'year' ? (
+                <>
+                  <div><strong>{formatRub(annualPrice)}</strong> в год</div>
+                  <small>{formatRub(annualPrice / 12)} в месяц{saving ? `, выгоднее на ${saving}%` : ''}</small>
+                </>
+              ) : prices ? (
+                <>
+                  <div><strong>{formatRub(prices.monthly)}</strong> в месяц</div>
+                  <small>Отменить можно в любой момент</small>
+                </>
+              ) : (
+                <small>Месячная цена показывается при оформлении</small>
+              )}
+            </div>
 
-                <Link className="tariff-card__secondary-button" to="/">
-                  Начать бесплатно
-                </Link>
+            <PriceDeadlineBlock />
+
+            <ul className="tf-list" aria-label="Возможности тарифа Премиум">
+              {proFeatures.map((feature) => <li key={feature}>{feature}</li>)}
+            </ul>
+
+            <div className="tf-app">
+              <b>Скачайте приложение, чтобы открыть все возможности</b>
+              <div>
+                <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAnyEatStoreClick('appstore', 'tariffs')}>App Store</a>
+                <a href={RUSTORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAnyEatStoreClick('rustore', 'tariffs')}>Android</a>
               </div>
-            </article>
+            </div>
 
-            <article className="tariff-card tariff-card--pro">
-              <div className="tariff-card__body">
-                <h2 className="tariff-card__title">Премиум</h2>
-                <p className="tariff-card__desc">Полный доступ к AnyEat</p>
+            <Link className="tf-cta" to={proTo} state={proState} onClick={handleProClick}>
+              Попробовать Премиум
+            </Link>
+            <p className="tf-fine">
+              {trial && showTrialAction ? `${trial}, потом автоматическое списание.` : 'Автоматическое списание.'} Отменить можно в любой момент
+            </p>
+          </article>
 
-                <div className="tariff-card__price-option tariff-card__price-option--month">
-                  {prices ? (
-                    <div>
-                      <span className="tariff-card__price">{formatRub(prices.monthly)}</span>
-                      <span className="tariff-card__period">/мес<sup className="tariff-card__asterisk">*</sup></span>
-                    </div>
-                  ) : (
-                    <span className="tariff-card__note">Месячная цена показывается при оформлении<sup className="tariff-card__asterisk">*</sup></span>
-                  )}
-                  {prices && <span className="tariff-card__note">дешевле стаканчика кофе</span>}
-                </div>
-
-                <PriceDeadlineBlock />
-
-                <div className="tariff-card__price-option tariff-card__price-option--year">
-                  <span className="tariff-card__best-badge">★ Самый выгодный</span>
-                  <div className="tariff-card__annual-price">
-                    <span className="tariff-card__price">{formatRub(annualPrice)}</span>
-                    <span className="tariff-card__period">/год<sup className="tariff-card__asterisk">*</sup></span>
-                  </div>
-                  <div className="tariff-card__monthly-equivalent">
-                    <strong>{formatRub(annualPrice / 12)}</strong>
-                    <span>/мес</span>
-                    {prices && <s>{formatRub(prices.monthly)}/мес</s>}
-                  </div>
-                </div>
-
-                <p className="tariff-card__billing-note">
-                  * Автоматическое списание, отменить можно в любой момент
-                </p>
-
-                <ul className="tariff-card__features tariff-card__features--pro" aria-label="Возможности тарифа Премиум">
-                  {proFeatures.map((feature) => (
-                    <li className="tariff-card__feature" key={feature}>
-                      <span className="tariff-card__feature-icon" aria-hidden="true" />
-                      <strong>{feature}</strong>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  className="tariff-card__primary-button"
-                  to={proTo}
-                  state={proState}
-                  onClick={handleProClick}
-                >
-                  Попробовать Премиум
-                </Link>
-              </div>
-            </article>
+          <div className="tf-row">
+            <div><b>Бесплатно</b><span>3 блюда без регистрации</span></div>
+            <Link to="/">Начать</Link>
           </div>
-          {giftSales && <div className="gift-promo"><div><strong>Подписка в подарок</strong><span>Открытка с кодом сразу после оплаты</span></div><Link to="/gift">Подарить</Link></div>}
+          {giftSales && <div className="tf-row"><div><b>Подписка в подарок</b><span>Открытка с кодом сразу после оплаты</span></div><Link to="/gift">Подарить</Link></div>}
         </section>
       </main>
 

@@ -96,17 +96,23 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
   };
 
   return (
-    <div className="rsm2-row" onClick={handleRowClick} role={interactive ? 'button' : undefined} tabIndex={interactive ? 0 : undefined}>
-      <div className={`rsm2-row__cover ${hasDishAccess ? '' : 'rsm2-row__cover--paywalled'}`}>
-        {photoUrl ? (
-          <img src={photoUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
-        ) : (
-          <span className="rsm2-row__cover-mark" aria-hidden="true" />
-        )}
-        {!hasDishAccess && (
-          <span className="rsm2-row__cover-lock"><LockIcon size={18} /></span>
-        )}
-      </div>
+    <div className={`rsm2-row${photoUrl ? '' : ' rsm2-row--nophoto'}`} onClick={handleRowClick} role={interactive ? 'button' : undefined} tabIndex={interactive ? 0 : undefined}>
+      {photoUrl ? (
+  <div className={`rsm2-row__cover ${hasDishAccess ? '' : 'rsm2-row__cover--paywalled'}`}>
+          {photoUrl ? (
+            <img src={photoUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
+          ) : (
+            <span className="rsm2-row__cover-mark" aria-hidden="true" />
+          )}
+          {!hasDishAccess && (
+            <span className="rsm2-row__cover-lock"><LockIcon size={18} /></span>
+          )}
+        </div>
+      ) : (
+        <div className="rsm2-row__ringcol">
+          <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="row" className="rsm2-row__ring--tall" concealed={!hasDishAccess} />
+        </div>
+      )}
 
       <div className="rsm2-row__body">
         <div className="rsm2-row__title-row">
@@ -134,7 +140,7 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
           was trapped inside a single line. Everything else stacks to its right.
         */}
         <div className={`rsm2-row__lower ${hasDishAccess ? '' : 'rsm2-row__lower--teaser'}`}>
-          <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="row" className="rsm2-row__ring--tall" concealed={!hasDishAccess} />
+          {photoUrl && <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="row" className="rsm2-row__ring--tall" concealed={!hasDishAccess} />}
 
           <div className="rsm2-row__macro-col">
             <div className="rsm2-row__macrobar" aria-hidden="true">

@@ -9,7 +9,7 @@ function ToastIconMark({ icon }: { icon: ToastIcon }) {
           <path d="m13 34 13-13 5 5-13 13-7 2 2-7Z" fill="currentColor" opacity=".88" />
           <path d="m27 20 5-5 6 6-5 5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           <path d="m31 10 1-4M38 15l4-2M24 10l-2-4M14 16l-4-2" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="m13 34 5 5" stroke="#fffdfb" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="m13 34 5 5" stroke="#fcfaf7" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       </span>
     );

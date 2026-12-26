@@ -28,9 +28,9 @@ export default function MaintenanceScreen({ cfg }) {
             justifyContent: 'center',
             padding: '24px',
             textAlign: 'center',
-            background: 'radial-gradient(circle at 18% 20%, rgba(95, 110, 73, 0.08), transparent 32%), radial-gradient(circle at 82% 0%, rgba(95, 110, 73, 0.12), transparent 38%), linear-gradient(135deg, #fff8f3, #ffffff)',
+            background: 'radial-gradient(circle at 18% 20%, rgba(46, 38, 33, 0.08), transparent 32%), radial-gradient(circle at 82% 0%, rgba(46, 38, 33, 0.12), transparent 38%), linear-gradient(135deg, #f6f2ec, #ffffff)',
             fontFamily: 'system-ui, -apple-system, sans-serif',
-            color: 'var(--rs-text, #2b1d18)'
+            color: 'var(--rs-text, #2e2621)'
         }}>
             <div style={{
                 maxWidth: '560px',
@@ -48,7 +48,7 @@ export default function MaintenanceScreen({ cfg }) {
                     width: '64px',
                     height: '64px',
                     borderRadius: '20px',
-                    background: 'linear-gradient(135deg, var(--rs-accent, #5f6e49), var(--rs-primary, #5f6e49))',
+                    background: 'linear-gradient(135deg, var(--rs-accent, #2e2621), var(--rs-primary, #2e2621))',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -74,11 +74,11 @@ export default function MaintenanceScreen({ cfg }) {
                         <div style={{
                             padding: '8px 16px',
                             borderRadius: '999px',
-                            background: 'rgba(95, 110, 73, 0.08)',
-                            color: '#3f4a31',
+                            background: 'rgba(46, 38, 33, 0.08)',
+                            color: '#2e2621',
                             fontSize: '14px',
                             fontWeight: '600',
-                            border: '1px solid rgba(95, 110, 73, 0.15)'
+                            border: '1px solid rgba(46, 38, 33, 0.15)'
                         }}>
                             {fromDate && <>с <b>{fromDate}</b></>}
                             {toDate && <> по <b>{toDate}</b></>}
@@ -89,7 +89,7 @@ export default function MaintenanceScreen({ cfg }) {
                         margin: '8px 0 0',
                         fontSize: '16px',
                         lineHeight: '1.5',
-                        color: 'var(--rs-muted, #6a5047)',
+                        color: 'var(--rs-muted, #7b7069)',
                         maxWidth: '420px'
                     }}>
                         {cfg.message || 'Мы скоро вернемся. Пожалуйста, обновите страницу через некоторое время.'}
@@ -113,7 +113,7 @@ export default function MaintenanceScreen({ cfg }) {
             <div style={{
                 marginTop: '24px',
                 fontSize: '13px',
-                color: 'var(--rs-muted, #6a5047)',
+                color: 'var(--rs-muted, #7b7069)',
                 opacity: 0.8
             }}>
                 © {new Date().getFullYear()} AnyEat
