@@ -107,8 +107,8 @@ test('places the update-KBJU action after the hero icons', async ({ page }) => {
     'Добавить ресторан в избранное',
     'Показать на карте',
     'Поделиться',
-    'Обновить КБЖУ?',
   ])
+  await expect(page.locator('.rsm2-hero__strip').getByRole('button', { name: 'Обновить КБЖУ?' })).toBeVisible()
 })
 
 test('first onboarding hint collapses filters without applying one and shows the second hint', async ({ page }) => {
