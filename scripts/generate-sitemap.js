@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import { pathToFileURL } from 'url'
 import { chainHubSeoDescription, plainMenuSeoDescription, plainMenuSeoTitle, pluralizeRu, restaurantSeoDescription } from '../src/lib/seoDescriptions.js'
+import { HOME_BLOCK_TEXT, HOME_BLOCK_TITLE, HOME_CHAIN_LINKS, HOME_CITY_LINKS, HOME_DESCRIPTION, HOME_TITLE } from '../src/lib/homeSeo.js'
 import { plainMenuCounts, plainMenuNotice } from '../src/lib/plainMenu.js'
 import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity } from '../src/lib/cityCatalog.js'
 import {
@@ -714,14 +715,14 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
     },
     {
       path: '/',
-      title: 'Меню ресторанов с КБЖУ',
-      description: 'Меню ресторанов Москвы с удобными фильтрами по составу и КБЖУ блюд',
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
       canonical: `${BASE_URL}/`,
       schema: websiteSchema(),
       fallbackHtml: fallbackPage({
-        title: 'Меню ресторанов с КБЖУ',
-        description: 'Меню ресторанов Москвы с удобными фильтрами по составу и КБЖУ блюд',
-        links: [{ href: '/catalog', label: 'Открыть каталог ресторанов' }],
+        title: HOME_BLOCK_TITLE,
+        description: HOME_BLOCK_TEXT,
+        links: [{ href: '/catalog', label: 'Открыть каталог ресторанов' }, ...HOME_CHAIN_LINKS, ...HOME_CITY_LINKS],
       }),
     },
     {
