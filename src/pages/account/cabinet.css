@@ -171,14 +171,16 @@ html[data-rs-theme="night"] .cab .cab-window.account { background: #1f1a18; }
 .cab .cab-window .cab-year .cab-year__cta:disabled { opacity: .6; cursor: default; }
 
 /* преимущества галочками */
+.cab .cab-window .rsBenefitsStrip { width: auto; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
 .cab .cab-window .rsBenefitItem { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .cab .cab-window .rsBenefitCheck { display: flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #3f7a3a; color: #fff; font-size: 12px; font-weight: 700; opacity: 1; }
 
 /* годовой тариф в списке тарифов */
 .cab .cab-window .rsPlanGrid .rsPlanYear { overflow: hidden; padding: 0; border: 2px solid #3f7a3a !important; background: #eef6e8; }
 .cab .cab-window .rsPlanYear .rsPlanCardBody { padding: 0 16px 12px; }
-.cab .cab-window .rsPlanYear .rsBadge { position: static; display: flex; justify-content: space-between; gap: 8px; width: auto; margin: 0 -16px 10px; padding: 7px 16px; border-radius: 0; transform: none; background: #3f7a3a; color: #fff; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; }
-.cab .cab-window .rsPlanYear .rsPlanEquivalent--big strong { color: #3f7a3a !important; font-size: 30px !important; }
+.cab .cab-window .rsPlanYear .rsBadge { align-self: stretch; position: static; display: flex; justify-content: space-between; gap: 8px; width: auto; margin: 0 -16px 10px; padding: 7px 16px; border-radius: 0; transform: none; background: #3f7a3a; color: #fff; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.cab .cab-window .rsPlanYear .rsBadge::before { content: none; }
+.cab .cab-window .rsPlanYear .rsPlanEquivalent--big strong { font-family: "Golos Text", sans-serif; font-weight: 700; color: #3f7a3a !important; font-size: 30px !important; }
 .cab .cab-window .rsPlanYearTotal { font-size: 13px; color: #6f645d; }
 .cab .cab-window .rsPlanMonth.is-selected { border-color: #3f7a3a !important; }
 .cab .cab-window .is-selected .rsPlanRadio { border-color: #3f7a3a !important; }
