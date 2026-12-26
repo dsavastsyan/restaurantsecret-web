@@ -1,4 +1,4 @@
-// Окно «Вход и подписка»: тариф, почта, код, оплата. Одним компонентом: окно поверх страницы и отдельная страница.
+// Окно «Вход и подписка»: почта, код, тариф, оплата. Одним компонентом: окно поверх страницы и отдельная страница.
 // Порядок запросов тот же, что был между /login и /account/subscription (pd-api не меняется).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -17,7 +17,14 @@ type Prices = { monthly: number; annual: number; trialDays: number | null } | nu
 type Variant = "modal" | "page";
 type Mode = "loading" | "active" | "store" | "trial" | "paid";
 
-const BENEFITS = ["Все рестораны и блюда", "Дневник питания и цели по КБЖУ", "Избранные рестораны и блюда"];
+// Состав подписки тот же, что на странице тарифов (pages/Tariffs.jsx).
+const BENEFITS = [
+  "Все рестораны с КБЖУ",
+  "Дневник питания, сканер продуктов",
+  "Подбор рациона по Вашим предпочтениям",
+  "Ввод продуктов по фразе или фото",
+  "Рецепты",
+];
 
 type Props = {
   variant: Variant;
@@ -161,7 +168,6 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
   const isTrial = mode === "trial";
   const ownPrices = withRetryPrice(prices, retry) as Prices;
   const conditions = token ? paymentConditions({ plan, trial: isTrial, prices: ownPrices }) : null;
-  const showPlanTrial = !token || isTrial;
 
   let body;
   if (!token) {
@@ -169,35 +175,17 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
     body = (
       <>
         <h2 className="rsa-title" id="rsa-flow-title">
-          {isCodeStep
-            ? "Введите код из письма"
-            : trialDaysLabel(prices)
-              ? `Попробуйте ${trialDaysLabel(prices)} бесплатно`
-              : "Оформите подписку"}
+          {isCodeStep ? "Введите код из письма" : "Вход или регистрация"}
         </h2>
+        {/* Тарифы и пробный период показываем после кода: гость сначала оставляет почту. */}
         {!isCodeStep && (
           <>
-            <PlanPicker plan={plan} onChange={setPlan} prices={prices} showTrial />
             <ul className="rsa-benefits">
               {BENEFITS.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            {pricesFailed && (
-              <p className="rsa-alert" role="alert">
-                Не удалось загрузить цены.{" "}
-                <button
-                  type="button"
-                  className="rsa-link"
-                  onClick={() => {
-                    resetSubscriptionPricesCache();
-                    setPricesTry((n) => n + 1);
-                  }}
-                >
-                  Повторить
-                </button>
-              </p>
-            )}
+            <p className="rsa-note">Всё это и в приложении AnyEat</p>
           </>
         )}
         {isCodeStep ? <CodeStep auth={auth} submitLabel="Подтвердить" /> : <EmailStep auth={auth} />}
@@ -265,7 +253,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
         <h2 className="rsa-title" id="rsa-flow-title">
           {isTrial ? (wasGuest.current ? "Остался один шаг" : "Начните пробный период") : "Оформление подписки"}
         </h2>
-        <PlanPicker plan={plan} onChange={setPlan} prices={ownPrices} showTrial={showPlanTrial} />
+        <PlanPicker plan={plan} onChange={setPlan} prices={ownPrices} showTrial={isTrial} />
         {conditions ? (
           <>
             {/* Условия автопродления до привязки карты (требование Глеба 03.12.2026, п. 2): снять можно одной правкой. */}

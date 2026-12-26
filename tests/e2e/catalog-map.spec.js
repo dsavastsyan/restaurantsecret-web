@@ -503,7 +503,7 @@ test('keeps catalog nutrition filters on the restaurant menu and on return', asy
   const catalogUrl = page.url()
 
   // The subscription window opens over the current page, the address stays.
-  const paywall = page.getByRole('dialog', { name: 'Оформите подписку' })
+  const paywall = page.getByRole('dialog', { name: 'Вход или регистрация' })
   await page.locator('.catalog-card:not(.catalog-card--chain)').first().getByRole('button', { name: 'Посмотреть подходящие блюда' }).click()
   await expect(paywall).toBeVisible()
 

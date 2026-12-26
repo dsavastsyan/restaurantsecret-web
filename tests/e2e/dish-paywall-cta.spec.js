@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // Кнопка «Попробовать бесплатно» у закрытого блюда открывает окно «Вход и подписка» поверх меню,
-// а не уводит гостя на /login: цены и пробный период видны сразу, после входа человек остаётся в меню.
+// а не уводит гостя на /login: гость сначала оставляет почту (тарифы после кода), после входа человек остаётся в меню.
 
 test.use({ serviceWorkers: 'block' })
 
@@ -74,9 +74,10 @@ const plainMenu = {
 const trialButton = (scope) => scope.getByRole('button', { name: 'Попробовать бесплатно', exact: true })
 
 async function expectSubscribeWindow(page) {
-  const dialog = page.getByRole('dialog', { name: /бесплатно|подписку/ })
+  const dialog = page.getByRole('dialog', { name: 'Вход или регистрация' })
   await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('299')
+  await expect(dialog.getByRole('textbox', { name: 'Ваша почта' })).toBeVisible()
+  await expect(dialog.getByRole('radiogroup', { name: 'Тариф' })).toHaveCount(0)
   await expect.poll(() => new URL(page.url()).pathname).toBe(MENU_PATH)
   await dialog.getByRole('button', { name: 'Закрыть' }).click()
   await expect(dialog).toHaveCount(0)
