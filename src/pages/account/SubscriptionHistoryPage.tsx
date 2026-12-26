@@ -241,7 +241,7 @@ export default function SubscriptionHistoryPage() {
 
     return (
       <div className="account-history__empty" role="status">
-        <h3>История отстуствует</h3>
+        <h3>Истории пока нет</h3>
         <p>Как только Вы оформите подписку, здесь появится информация о каждом периоде доступа</p>
       </div>
     );

@@ -14849,10 +14849,9 @@ body:has(.account--sheet-open) {
     margin-left: auto;
   }
 
-  .navbar .nav-account-button {
+  .navbar .navbar__account-link {
     flex: 0 0 auto;
     margin-left: auto;
-    margin-right: 0;
   }
 
   .row {
@@ -16211,63 +16210,6 @@ html[data-rs-theme="night"] .rs-banner__text {
   }
 }
 
-/* --- Account Button (iOS style) --- */
-.nav-account-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  /* Extra tap zone for mobile compliance (>= 44px) */
-  width: 44px;
-  height: 44px;
-  background: transparent;
-  border-radius: 50%;
-  transition: opacity 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-  margin-right: -6px;
-  /* Adjusted to balance with navbar padding */
-}
-
-.nav-account-button__inner {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Soft green gradient from mock-up */
-  background: linear-gradient(135deg, #ede7df 0%, #ede7df 100%);
-  color: #2e2621;
-  transition: filter 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 6px 16px rgba(43, 29, 24, 0.06);
-  border: 1px solid rgba(43, 29, 24, 0.12);
-  /* Ensure clipping is gone by explicitly resetting potential inherited padding */
-  padding: 0;
-}
-
-@media (min-width: 768px) {
-  .nav-account-button__inner {
-    width: 36px;
-    /* Keep consistent with home button which is also 36px */
-    height: 36px;
-  }
-}
-
-.nav-account-button__icon {
-  width: 20px;
-  height: 20px;
-  display: block;
-  /* Avoid line-height issues */
-}
-
-.nav-account-button:hover .nav-account-button__inner {
-  filter: brightness(0.97);
-}
-
-.nav-account-button:active .nav-account-button__inner {
-  filter: brightness(0.94);
-}
-
 /* Landing one-screen layout + theme modes */
 .container--landing {
   height: 100%;
@@ -16609,13 +16551,6 @@ html[data-rs-theme="day"] .navbar__home {
   background: linear-gradient(180deg, #f6f2ec, #f3eddc);
   border-color: rgba(168, 184, 138, 0.62);
   color: #2e2621;
-  box-shadow: 0 8px 18px rgba(46, 38, 33, 0.16);
-}
-
-html[data-rs-theme="day"] .nav-account-button__inner {
-  background: linear-gradient(135deg, #ede7df 0%, #fbf4df 100%);
-  color: #2e2621;
-  border-color: rgba(168, 184, 138, 0.62);
   box-shadow: 0 8px 18px rgba(46, 38, 33, 0.16);
 }
 

@@ -41,6 +41,8 @@
   border: 1px solid rgba(43, 29, 24, 0.14); background: #fff; color: #2e2621; font-size: 15px; font-weight: 600; text-decoration: none; }
 .cab-button:visited, .cab-button:hover { color: #2e2621; }
 .cab-button--primary, .cab-button--primary:visited, .cab-button--primary:hover { border-color: #2e2621; background: #2e2621; color: #fff; }
+/* Кнопка App Store: брендовый коралл логотипа (решение 26.12) */
+.cab-button--coral, .cab-button--coral:visited, .cab-button--coral:hover { border-color: #fe6258; background: #fe6258; color: #fff; }
 
 @keyframes cab-slide { 0% { opacity: 0; } 3.6%, 19.4% { opacity: 1; } 23%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -120,3 +122,38 @@ html[data-rs-theme="night"] .cab .cab-window.account { background: #1f1a18; }
 .cab .cab-window .is-selected .rsPlanRadio { border-color: #2e2621 !important; }
 .cab .cab-window .is-selected .rsPlanRadio::after { background: #2e2621 !important; }
 .cab .cab-window .rsPlanEquivalent strong, .cab .cab-window .rsPlanEquivalent span { color: #c93a31 !important; }
+
+/* Экраны подписки, истории и карт в одном стиле (26.12): без антиквы и старых рамок */
+.cab .cab-window.account .account-panel-v2, .cab .cab-window.account .account-panel { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cab .cab-window .account-panel-v2__header, .cab .cab-window .account-panel__header { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start !important; gap: 6px; margin: 0; padding: 0; text-align: left; }
+/* !important: в общих стилях заголовок кабинета на телефоне скрыт и набран антиквой */
+.cab .cab-window .account-panel-v2__title, .cab .cab-window .account-panel__title { position: static !important; width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important; clip: auto !important; clip-path: none !important; white-space: normal !important; font-family: "Golos Text", sans-serif !important; font-size: 24px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -0.01em !important; color: #2e2621 !important; }
+.cab .cab-window .account-panel-v2__subtitle { margin: 0; font-size: 14px; color: #7b7069; }
+.cab .cab-window .account-subscription-v2, .cab .cab-window .account-subscription-v2__card, .cab .cab-window .account-subscription-v2__mobile-surface { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cab .cab-window .account-subscription-v2__card::before, .cab .cab-window .account-subscription-v2__card::after { content: none; }
+.cab .cab-window .account-subscription-v2__card-history { display: flex; justify-content: center; margin: 0; padding: 0; border: 0; }
+.cab .cab-window .account-subscription-v2__btn-history { align-self: center; display: inline-flex; align-items: center; width: auto; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: 14px; font-weight: 500; color: #7b7069; text-decoration: underline; }
+.cab .cab-window .rs-sub { --rs-serif: "Golos Text", sans-serif; box-shadow: none; }
+.cab .cab-window .rs-sub__plan { font-size: 24px; font-weight: 600; line-height: 1.2; }
+.cab .cab-window .rs-sub__price b { font-size: 22px; font-weight: 600; }
+.cab .cab-window .rs-sub__date { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cab .cab-window .rs-sub__next { border-color: #e3dbd2; background: #f6f2ec; }
+.cab .cab-window .rs-sub__band { border-bottom-color: #e3dbd2; color: #2e2621; }
+.cab .cab-window .rs-sub__band.is-muted { color: #7b7069; }
+.cab .cab-window .rs-sub__band.is-warn { background: #f8ead2; }
+.cab .cab-window .rs-sub .rs-sub-btn { min-height: 48px; border-radius: 999px; white-space: normal; }
+.cab .cab-window .rs-sub__actions .rs-sub-btn { flex: none; width: 100%; }
+.cab .cab-window .rs-sub__note { background: #f6f2ec; }
+
+.cab .cab-window .account-panel__actions { margin: 0; }
+.cab .cab-window .account-panel .account-button, .cab .cab-window .account-panel-v2__header .account-button { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 44px; padding: 0 18px; border: 1px solid #e3dbd2; border-radius: 999px; background: none; box-shadow: none; color: #2e2621; font-size: 14px; font-weight: 600; text-decoration: none; }
+.cab .cab-window .account-history__list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cab .cab-window .account-history__item { margin: 0; padding: 14px 16px; border: 1px solid #e3dbd2; border-radius: 16px; background: #fcfaf7; box-shadow: none; }
+.cab .cab-window .account-history__plan { font-family: "Golos Text", sans-serif; font-size: 16px; font-weight: 600; color: #2e2621; }
+.cab .cab-window .account-history__empty { padding: 16px; border: 0; border-radius: 16px; background: #f6f2ec; text-align: left; box-shadow: none; }
+.cab .cab-window .account-history__empty h3 { margin: 0 0 4px; font-family: "Golos Text", sans-serif; font-size: 16px; font-weight: 600; }
+.cab .cab-window .payment-methods-list { display: flex; flex-direction: column; gap: 10px; }
+.cab .cab-window .payment-method-card { border: 1px solid #e3dbd2; border-radius: 16px; background: #fcfaf7; box-shadow: none; }
+
+.cab-window .rsPlanGrid { margin-top: 14px; }
+.cab .cab-window .rs-sub .rs-sub-btn--ghost { border-color: #e3dbd2; color: #2e2621; }
