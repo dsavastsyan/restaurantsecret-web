@@ -101,7 +101,7 @@
 }
 
 .catalog-map-pin__body {
-  fill: #2e2621;
+  fill: #5f6e49;
   stroke: #fff;
   stroke-width: 2.5px;
   stroke-linejoin: round;
@@ -110,7 +110,7 @@
 
 .catalog-map-pin__center {
   fill: #fff;
-  stroke: #2e2621;
+  stroke: #3f4a31;
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
@@ -152,13 +152,13 @@
 .catalog-map-panel .marker-cluster-small,
 .catalog-map-panel .marker-cluster-medium,
 .catalog-map-panel .marker-cluster-large {
-  background: rgba(46, 38, 33, 0.25);
+  background: rgba(95, 110, 73, 0.25);
 }
 
 .catalog-map-panel .marker-cluster-small div,
 .catalog-map-panel .marker-cluster-medium div,
 .catalog-map-panel .marker-cluster-large div {
-  background: #2e2621;
+  background: #5f6e49;
   color: #fff;
   font-weight: 700;
 }
