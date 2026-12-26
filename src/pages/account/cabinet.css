@@ -154,3 +154,6 @@ html[data-rs-theme="night"] .cab .cab-window.account { background: #1f1a18; }
 .cab .cab-window .account-history__empty h3 { margin: 0 0 4px; font-family: "Golos Text", sans-serif; font-size: 16px; font-weight: 600; }
 .cab .cab-window .payment-methods-list { display: flex; flex-direction: column; gap: 10px; }
 .cab .cab-window .payment-method-card { border: 1px solid #e3dbd2; border-radius: 16px; background: #fcfaf7; box-shadow: none; }
+
+.cab-window .rsPlanGrid { margin-top: 14px; }
+.cab .cab-window .rs-sub .rs-sub-btn--ghost { border-color: #e3dbd2; color: #2e2621; }

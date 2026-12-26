@@ -1210,7 +1210,7 @@ export default function AccountSubscription() {
           </p>
         )}
         {showAnnualOffer && (
-          <p className="account-panel-v2__subtitle">Сейчас у Вас месячный план — {formatRub(currentMonthlyPriceRub)}/мес</p>
+          <p className="account-panel-v2__subtitle">Сейчас у Вас месячный план: {formatRub(currentMonthlyPriceRub)}/мес</p>
         )}
       </header>
 
