@@ -75,9 +75,14 @@ export function EmailStep({
   children?: ReactNode;
   submitLabel?: string;
 }) {
+  const consentRef = useRef<HTMLDivElement | null>(null);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void auth.sendCode();
+    // Галочка стоит под кнопкой и на телефоне уходит за край экрана: показываем её вместе с подсказкой.
+    if (!auth.pdnConsent) {
+      requestAnimationFrame(() => consentRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    }
   };
   return (
     <form className="rsa-form" onSubmit={submit} noValidate>
@@ -98,11 +103,13 @@ export function EmailStep({
         aria-invalid={auth.hasError}
       />
       <AuthAlert auth={auth} onRetry={() => void auth.sendCode()} />
-      <button type="submit" className="rsa-button" disabled={auth.loading || !auth.pdnConsent}>
+      <button type="submit" className="rsa-button" disabled={auth.loading}>
         {auth.loading ? "Отправляем код…" : submitLabel}
       </button>
       <LegalLine />
-      <ConsentBlock auth={auth} />
+      <div ref={consentRef}>
+        <ConsentBlock auth={auth} />
+      </div>
     </form>
   );
 }
