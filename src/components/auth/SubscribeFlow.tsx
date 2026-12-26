@@ -9,6 +9,8 @@ import { paymentConditions, resolvePayMode, retryOffer, withRetryPrice } from "@
 import { useEmailCodeAuth } from "@/hooks/useEmailCodeAuth";
 import { useSubscribePayment, type PayPlan } from "@/hooks/useSubscribePayment";
 import { analytics } from "@/services/analytics";
+import { ANYEAT_SITE_URL, APP_STORE_URL, RUSTORE_URL, trackAnyEatStoreClick } from "@/components/AnyEatLaunchModal";
+import { visitorDevice } from "@/lib/appLinks.js";
 import { selectAccessToken, selectLogout, useAuth } from "@/store/auth";
 import { CodeStep, EmailStep } from "./EmailCodeSteps";
 import "./auth-ui.css";
@@ -25,6 +27,67 @@ const BENEFITS = [
   "Ввод продуктов по фразе или фото",
   "Рецепты",
 ];
+
+// «AnyEat» в строке про приложение: iPhone уходит в App Store, Android видит инструкцию, компьютер идёт на anyeat.ru.
+function AppLink({ onAndroid }: { onAndroid: () => void }) {
+  const device = visitorDevice();
+  if (device === "android") {
+    return (
+      <button type="button" className="rsa-link rsa-benefits__app" onClick={onAndroid}>
+        AnyEat
+      </button>
+    );
+  }
+  return (
+    <a
+      className="rsa-benefits__app"
+      href={device === "ios" ? APP_STORE_URL : ANYEAT_SITE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => {
+        if (device === "ios") trackAnyEatStoreClick("appstore", "subscribe_window");
+      }}
+    >
+      AnyEat
+    </a>
+  );
+}
+
+function Benefits() {
+  const [androidHelp, setAndroidHelp] = useState(false);
+  return (
+    <section className="rsa-benefits" aria-labelledby="rsa-benefits-title">
+      <h3 id="rsa-benefits-title">Что входит в подписку</h3>
+      <ul>
+        {BENEFITS.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <p>
+        <img src="/assets/anyeat-icon-120.png" alt="" width={28} height={28} />
+        <span>
+          Все возможности открываются в приложении <AppLink onAndroid={() => setAndroidHelp((open) => !open)} />
+        </span>
+      </p>
+      {androidHelp && (
+        <div className="rsa-benefits__android">
+          <ol>
+            <li>Скачайте файл приложения</li>
+            <li>Откройте его из уведомления или из «Загрузок»</li>
+            <li>Если телефон спросит, разрешите установку из этого источника и нажмите «Установить»</li>
+          </ol>
+          <a
+            className="rsa-button"
+            href={RUSTORE_URL}
+            onClick={() => trackAnyEatStoreClick("rustore", "subscribe_window")}
+          >
+            Скачать для Android
+          </a>
+        </div>
+      )}
+    </section>
+  );
+}
 
 type Props = {
   variant: Variant;
@@ -178,16 +241,7 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
           {isCodeStep ? "Введите код из письма" : "Вход или регистрация"}
         </h2>
         {/* Тарифы и пробный период показываем после кода: гость сначала оставляет почту. */}
-        {!isCodeStep && (
-          <>
-            <ul className="rsa-benefits">
-              {BENEFITS.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p className="rsa-note">Всё это и в приложении AnyEat</p>
-          </>
-        )}
+        {!isCodeStep && <Benefits />}
         {isCodeStep ? <CodeStep auth={auth} submitLabel="Подтвердить" /> : <EmailStep auth={auth} />}
       </>
     );
@@ -251,8 +305,9 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
           </div>
         )}
         <h2 className="rsa-title" id="rsa-flow-title">
-          {isTrial ? (wasGuest.current ? "Остался один шаг" : "Начните пробный период") : "Оформление подписки"}
+          {isTrial ? "Начните бесплатно" : "Оформление подписки"}
         </h2>
+        <Benefits />
         <PlanPicker plan={plan} onChange={setPlan} prices={ownPrices} showTrial={isTrial} />
         {conditions ? (
           <>
