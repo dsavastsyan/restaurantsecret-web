@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url'
 import { chainHubSeoDescription, plainMenuSeoDescription, plainMenuSeoTitle, pluralizeRu, restaurantSeoDescription } from '../src/lib/seoDescriptions.js'
 import { HOME_BLOCK_TEXT, HOME_BLOCK_TITLE, HOME_CHAIN_LINKS, HOME_CITY_LINKS, HOME_DESCRIPTION, HOME_TITLE } from '../src/lib/homeSeo.js'
 import { plainMenuCounts, plainMenuNotice } from '../src/lib/plainMenu.js'
-import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity, nameWithCity } from '../src/lib/cityCatalog.js'
+import { citySlug, cityGenitive, cityCatalogTitle, cityCatalogDescription, isMappedCity, nameWithCity, seoTextWithCity } from '../src/lib/cityCatalog.js'
 import {
   HIGH_PROTEIN_MOSCOW_DESCRIPTION,
   HIGH_PROTEIN_MOSCOW_PATH,
@@ -878,11 +878,12 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
           ? plainMenuCounts(menu.plainMenu)
           : { total: Number(restaurant.menuPositions) || 0, estimated: 0, pending: restaurant.kbjuPending ? 1 : 0 }))
       : null
-    const seoName = nameWithCity(name, stripEmpty(restaurant.city))
-    const description = seo?.description || (plain
+    const city = stripEmpty(restaurant.city)
+    const seoName = nameWithCity(name, city)
+    const description = seoTextWithCity(seo?.description, name, city) || (plain
       ? plainMenuSeoDescription(seoName, plain.total, plain.pending > 0)
       : restaurantSeoDescription(seoName, dishCount))
-    const title = seo?.title || (plain
+    const title = seoTextWithCity(seo?.title, name, city) || (plain
       ? plainMenuSeoTitle(seoName)
       : `Меню ${seoName} с полным КБЖУ — калории, белки, жиры, углеводы`)
     // # Branches of a chain with a resolvable hub carry heavily overlapping

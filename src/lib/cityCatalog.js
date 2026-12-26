@@ -626,6 +626,20 @@ export function nameWithCity(name, cityName) {
   return `${name} ${/^Вл/.test(where) ? 'во' : 'в'} ${where}`
 }
 
+// Заголовки и описания, записанные в базе (menu.seo): город дописывается после
+// названия заведения, если его в тексте ещё нет ни в одном падеже.
+export function seoTextWithCity(text, name, cityName) {
+  const named = nameWithCity(name, cityName)
+  if (!text || !name || named === name) return text
+  const where = named.slice(String(name).length).replace(/^ во? /, '')
+  const lower = String(text).toLowerCase()
+  const forms = [String(cityName).trim(), where, cityGenitive(cityName)]
+  if (forms.some((form) => lower.includes(form.toLowerCase()))) return text
+  const at = lower.indexOf(String(name).toLowerCase())
+  if (at < 0) return text
+  return `${text.slice(0, at + name.length)}${named.slice(name.length)}${text.slice(at + name.length)}`
+}
+
 export function isMappedCity(cityName) {
   const name = normalizeCityName(cityName)
   return CITY_SLUGS_BY_LOWER.has(name) && CITY_GENITIVE_BY_LOWER.has(name)
