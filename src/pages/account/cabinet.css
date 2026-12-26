@@ -78,7 +78,7 @@
 .cab .cab-window.account { box-sizing: border-box; display: block; width: 100%; max-width: 760px; min-height: 0; margin: 0 auto;
   padding: 8px 20px 24px; border-radius: 24px; background: #fff; text-align: left; }
 .cab-window__bar { display: flex; justify-content: space-between; align-items: center; }
-.cab-window__badge { padding: 4px 12px; border-radius: 999px; background: #ede7df; color: #c93a31; font-size: 13px; font-weight: 600; }
+.cab-window__badge { padding: 4px 12px; border-radius: 999px; background: #ede7df; color: #2e2621; font-size: 13px; font-weight: 600; }
 
 /* Тарифы в окне по макету: список вместо бегущей строки, два тарифа строками */
 .cab-window .rsBenefitsViewport, .cab-window .rsBenefitsStrip { overflow: visible; background: none; border: 0; mask-image: none; -webkit-mask-image: none; }
@@ -108,20 +108,20 @@ html[data-rs-theme="night"] .cab .cab-window.account { background: #1f1a18; }
 :root:has(.rs-anyeat-banner) { --cab-banner: 65px; }
 @media (min-width: 900px) { :root:has(.rs-anyeat-banner) { --cab-banner: 69px; } }
 
-/* подписка в коралловых тонах AnyEat (решение 25.12) */
-.cab .cab-window .rs-sub { --rs-green: #2e2621; --rs-green-dark: #c93a31; --rs-green-soft: #ede7df; --rs-danger: #c93a31; }
-.cab .cab-window .rs-sub__band { border-bottom-color: rgba(254, 98, 88, 0.25); }
-.cab .cab-window .rs-sub__next { border-color: rgba(254, 98, 88, 0.25); background: #fff1ef; }
+/* подписка в спокойных тонах: коралл только в логотипе и на кнопке App Store (26.12) */
+.cab .cab-window .rs-sub { --rs-green: #2e2621; --rs-green-dark: #2e2621; --rs-green-soft: #ede7df; --rs-danger: #2e2621; }
+.cab .cab-window .rs-sub__band { border-bottom-color: #e3dbd2; }
+.cab .cab-window .rs-sub__next { border-color: #e3dbd2; background: #f6f2ec; }
 .cab .cab-window .rs-sub .rs-sub-btn--primary { background: #2e2621; }
-.cab .cab-window .rs-sub__note a, .cab .cab-window .rsCheckoutSupport a { color: #c93a31; }
-.cab .cab-window .rsPlansContainer { --rs-plan-rule-strong: #2e2621; --rs-plan-green: #2e2621; --rs-plan-green-dark: #c93a31; --rs-plan-orange: #2e2621; }
+.cab .cab-window .rs-sub__note a, .cab .cab-window .rsCheckoutSupport a { color: #2e2621; }
+.cab .cab-window .rsPlansContainer { --rs-plan-rule-strong: #2e2621; --rs-plan-green: #2e2621; --rs-plan-green-dark: #2e2621; --rs-plan-orange: #2e2621; }
 .cab .cab-window .rsBadge { background: #2e2621; }
-.cab .cab-window .rsBenefitCheck { background: #ede7df; color: #c93a31; }
+.cab .cab-window .rsBenefitCheck { background: #ede7df; color: #2e2621; }
 .cab .cab-window .rsMainCta { border-color: #2e2621 !important; background: #2e2621 !important; }
 .cab .cab-window .rsPlanCard.is-selected { border-color: #2e2621 !important; }
 .cab .cab-window .is-selected .rsPlanRadio { border-color: #2e2621 !important; }
 .cab .cab-window .is-selected .rsPlanRadio::after { background: #2e2621 !important; }
-.cab .cab-window .rsPlanEquivalent strong, .cab .cab-window .rsPlanEquivalent span { color: #c93a31 !important; }
+.cab .cab-window .rsPlanEquivalent strong, .cab .cab-window .rsPlanEquivalent span { color: #2e2621 !important; }
 
 /* Экраны подписки, истории и карт в одном стиле (26.12): без антиквы и старых рамок */
 .cab .cab-window.account .account-panel-v2, .cab .cab-window.account .account-panel { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -157,3 +157,5 @@ html[data-rs-theme="night"] .cab .cab-window.account { background: #1f1a18; }
 
 .cab-window .rsPlanGrid { margin-top: 14px; }
 .cab .cab-window .rs-sub .rs-sub-btn--ghost { border-color: #e3dbd2; color: #2e2621; }
+.cab .cab-window .rs-sub .rs-sub-btn--warn:hover:not(:disabled) { background: #ede7df; }
+.cab .cab-window .account-history__status { border: 0; background: #ede7df; color: #2e2621; }
