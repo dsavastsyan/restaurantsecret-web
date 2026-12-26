@@ -57,7 +57,7 @@ function Benefits() {
   const [androidHelp, setAndroidHelp] = useState(false);
   return (
     <section className="rsa-benefits" aria-labelledby="rsa-benefits-title">
-      <h3 id="rsa-benefits-title">Что входит в подписку</h3>
+      <h3 id="rsa-benefits-title">Откройте все возможности</h3>
       <ul>
         {BENEFITS.map((item) => (
           <li key={item}>{item}</li>
@@ -66,7 +66,7 @@ function Benefits() {
       <p>
         <img src="/assets/anyeat-icon-120.png" alt="" width={28} height={28} />
         <span>
-          Все возможности открываются в приложении <AppLink onAndroid={() => setAndroidHelp((open) => !open)} />
+          Всё это работает в приложении <AppLink onAndroid={() => setAndroidHelp((open) => !open)} />
         </span>
       </p>
       {androidHelp && (
