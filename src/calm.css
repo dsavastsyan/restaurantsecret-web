@@ -19,6 +19,9 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 .landing-warm .landing-warm__hero::before, .landing-warm .landing-warm__hero::after { content: none !important; }
 .landing-warm .landing-warm__hero-title { font-weight: 600; letter-spacing: -.01em; }
 .landing-warm__search { position: relative; }
+/* Список поиска выходит за нижний край первого блока: не обрезаем и держим поверх следующего */
+.landing-warm .landing-warm__hero { overflow: visible; }
+.landing-warm .landing-warm__hero:has(.search-input__dropdown) { z-index: 20; }
 .landing-warm__typed { position: absolute; pointer-events: none; white-space: nowrap; color: #7b7069; font: 400 14px 'Golos Text', system-ui, sans-serif; }
 .landing-warm__typed::after { content: ''; display: inline-block; width: 1px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--calm-ink); animation: calm-caret 1s steps(1) infinite; }
 @keyframes calm-caret { 50% { opacity: 0; } }
