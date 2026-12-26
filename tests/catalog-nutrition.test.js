@@ -192,7 +192,7 @@ test('round-trips catalog filters through the menu navigation URL', () => {
   })
 })
 
-test('defaults to the center with a 3 km radius and persists an empty location filter', () => {
+test('opens without a location filter and persists the empty choice', () => {
   assert.equal(DEFAULT_CATALOG_RADIUS_KM, 3)
   assert.deepEqual(
     parseCatalogFilterState(new URLSearchParams()),
@@ -200,8 +200,8 @@ test('defaults to the center with a 3 km radius and persists an empty location f
       selectedCuisines: [],
       selectedVenueTypes: [],
       selectedMetro: [],
-      locationMode: 'center',
-      radiusKm: DEFAULT_CATALOG_RADIUS_KM,
+      locationMode: null,
+      radiusKm: null,
       nearbyPoint: null,
       nearbyPointLabel: '',
       addressQuery: '',
@@ -222,7 +222,7 @@ test('defaults to the center with a 3 km radius and persists an empty location f
     selectedVenueTypes: [],
     selectedMetro: [],
     locationMode: 'center',
-    radiusKm: null,
+    radiusKm: DEFAULT_CATALOG_RADIUS_KM,
     nearbyPoint: null,
     nearbyPointLabel: '',
     addressQuery: '',

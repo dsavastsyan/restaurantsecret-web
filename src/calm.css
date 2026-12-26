@@ -76,7 +76,7 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 .landing-warm .landing-warm__why h2, .landing-warm .landing-warm__why h2 em, .landing-warm .landing-warm__why h3 { color: var(--calm-ink) !important; }
 .landing-warm .landing-warm__why-card { background: var(--calm-card) !important; border: 1px solid var(--calm-line) !important; box-shadow: none !important; }
 .landing-warm .landing-warm__why-card p, .landing-warm .landing-warm__why-footnote { color: #7b7069 !important; }
-.landing-warm .landing-warm__why-mark, .landing-warm .landing-warm__why-mark * { color: var(--calm-ink) !important; stroke: var(--calm-ink); border-color: var(--calm-line) !important; }
+
 
 @media (max-width: 640px) {
   .navbar.navbar--guest .navbar__center { display: flex; justify-content: space-between !important; gap: 0 !important; overflow: visible !important; }
@@ -136,4 +136,24 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 @media (min-width: 761px) {
   .landing-warm__typed { display: none; }
   .landing-warm .landing-warm__search .search-input__control::placeholder { color: #7b7069; }
+}
+
+/* Значки блока «не предавая цели»: тонкие, приглушённые, на мягком круге вместо чёрных (26.12). */
+.landing-warm .landing-warm__why-mark { --warm-warm: #8f7f72; --warm-ink: #8f7f72; --warm-rule-strong: #d6cbc0; width: 72px; height: 72px; margin-bottom: 18px; display: grid; place-items: center; border-radius: 50%; background: #ede7df; }
+.landing-warm .landing-warm__why-mark svg { width: 46px; height: 46px; }
+.landing-warm .landing-warm__why-mark, .landing-warm .landing-warm__why-mark * { color: #8f7f72 !important; }
+.landing-warm .landing-warm__why-mark [stroke]:not([stroke="none"]) { stroke: #8f7f72; }
+.landing-warm .landing-warm__why-mark [stroke-dasharray="2 4"] { stroke: #cfc3b7; }
+.landing-warm .landing-warm__why-mark svg { width: 54px; height: 54px; }
+
+/* Окно выбора города: страны и области (26.12). */
+.landing-warm__city-group { display: flex; flex-direction: column; flex: none; }
+.landing-warm__city-group h3 { margin: 14px 0 4px; font: 500 13px 'Golos Text', system-ui, sans-serif; color: #7b7069; }
+.landing-warm__city-options button.is-child { padding-left: 32px !important; }
+.landing-warm__city-options small { display: block; font-size: 12px; color: #7b7069; }
+
+/* Название города в каталоге на телефоне читается целиком, а не «Моск» (26.12). */
+@media (max-width: 760px) {
+  .catalog-page .catalog-search-line { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr) !important; }
+  .catalog-page .catalog-city-filter select { text-overflow: ellipsis; }
 }

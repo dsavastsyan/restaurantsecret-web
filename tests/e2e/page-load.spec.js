@@ -98,21 +98,19 @@ test('@smoke page code and feature flags are requested before the first render',
   maintenance.open()
 })
 
-test('@smoke the catalog asks for restaurants once, with the city centre', async ({ page, baseURL }) => {
+test('@smoke the catalog asks for restaurants once, without a location filter', async ({ page, baseURL }) => {
   const cities = gate()
   const requests = await setup(page, baseURL, {
     holds: { '/cities': cities.opened },
     storage: { catalog_city: 'Москва' },
   })
   await page.goto('/catalog/')
-  await expect(page.getByText('Загружаем рестораны…')).toBeVisible()
-
   cities.open()
   await expect(page.getByRole('heading', { name: 'Кофемания Тестовая' })).toBeVisible()
   await page.waitForTimeout(500)
   const lists = requests.filter((url) => new URL(url).pathname.endsWith('/restaurants') && url.includes('limit='))
   expect(lists).toHaveLength(1)
-  expect(lists[0]).toContain('near_lat=')
+  expect(lists[0]).not.toContain('near_lat=')
 })
 
 test('@smoke a returning visitor does not wait for feature flags before asking for the menu', async ({ page, baseURL }) => {
