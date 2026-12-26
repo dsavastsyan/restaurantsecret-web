@@ -19,6 +19,8 @@ import ServiceUnavailable from '@/components/ServiceUnavailable.jsx'
 import NotFound from '@/pages/NotFound.jsx'
 import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
 import { saveCatalogCity } from '@/lib/cityPreference'
+import { wholeRegions } from '@/lib/cityTree'
+import CityOptions from '@/components/CityOptions'
 import { citySlug, cityFromSlug, cityGenitive, cityCatalogTitle, cityCatalogDescription } from '@/lib/cityCatalog'
 import { getMetroSelectionPoints } from '@/lib/metroSelection'
 import {
@@ -144,7 +146,10 @@ export default function Catalog() {
   const { city: cityPath } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: citiesData, error: citiesError } = useSWRLite('cities', () => api.cities())
-  const cities = citiesData?.items || []
+  const cities = useMemo(() => {
+    const items = citiesData?.items || []
+    return [...items, ...wholeRegions(items)]
+  }, [citiesData])
   const cityFromList = cities.find((item) => citySlug(item.id) === cityPath || item.id === cityPath)
   const cityFromKnownSlug = cityPath ? cityFromSlug(cityPath) : null
   const selectedCity = cityPath
@@ -809,7 +814,7 @@ export default function Catalog() {
     || (locationMode === 'nearby' && Boolean(nearbyPoint))
   const radiusSummary = hasLocationSelection && radiusKm != null ? ` · ${radiusKm} км` : ''
   const locationFilterSummary = !hasLocationSelection
-    ? 'Любое место'
+    ? 'Весь город'
     : locationMode === 'metro'
       ? `${selectedMetro.length === 1 ? selectedMetro[0] : `${selectedMetro.length} метро`}${radiusSummary}`
       : locationMode === 'nearby'
@@ -1197,9 +1202,7 @@ export default function Catalog() {
                       const city = cities.find((item) => item.id === event.target.value)
                       if (city) changeCity(city)
                     }}>
-                    {cities.length ? cities.map((city) => (
-                      <option key={city.id} value={city.id}>{city.name}</option>
-                    )) : <option value="Москва">Москва</option>}
+                    {cities.length ? <CityOptions cities={citiesData?.items || []} /> : <option value="Москва">Москва</option>}
                   </select>
                 </div>
               </div>

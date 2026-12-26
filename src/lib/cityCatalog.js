@@ -409,13 +409,20 @@ const normalizeCityName = (cityName) => String(cityName || '').trim().toLowerCas
 const CITY_SLUGS_BY_LOWER = new Map(Object.entries(CITY_SLUGS).map(([name, slug]) => [normalizeCityName(name), slug]))
 const CITY_GENITIVE_BY_LOWER = new Map(Object.entries(CITY_GENITIVE).map(([name, genitive]) => [normalizeCityName(name), genitive]))
 
+// «Вся область» (id `region:<область>`) получает читаемый адрес /catalog/region-...
+const TRANSLIT = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ы: 'y', э: 'e', ю: 'yu', я: 'ya', ' ': '-', '-': '-' }
+
 export function citySlug(cityName) {
+  if (String(cityName || '').startsWith('region:')) {
+    return `region-${[...String(cityName).slice(7).toLowerCase()].map((char) => TRANSLIT[char] ?? '').join('')}`
+  }
   const name = normalizeCityName(cityName)
   return CITY_SLUGS_BY_LOWER.get(name) || encodeURIComponent(name)
 }
 
 export function cityGenitive(cityName) {
-  const name = String(cityName || '').trim()
+  const name = String(cityName || '').trim().replace(/^region:/, '')
+  if (/ая область$/.test(name)) return name.replace(/ая область$/, 'ой области')
   return CITY_GENITIVE_BY_LOWER.get(normalizeCityName(name)) || name
 }
 

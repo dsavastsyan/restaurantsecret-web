@@ -145,3 +145,15 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 .landing-warm .landing-warm__why-mark [stroke]:not([stroke="none"]) { stroke: #8f7f72; }
 .landing-warm .landing-warm__why-mark [stroke-dasharray="2 4"] { stroke: #cfc3b7; }
 .landing-warm .landing-warm__why-mark svg { width: 54px; height: 54px; }
+
+/* Окно выбора города: страны и области (26.12). */
+.landing-warm__city-group { display: flex; flex-direction: column; flex: none; }
+.landing-warm__city-group h3 { margin: 14px 0 4px; font: 500 13px 'Golos Text', system-ui, sans-serif; color: #7b7069; }
+.landing-warm__city-options button.is-child { padding-left: 32px !important; }
+.landing-warm__city-options small { display: block; font-size: 12px; color: #7b7069; }
+
+/* Название города в каталоге на телефоне читается целиком, а не «Моск» (26.12). */
+@media (max-width: 760px) {
+  .catalog-page .catalog-search-line { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr) !important; }
+  .catalog-page .catalog-city-filter select { text-overflow: ellipsis; }
+}

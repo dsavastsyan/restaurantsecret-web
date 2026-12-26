@@ -54,7 +54,7 @@ export function parseCatalogFilterState(searchParams) {
     ? null
     : LOCATION_MODES.has(rawLocationMode)
       ? rawLocationMode
-      : 'center'
+      : null
   const rawRadius = searchParams.get('catalog_radius')
   const parsedRadius = Number(rawRadius)
   const radiusKm = locationMode == null

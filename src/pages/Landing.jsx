@@ -7,6 +7,9 @@ import { CookieSettingsModal } from '@/components/CookieSettingsModal'
 import GuestEntryButton from '@/components/GuestEntryButton'
 import PublicAccountLink from '@/components/PublicAccountLink'
 import TelegramFooterLink from '@/components/TelegramFooterLink'
+import CityList from '@/components/CityList'
+import { cityLabel } from '@/lib/cityTree'
+import { citySlug } from '@/lib/cityCatalog'
 import { getLandingStats, getRestaurants, postSuggest } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
@@ -31,14 +34,6 @@ const FEATURED_RESTAURANTS_FETCH_LIMIT = 48
 const RestaurantMap = lazy(() => import('@/components/RestaurantMap'))
 
 const HINT_WORDS = ['бургер', 'Шоколадница', 'боул с лососем', 'IL Патио', 'салат цезарь', 'ABC coffee roasters', 'стейк', 'Bruno']
-const CITY_SLUGS = {
-  'Москва': 'moskva',
-  'Санкт-Петербург': 'sankt-peterburg',
-  'Нижний Новгород': 'nizhniy-novgorod',
-  'Екатеринбург': 'ekaterinburg',
-  'Казань': 'kazan',
-  'Ижевск': 'izhevsk',
-}
 const DEV_DETECTED_CITY = import.meta.env.DEV
   ? new URLSearchParams(window.location.search).get('detected_city')?.trim() || null
   : null
@@ -220,8 +215,8 @@ export default function Landing() {
     : 'точек'
   const extraRestaurantsCount = Math.max(totalRestaurantsCount - featuredRestaurants.length, 0)
   const extraRestaurantsLabel = totalRestaurantsCount > 0
-    ? `- и ещё ${extraRestaurantsCount.toLocaleString('ru-RU')} заведений города ${selectedCatalogCity} -`
-    : `- и ещё — заведений города ${selectedCatalogCity} -`
+    ? `- и ещё ${extraRestaurantsCount.toLocaleString('ru-RU')} заведений города ${cityLabel(selectedCatalogCity)} -`
+    : `- и ещё — заведений города ${cityLabel(selectedCatalogCity)} -`
 
   useEffect(() => {
     analytics.track('landing_open')
@@ -353,7 +348,7 @@ export default function Landing() {
     const trimmed = value.trim()
     if (!trimmed) return
     analytics.track('search_submit', { type: 'query', selected_city: selectedCatalogCity, has_query: true })
-    navigate(`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/?q=${encodeURIComponent(trimmed)}`)
+    navigate(`/catalog/${citySlug(selectedCatalogCity)}/?q=${encodeURIComponent(trimmed)}`)
   }
 
 
@@ -455,7 +450,7 @@ export default function Landing() {
                 <svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-6.1 7-12A7 7 0 1 0 5 9c0 5.9 7 12 7 12Z" /><circle cx="12" cy="9" r="2.5" /></svg>
               </span>
               <span className="landing-warm__city-mobile-label">Ваш город:</span>
-              <strong>{selectedCatalogCity}</strong>
+              <strong>{cityLabel(selectedCatalogCity)}</strong>
               <span aria-hidden="true" className="landing-warm__city-chevron">⌄</span>
             </button>
           </div>
@@ -514,7 +509,7 @@ export default function Landing() {
                 <span aria-hidden="true" className="landing-warm__city-pin">
                   <svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-6.1 7-12A7 7 0 1 0 5 9c0 5.9 7 12 7 12Z" /><circle cx="12" cy="9" r="2.5" /></svg>
                 </span>
-                {selectedCatalogCity}
+                {cityLabel(selectedCatalogCity)}
                 <span aria-hidden="true" className="landing-warm__city-chevron">⌄</span>
               </button>
             </div>
@@ -544,22 +539,16 @@ export default function Landing() {
                   <button type="button" aria-label="Закрыть выбор города" onClick={() => setCityPickerOpen(false)}>×</button>
                 </div>
                 <div className="landing-warm__city-options">
-                  {(catalogCities.length ? catalogCities : [{ id: 'Москва', name: 'Москва' }]).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={item.id === selectedCatalogCity ? 'is-selected' : ''}
-                      onClick={() => {
-                        setSelectedCatalogCity(item.id)
-                        saveCatalogCity(item.id, 'manual', accessToken)
-                        setSuggestedCity(null)
-                        setCityPickerOpen(false)
-                      }}
-                    >
-                      <span>{item.name}</span>
-                      {item.id === selectedCatalogCity && <span aria-hidden="true">✓</span>}
-                    </button>
-                  ))}
+                  <CityList
+                    cities={catalogCities.length ? catalogCities : [{ id: 'Москва', name: 'Москва' }]}
+                    selected={selectedCatalogCity}
+                    onSelect={(id) => {
+                      setSelectedCatalogCity(id)
+                      saveCatalogCity(id, 'manual', accessToken)
+                      setSuggestedCity(null)
+                      setCityPickerOpen(false)
+                    }}
+                  />
                 </div>
               </section>
             </div>
@@ -567,7 +556,7 @@ export default function Landing() {
 
           <div className="landing-warm__stats">
             <Link
-              to={`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/`}
+              to={`/catalog/${citySlug(selectedCatalogCity)}/`}
               className="landing-warm__stat"
               aria-label="Открыть список ресторанов"
             >
@@ -582,7 +571,7 @@ export default function Landing() {
               </span>
             </Link>
             <Link
-              to={`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/`}
+              to={`/catalog/${citySlug(selectedCatalogCity)}/`}
               className="landing-warm__stat"
               aria-label="Открыть список ресторанов с блюдами КБЖУ"
             >
@@ -590,7 +579,7 @@ export default function Landing() {
               <span>блюд с КБЖУ</span>
             </Link>
             <Link
-              to={`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/`}
+              to={`/catalog/${citySlug(selectedCatalogCity)}/`}
               className="landing-warm__stat"
               aria-label="Открыть список ресторанов с новыми блюдами"
             >
@@ -680,7 +669,7 @@ export default function Landing() {
             ))}
           </div>
 
-          <Link className="landing-warm__featured-caption" to={`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/`}>
+          <Link className="landing-warm__featured-caption" to={`/catalog/${citySlug(selectedCatalogCity)}/`}>
             {extraRestaurantsLabel}
           </Link>
 
@@ -771,7 +760,7 @@ export default function Landing() {
             )}
 
             <aside className="landing-warm__map-overlay">
-              <h3>{pointsLabel} {pointsWord} на карте города {selectedCatalogCity}</h3>
+              <h3>{pointsLabel} {pointsWord} на карте города {cityLabel(selectedCatalogCity)}</h3>
               <p>Посмотрите ближайшие рестораны и их меню.</p>
               <button
                 type="button"

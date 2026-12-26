@@ -206,9 +206,12 @@ test('clears a previous geolocation error after a later successful location requ
   await expect(page.getByText('Не удалось определить местоположение.', { exact: false })).toHaveCount(0)
 })
 
-test('defaults to the center with a 3 km radius and can clear the location filter', async ({ page }) => {
+test('opens without a location filter; the center filter can be applied and cleared', async ({ page }) => {
   await page.goto('/catalog/moskva/?view=list')
   const locationFilter = page.getByRole('button', { name: /Где удобно/ })
+  await expect(locationFilter).toContainText('Весь город')
+  await expect(page.locator('.catalog-applied-filter')).toHaveCount(0)
+  await page.goto('/catalog/moskva/?view=list&catalog_location=center&catalog_radius=3')
   await expect(locationFilter).toContainText('В центре')
   await expect(locationFilter).toContainText('3 км')
 
@@ -225,7 +228,7 @@ test('defaults to the center with a 3 km radius and can clear the location filte
 
   await page.keyboard.press('Escape')
 
-  await expect(locationFilter).toContainText('Любое место')
+  await expect(locationFilter).toContainText('Весь город')
   await expect(locationFilter).not.toContainText('3 км')
   await expect(page.locator('.catalog-applied-filter')).toHaveCount(0)
 })
