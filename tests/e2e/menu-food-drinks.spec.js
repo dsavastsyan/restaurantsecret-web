@@ -107,8 +107,8 @@ test('places the update-KBJU action after the hero icons', async ({ page }) => {
     'Добавить ресторан в избранное',
     'Показать на карте',
     'Поделиться',
-    'Обновить КБЖУ?',
   ])
+  await expect(page.locator('.rsm2-hero__strip').getByRole('button', { name: 'Обновить КБЖУ?' })).toBeVisible()
 })
 
 test('first onboarding hint collapses filters without applying one and shows the second hint', async ({ page }) => {
@@ -417,7 +417,7 @@ test('sends a guest to the subscription flow when sorting is attempted', async (
 
   const firstSort = page.locator('.rsm2-section__head').first().getByRole('button', { name: /Сортировка категории/ })
   await firstSort.click()
-  await expect(page.getByRole('dialog', { name: 'Оформите подписку' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Вход или регистрация' })).toBeVisible()
   await expect(page.getByRole('menu')).toHaveCount(0)
 })
 

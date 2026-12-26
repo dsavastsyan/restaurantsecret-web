@@ -3,8 +3,9 @@ import "./SubscriptionPlans.css";
 import { PriceDeadlineHint } from "@/components/PriceDeadline";
 import { PromoQuote } from "@/lib/api";
 import { useSubscriptionPrices } from "@/hooks/useSubscriptionPrices";
-import { FALLBACK_ANNUAL_PRICE_RUB, trialFreeLabel } from "@/lib/subscriptionPrices";
+import { FALLBACK_ANNUAL_PRICE_RUB, formatRub, trialFreeLabel } from "@/lib/subscriptionPrices";
 import { paymentConditions } from "@/lib/subscribeFlow.js";
+import { SUBSCRIPTION_BENEFITS as benefits } from "./benefits";
 
 type SubscriptionPlansProps = {
     selectedPlan: "month" | "year" | null;
@@ -21,12 +22,6 @@ type SubscriptionPlansProps = {
     showTrialPricing?: boolean;
 };
 
-const benefits = [
-    "Все рестораны и блюда с КБЖУ",
-    "Дневник питания и цели",
-    "Сканер штрихкодов и этикеток",
-    "Подбор рациона на неделю",
-];
 
 export default function SubscriptionPlans({
     selectedPlan,
@@ -109,6 +104,11 @@ export default function SubscriptionPlans({
         if (!promo.trim()) return;
         onQuotePromo?.(promo.trim());
     };
+
+    // Выгода года против двенадцати месяцев: только когда известна цена месяца
+    const yearSaving = baseMonthPrice !== null && yearPrice.new !== null ? baseMonthPrice * 12 - yearPrice.new : 0;
+    // Крупная цена «в месяц» — только для обычной покупки: пробный и промокод показываются своими блоками
+    const plainYear = !showTrialPricing && !promoQuote && yearPrice.new !== null;
 
     // Derived CTA text
     const getCtaText = () => {
@@ -311,17 +311,35 @@ export default function SubscriptionPlans({
                                 </div>
                             )}
                             <div className="rsPlanCardBody">
-                                <div className="rsBadge">Самый выгодный</div>
+                                <div className="rsBadge">
+                                    <span>★ Самый выгодный</span>
+                                    {!promoQuote && yearSaving > 0 && <span className="rsBadgeSave">−{formatRub(yearSaving)} в год</span>}
+                                </div>
                                 <div className="rsPlanTopRow">
                                     <div className="rsPlanName">Год</div>
                                     <div className="rsPlanRadio" />
                                 </div>
-                                {renderPrice(yearPrice, "/год*")}
-                                <div className="rsPlanEquivalent">
-                                    <strong>{Math.round(yearPrice.new / 12)} ₽</strong>
-                                    <span>/мес</span>
-                                    {baseMonthPrice !== null && <s>{baseMonthPrice} ₽/мес</s>}
-                                </div>
+                                {plainYear ? (
+                                    <>
+                                        <div className="rsPlanEquivalent rsPlanEquivalent--big">
+                                            <strong>{Math.round(yearPrice.new / 12)} ₽</strong>
+                                            <span>в месяц</span>
+                                        </div>
+                                        <div className="rsPlanYearTotal">
+                                            {formatRub(yearPrice.new)} за год*
+                                            {baseMonthPrice !== null && <> вместо <s>{formatRub(baseMonthPrice * 12)}</s></>}
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        {renderPrice(yearPrice, "/год*")}
+                                        <div className="rsPlanEquivalent">
+                                            <strong>{Math.round(yearPrice.new / 12)} ₽</strong>
+                                            <span>/мес</span>
+                                            {baseMonthPrice !== null && <s>{baseMonthPrice} ₽/мес</s>}
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>

@@ -1,0 +1,159 @@
+/* Спокойные тона (решение 26.12): коралл только в логотипе, заголовки без цветного курсива. */
+:root { --calm-ink: #2e2621; --calm-bg: #f6f2ec; --calm-card: #fcfaf7; --calm-line: #e3dbd2; }
+h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+.toast, .toast--success, .toast--warning, .toast--error, .toast--info { background: var(--calm-ink) !important; color: #fbf8f4 !important; border-color: var(--calm-ink) !important; }
+.toast * { color: #fbf8f4 !important; }
+
+/* Главная на телефоне: цифры одной строкой вместо трёх больших плиток */
+@media (max-width: 640px) {
+  .landing-warm__stats { display: grid !important; grid-template-columns: 1fr 1.3fr 1fr !important; gap: 0 !important; }
+  .landing-warm__stats > .landing-warm__stat { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 4px !important; min-width: 0; }
+  .landing-warm__stats > .landing-warm__stat + .landing-warm__stat { border-left: 1px solid var(--calm-line) !important; }
+  .landing-warm__stats > .landing-warm__stat * { letter-spacing: 0 !important; }
+  .landing-warm__stats > .landing-warm__stat :first-child { font-size: 21px !important; }
+  .landing-warm__stats > .landing-warm__stat :last-child { font-size: 11px !important; text-transform: none !important; }
+}
+
+/* ---------- Главная по одобренному макету (26.12): плоский фон, без декора ---------- */
+.landing-warm .landing-warm__hero, .landing-warm .landing-warm__hero--botanic { background: var(--calm-bg) !important; min-height: 0 !important; }
+.landing-warm .landing-warm__hero::before, .landing-warm .landing-warm__hero::after { content: none !important; }
+.landing-warm .landing-warm__hero-title { font-weight: 600; letter-spacing: -.01em; }
+.landing-warm__search { position: relative; }
+.landing-warm__typed { position: absolute; pointer-events: none; white-space: nowrap; color: #7b7069; font: 400 14px 'Golos Text', system-ui, sans-serif; }
+.landing-warm__typed::after { content: ''; display: inline-block; width: 1px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--calm-ink); animation: calm-caret 1s steps(1) infinite; }
+@keyframes calm-caret { 50% { opacity: 0; } }
+.landing-warm .landing-warm__search .search-input__control::placeholder { color: transparent; }
+.landing-warm__search:focus-within .landing-warm__typed { display: none; }
+
+.landing-warm .landing-warm__stat p { font-family: 'Golos Text', system-ui, sans-serif !important; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.landing-warm .landing-warm__dishes { background: #ede7df; }
+.landing-warm .landing-warm__dish-card { display: flex; flex-direction: row; align-items: center; gap: 14px; padding: 14px; background: var(--calm-card); border: 0; border-radius: 18px; box-shadow: none; min-height: 0; }
+.landing-warm .landing-warm__dish-card > svg { flex: none; width: 74px; height: 74px; }
+.landing-warm__dish-text { min-width: 0; flex: 1; }
+.landing-warm__dish-text > span { display: block; font-size: 12px; color: #7b7069; }
+.landing-warm__dish-text h3 { margin: 2px 0 6px; font: 600 14px/1.35 'Golos Text', system-ui, sans-serif; color: var(--calm-ink); }
+.landing-warm__dish-text .landing-warm__bars { margin: 0; }
+.landing-warm__dish-text .landing-warm__bars-track { display: none; }
+.landing-warm__dish-text .landing-warm__bars-legend { justify-content: flex-start; gap: 12px; margin: 0; font-size: 12px; color: #7b7069; }
+
+@media (max-width: 760px) {
+  .landing-warm .landing-warm__hero { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 16px !important; }
+  .landing-warm .landing-warm__hero > * { margin: 0 !important; }
+  .landing-warm .landing-warm__city-mobile-label { display: none; }
+  .landing-warm .landing-warm__city-picker--mobile .landing-warm__city-trigger { min-height: 0; padding: 7px 14px; gap: 6px; font-size: 13px; background: var(--calm-card); border: 1px solid var(--calm-line); border-radius: 999px; box-shadow: none; width: auto; }
+  .landing-warm .landing-warm__city-picker--mobile .landing-warm__city-trigger strong { font-weight: 400; }
+  .landing-warm .landing-warm__city-picker--mobile .landing-warm__city-pin svg { width: 15px; height: 15px; }
+  .landing-warm .landing-warm__hero-title { font-size: 30px !important; line-height: 1.15 !important; }
+  .landing-warm .landing-warm__hero-subtitle { font-size: 15px !important; line-height: 1.4; color: #7b7069; max-width: none; }
+  .landing-warm .landing-warm__search-shell { width: 100%; }
+  .landing-warm .landing-warm__search { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  .landing-warm .landing-warm__search .landing-warm__search-icon { position: absolute; left: 16px; top: 23px; transform: translateY(-50%); z-index: 1; margin: 0; padding: 0; }
+  .landing-warm .landing-warm__search .search-input { width: 100%; }
+  .landing-warm .landing-warm__search .search-input__control { width: 100%; box-sizing: border-box; height: 46px; padding: 0 16px 0 42px !important; border: 0 !important; border-radius: 14px; background: #ede7df !important; font-size: 16px; }
+  .landing-warm .landing-warm__search .landing-warm__typed { left: 42px; top: 23px; transform: translateY(-50%); }
+  .landing-warm .landing-warm__search .landing-warm__search-submit { width: 100%; height: 49px; margin: 0; border-radius: 999px; box-shadow: none; font-size: 15px; }
+  .landing-warm .landing-warm__stats { width: 100%; margin-top: 12px !important; }
+  .landing-warm .landing-warm__dishes { padding: 24px 16px 18px !important; }
+  .landing-warm .landing-warm__dishes .landing-warm__section-head { margin: 0 0 16px; text-align: center; display: block; }
+  .landing-warm .landing-warm__dishes h2 { font-size: 23px !important; line-height: 1.2; text-align: center; margin: 0; }
+  .landing-warm .landing-warm__dish-grid { display: flex; flex-direction: column; gap: 10px; }
+}
+
+/* ---------- Шапка по макету: тонкая кнопка входа, мелкое меню в одну строку ---------- */
+.landing-warm .landing-warm__nav-cta, .landing-warm .landing-warm__nav-cta:visited, .landing-warm .landing-warm__nav-cta:hover,
+.tariffs-nav__cta, .tariffs-nav__cta:visited, .tariffs-nav__cta:hover, .tariffs-nav__cta:active { background: transparent !important; color: var(--calm-ink) !important; border: 1px solid var(--calm-line) !important; box-shadow: none !important; }
+@media (max-width: 640px) {
+  .landing-warm__nav-center, .tariffs-nav__center { justify-content: space-between !important; gap: 0 !important; overflow: visible !important; }
+  .landing-warm__nav-center a, .tariffs-nav__center a { font-size: 10.8px !important; white-space: nowrap; color: #7b7069 !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .landing-warm .landing-warm__nav-cta, .tariffs-nav__cta { min-height: 34px; padding: 7px 15px !important; font-size: 13px !important; }
+}
+
+/* ---------- Сверка с одобренным макетом (26.12) ---------- */
+.navbar.navbar--guest .navbar__trial-link, .navbar.navbar--guest .navbar__trial-link:hover, .navbar.navbar--guest .navbar__trial-link:visited,
+.navbar .navbar__account-link, .navbar .navbar__account-link:hover, .navbar .navbar__account-link:visited { background: transparent !important; color: var(--calm-ink) !important; border: 1px solid var(--calm-line) !important; box-shadow: none !important; }
+.landing-warm .landing-warm__why { background: var(--calm-bg) !important; color: var(--calm-ink) !important; }
+.landing-warm .landing-warm__why h2, .landing-warm .landing-warm__why h2 em, .landing-warm .landing-warm__why h3 { color: var(--calm-ink) !important; }
+.landing-warm .landing-warm__why-card { background: var(--calm-card) !important; border: 1px solid var(--calm-line) !important; box-shadow: none !important; }
+.landing-warm .landing-warm__why-card p, .landing-warm .landing-warm__why-footnote { color: #7b7069 !important; }
+
+
+@media (max-width: 640px) {
+  .navbar.navbar--guest .navbar__center { display: flex; justify-content: space-between !important; gap: 0 !important; overflow: visible !important; }
+  .navbar.navbar--guest .navbar__center a { font-size: 10.8px !important; white-space: nowrap; color: #7b7069 !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .navbar.navbar--guest .navbar__trial-link, .navbar .navbar__account-link { min-height: 34px; padding: 7px 15px !important; font-size: 13px !important; }
+}
+
+@media (max-width: 760px) {
+  /* каталог: без крупного заголовка, сразу поиск и карта */
+  .catalog-page .catalog-heading, .catalog-page .catalog-collection-link { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+
+  /* меню: разделы и категории без тяжёлых плашек */
+  .rsm2-section-switch { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; background: #ede7df; box-shadow: none; border: 0; }
+  .rsm2-section-switch button { min-width: 0; }
+  .rsm2-section-switch button.is-on { box-shadow: none; }
+  .rsm2-mobile-only .rsm2-cats { gap: 20px; border-bottom: 1px solid var(--calm-line); }
+  .rsm2-mobile-only .rsm2-cats > button, .rsm2-mobile-only .rsm2-cats > button:hover { background: transparent !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; box-shadow: none !important; padding: 8px 0 9px !important; color: #7b7069 !important; font-weight: 400; white-space: nowrap; }
+  .rsm2-mobile-only .rsm2-cats > button.is-on, .rsm2-mobile-only .rsm2-cats > button.is-active, .rsm2-mobile-only .rsm2-cats > button[aria-pressed="true"] { color: var(--calm-ink) !important; border-bottom-color: var(--calm-ink) !important; font-weight: 600; }
+
+  /* карточка блюда: шторка снизу */
+  .rsm2-modal-overlay { align-items: flex-end !important; padding: 0 !important; }
+  .rsm2-modal-overlay .rsm2-modal { width: 100% !important; max-width: 100% !important; max-height: 93dvh !important; margin: 0 !important; border-radius: 26px 26px 0 0 !important; background: var(--calm-bg); box-shadow: none; }
+  .rsm2-modal__eyebrow { text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; font-size: 12px !important; color: #7b7069; }
+  .rsm2-modal__panel { background: #ede7df; box-shadow: none; border: 0; }
+  .rsm2-modal__actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .rsm2-modal__actions .rsm2-modal__cta { width: 100%; justify-content: center; gap: 8px; box-shadow: none; }
+  .rsm2-modal__actions .rsm2-modal__meta { grid-column: 1 / -1; }
+}
+
+/* строка блюда: точки Б/Ж/У, зелёный бейдж, тихая ссылка «Состав» */
+.rsm2-row__dots { display: flex; gap: 12px; }
+.rsm2-row__dot::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 4px; margin-right: 5px; }
+.rsm2-row__dot--protein::before { background: #5f6e49; }
+.rsm2-row__dot--fat::before { background: #d49830; }
+.rsm2-row__dot--carb::before { background: #a96347; }
+.rsm2-row .rsm2-row__macrobar:has(+ .rsm2-row__dots) { display: none; }
+.rsm2-row .rsm2-row__footer { flex-wrap: wrap; border-top: 0; }
+.rsm2-row .rsm2-row__venue { margin: 0; }
+.rsm2-row .rsm2-row__footer .rsm2-row__actions { margin-left: auto; }
+.rsm2-row .rsm2-composition-pill { flex-basis: 100%; justify-content: flex-start; display: flex; gap: 5px; background: transparent; border: 0; box-shadow: none; padding: 2px 0; color: #7b7069; font-weight: 400; min-height: 0; }
+.rsm2-row__plus { font-size: 20px; line-height: 1; font-weight: 400; }
+.rsm2-row .rsm2-dbtn--icon, .rsm2-row .rsm2-fav--row { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--calm-line); background: var(--calm-card); box-shadow: none; color: var(--calm-ink); }
+.rsm2-modal__macro-row { flex-wrap: wrap; }
+.rsm2-modal__macro-bar { flex-basis: 100%; height: 3px; border-radius: 2px; background: var(--calm-card); }
+.rsm2-modal__macro-bar i { display: block; height: 100%; border-radius: 2px; }
+.rsm2-modal__macro-value { margin-left: auto; }
+.rsm2-modal__meta .rsm2-src-badge { margin-right: 10px; }
+.rsm2-row .rsm2-row__dots { display: flex !important; gap: 12px !important; }
+.rsm2-section-switch { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 760px) {
+  .rsm2-modal .rsm2-modal__actions { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; flex-direction: row !important; align-items: center; }
+  .rsm2-modal .rsm2-modal__actions > .rsm2-modal__cta { grid-column: 1; width: 100% !important; }
+  .rsm2-modal .rsm2-modal__actions > .rsm2-modal__fav { grid-column: 2; margin: 0; }
+  .rsm2-modal .rsm2-modal__actions > .rsm2-modal__meta { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 760px) { .rsm2-section__title { font-size: 19px !important; line-height: 1.2; } }
+@media (min-width: 761px) {
+  .landing-warm__typed { display: none; }
+  .landing-warm .landing-warm__search .search-input__control::placeholder { color: #7b7069; }
+}
+
+/* Значки блока «не предавая цели»: тонкие, приглушённые, на мягком круге вместо чёрных (26.12). */
+.landing-warm .landing-warm__why-mark { --warm-warm: #5f6e49; --warm-ink: #5f6e49; --warm-rule-strong: #b9c4a5; width: 72px; height: 72px; margin-bottom: 18px; display: grid; place-items: center; border-radius: 50%; background: #eef1e6; }
+.landing-warm .landing-warm__why-mark svg { width: 46px; height: 46px; }
+.landing-warm .landing-warm__why-mark, .landing-warm .landing-warm__why-mark * { color: #5f6e49 !important; }
+.landing-warm .landing-warm__why-mark [stroke]:not([stroke="none"]) { stroke: #5f6e49; }
+.landing-warm .landing-warm__why-mark [stroke-dasharray="2 4"] { stroke: #b9c4a5; }
+.landing-warm .landing-warm__why-mark svg { width: 54px; height: 54px; }
+
+/* Окно выбора города: страны и области (26.12). */
+.landing-warm__city-group { display: flex; flex-direction: column; flex: none; }
+.landing-warm__city-group h3 { margin: 14px 0 4px; font: 500 13px 'Golos Text', system-ui, sans-serif; color: #7b7069; }
+.landing-warm__city-options button.is-child { padding-left: 32px !important; }
+.landing-warm__city-options small { display: block; font-size: 12px; color: #7b7069; }
+
+/* Название города в каталоге на телефоне читается целиком, а не «Моск» (26.12). */
+@media (max-width: 760px) {
+  .catalog-page .catalog-search-line { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr) !important; }
+  .catalog-page .catalog-city-filter select { text-overflow: ellipsis; }
+}

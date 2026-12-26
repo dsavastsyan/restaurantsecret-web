@@ -231,8 +231,8 @@ export default function MetroFilter({
                     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
                 }
                 .filter-trigger.active {
-                    border-color: var(--rs-accent, #5f6e49);
-                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.1);
+                    border-color: var(--rs-accent, #2e2621);
+                    box-shadow: 0 0 0 3px rgba(46, 38, 33, 0.1);
                     background: var(--app-surface, #fff);
                 }
                 .trigger-text-wrapper {
@@ -249,7 +249,7 @@ export default function MetroFilter({
                 .placeholder-text {
                     font-size: 14px;
                     font-weight: 600;
-                    color: var(--app-text, #2b1d18);
+                    color: var(--app-text, #2e2621);
                     white-space: nowrap;
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -275,7 +275,7 @@ export default function MetroFilter({
                 .filter-trigger.active .chevron::before {
                     transform: rotate(-135deg);
                     margin-top: 4px;
-                    border-color: var(--rs-accent, #5f6e49);
+                    border-color: var(--rs-accent, #2e2621);
                 }
                 .filter-dropdown {
                     position: absolute;
@@ -297,13 +297,13 @@ export default function MetroFilter({
                 }
                 .search-box {
                     padding: 12px;
-                    border-bottom: 1px solid var(--app-border, #fff8f3);
+                    border-bottom: 1px solid var(--app-border, #f6f2ec);
                 }
                 .clear-filter-btn {
                     margin-top: 8px;
                     border: 1px solid var(--app-border, #cbd5e1);
                     background: var(--app-surface, #fff);
-                    color: var(--app-text, #6a5047);
+                    color: var(--app-text, #7b7069);
                     border-radius: 8px;
                     font-size: 12px;
                     font-weight: 600;
@@ -313,7 +313,7 @@ export default function MetroFilter({
                 }
                 .clear-filter-btn:hover {
                     border-color: #94a3b8;
-                    color: #2b1d18;
+                    color: #2e2621;
                     background: rgba(148, 163, 184, 0.12);
                 }
                 .search-input-wrapper {
@@ -334,13 +334,13 @@ export default function MetroFilter({
                     border-radius: 10px;
                     font-size: 14px;
                     outline: none;
-                    background: var(--app-surface-2, #fff8f3);
+                    background: var(--app-surface-2, #f6f2ec);
                     transition: all 0.2s ease;
                 }
                 .search-box input:focus {
-                    border-color: var(--rs-accent, #5f6e49);
+                    border-color: var(--rs-accent, #2e2621);
                     background: var(--app-surface, #fff);
-                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.08);
+                    box-shadow: 0 0 0 3px rgba(46, 38, 33, 0.08);
                 }
                 .options-list {
                     max-height: min(420px, 60vh);
@@ -366,7 +366,7 @@ export default function MetroFilter({
                     border-radius: 10px;
                 }
                 .metro-line-row:hover {
-                    background: var(--app-surface-2, #fff8f3);
+                    background: var(--app-surface-2, #f6f2ec);
                 }
                 .metro-line-select,
                 .metro-station-option,
@@ -415,8 +415,8 @@ export default function MetroFilter({
                 }
                 .selected > .metro-checkbox,
                 .metro-checkbox.partial {
-                    border-color: var(--rs-accent, #5f6e49);
-                    background: var(--rs-accent, #5f6e49);
+                    border-color: var(--rs-accent, #2e2621);
+                    background: var(--rs-accent, #2e2621);
                 }
                 .metro-line-color {
                     width: 12px;
@@ -432,13 +432,13 @@ export default function MetroFilter({
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
-                    color: var(--app-text, #2b1d18);
+                    color: var(--app-text, #2e2621);
                     font-size: 14px;
                     font-weight: 650;
                 }
                 .metro-line-count {
                     flex-shrink: 0;
-                    color: var(--app-muted, #6a5047);
+                    color: var(--app-muted, #7b7069);
                     font-size: 11px;
                     font-variant-numeric: tabular-nums;
                 }
@@ -456,11 +456,11 @@ export default function MetroFilter({
                 }
                 .metro-station-option:hover,
                 .metro-station-option.selected {
-                    background: var(--app-surface-2, #fff8f3);
+                    background: var(--app-surface-2, #f6f2ec);
                 }
                 .station-name {
                     font-size: 14px;
-                    color: var(--app-muted, #6a5047);
+                    color: var(--app-muted, #7b7069);
                     font-weight: 500;
                     flex: 1;
                 }

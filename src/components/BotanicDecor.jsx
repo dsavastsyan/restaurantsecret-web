@@ -1,6 +1,6 @@
-const ORANGE = 'rgba(95,110,73,'
-const GREEN = 'rgba(95,110,73,'
-const SAND = 'rgba(95,110,73,'
+const ORANGE = 'rgba(46, 38, 33,'
+const GREEN = 'rgba(46, 38, 33,'
+const SAND = 'rgba(46, 38, 33,'
 
 const citrusSegments = [0, 40, 80, 120, 160, 200, 240, 280, 320]
 const citrusDots = [

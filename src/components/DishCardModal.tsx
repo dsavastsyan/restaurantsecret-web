@@ -110,7 +110,6 @@ export default function DishCardModal() {
     <div className="rsm2-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dish-card-title-v2" onClick={close}>
       <div className="rsm2-modal" onClick={(event) => event.stopPropagation()}>
         <div className="rsm2-modal__hero">
-          <div className="rsm2-modal__hero-mark" aria-hidden="true" />
           <button className="rsm2-modal__close" type="button" aria-label="Закрыть" onClick={close}>
             ✕
           </button>
@@ -212,14 +211,6 @@ function DishModalBodyV2({
           <h3 id="dish-card-title-v2" className="rsm2-modal__title">{data.name}</h3>
           {price && <span className="rsm2-modal__price">{price}</span>}
         </div>
-        <p className="rsm2-modal__composition">
-          {hasDishAccess
-            ? data.composition_text || "Ресторан не поделился данными о составе"
-            : "Состав доступен по подписке."}
-          {hasDishAccess && data.compositionSource === "plain_menu" && data.composition_text && (
-            <span className="rsm2-modal__composition-src">по меню ресторана</span>
-          )}
-        </p>
       </div>
 
       {hasDishAccess ? (
@@ -231,7 +222,7 @@ function DishModalBodyV2({
                 <span className="rsm2-modal__macro-dot" style={{ background: row.dot }} />
                 <span className="rsm2-modal__macro-label">{row.label}</span>
                 <span className="rsm2-modal__macro-value">{formatNumeric(row.value)} г</span>
-                <span className="rsm2-modal__macro-pct">{Math.round(row.pct)}%</span>
+                <span className="rsm2-modal__macro-bar" aria-hidden="true"><i style={{ width: `${row.pct}%`, background: row.dot }} /></span>
               </div>
             ))}
           </div>
@@ -245,6 +236,18 @@ function DishModalBodyV2({
         </div>
       )}
 
+      <div className="rsm2-modal__comp-block">
+        <h4 className="rsm2-modal__comp-title">Состав</h4>
+        <p className="rsm2-modal__composition">
+          {hasDishAccess
+            ? data.composition_text || "Ресторан не поделился данными о составе"
+            : "Состав доступен по подписке."}
+          {hasDishAccess && data.compositionSource === "plain_menu" && data.composition_text && (
+            <span className="rsm2-modal__composition-src">по меню ресторана</span>
+          )}
+        </p>
+      </div>
+
       {readOnly ? (
         <div className="rsm2-modal__actions">
           <span className="rsm2-modal__meta">Предпросмотр карточки блюда</span>
@@ -252,8 +255,8 @@ function DishModalBodyV2({
       ) : (
         <div className="rsm2-modal__actions">
           <button type="button" className="rsm2-modal__cta" onClick={onDiaryAdd}>
+            <span aria-hidden="true">+</span>
             <span>В дневник</span>
-            <span aria-hidden="true">→</span>
           </button>
           <button
             type="button"
@@ -264,7 +267,7 @@ function DishModalBodyV2({
             <HeartIcon filled={isFavorite} size={22} />
           </button>
           {data.menuCapturedAtLabel && (
-            <span className="rsm2-modal__meta">По данным заведения · проверено {data.menuCapturedAtLabel}</span>
+            <span className="rsm2-modal__meta"><span className="rsm2-src-badge">✓ от ресторана</span>проверено {data.menuCapturedAtLabel}</span>
           )}
         </div>
       )}

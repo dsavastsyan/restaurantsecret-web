@@ -1,4 +1,4 @@
-// Окно «Вход и подписка»: тариф, почта, код, оплата. Одним компонентом: окно поверх страницы и отдельная страница.
+// Окно «Вход и подписка»: почта, код, тариф, оплата. Одним компонентом: окно поверх страницы и отдельная страница.
 // Порядок запросов тот же, что был между /login и /account/subscription (pd-api не меняется).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -9,6 +9,8 @@ import { paymentConditions, resolvePayMode, retryOffer, withRetryPrice } from "@
 import { useEmailCodeAuth } from "@/hooks/useEmailCodeAuth";
 import { useSubscribePayment, type PayPlan } from "@/hooks/useSubscribePayment";
 import { analytics } from "@/services/analytics";
+import { ANYEAT_SITE_URL, APP_STORE_URL, RUSTORE_URL, trackAnyEatStoreClick } from "@/components/AnyEatLaunchModal";
+import { visitorDevice } from "@/lib/appLinks.js";
 import { selectAccessToken, selectLogout, useAuth } from "@/store/auth";
 import { CodeStep, EmailStep } from "./EmailCodeSteps";
 import "./auth-ui.css";
@@ -17,7 +19,75 @@ type Prices = { monthly: number; annual: number; trialDays: number | null } | nu
 type Variant = "modal" | "page";
 type Mode = "loading" | "active" | "store" | "trial" | "paid";
 
-const BENEFITS = ["Все рестораны и блюда", "Дневник питания и цели по КБЖУ", "Избранные рестораны и блюда"];
+// Состав подписки тот же, что на странице тарифов (pages/Tariffs.jsx).
+const BENEFITS = [
+  "Все рестораны с КБЖУ",
+  "Дневник питания, сканер продуктов",
+  "Подбор рациона по Вашим предпочтениям",
+  "Ввод продуктов по фразе или фото",
+  "Рецепты",
+];
+
+// «AnyEat» в строке про приложение: iPhone уходит в App Store, Android видит инструкцию, компьютер идёт на anyeat.ru.
+function AppLink({ onAndroid }: { onAndroid: () => void }) {
+  const device = visitorDevice();
+  if (device === "android") {
+    return (
+      <button type="button" className="rsa-link rsa-benefits__app" onClick={onAndroid}>
+        AnyEat
+      </button>
+    );
+  }
+  return (
+    <a
+      className="rsa-benefits__app"
+      href={device === "ios" ? APP_STORE_URL : ANYEAT_SITE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => {
+        if (device === "ios") trackAnyEatStoreClick("appstore", "subscribe_window");
+      }}
+    >
+      AnyEat
+    </a>
+  );
+}
+
+function Benefits() {
+  const [androidHelp, setAndroidHelp] = useState(false);
+  return (
+    <section className="rsa-benefits" aria-labelledby="rsa-benefits-title">
+      <h3 id="rsa-benefits-title">Откройте все возможности</h3>
+      <ul>
+        {BENEFITS.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <p>
+        <img src="/assets/anyeat-icon-120.png" alt="" width={28} height={28} />
+        <span>
+          Всё это работает в приложении <AppLink onAndroid={() => setAndroidHelp((open) => !open)} />
+        </span>
+      </p>
+      {androidHelp && (
+        <div className="rsa-benefits__android">
+          <ol>
+            <li>Скачайте файл приложения</li>
+            <li>Откройте его из уведомления или из «Загрузок»</li>
+            <li>Если телефон спросит, разрешите установку из этого источника и нажмите «Установить»</li>
+          </ol>
+          <a
+            className="rsa-button"
+            href={RUSTORE_URL}
+            onClick={() => trackAnyEatStoreClick("rustore", "subscribe_window")}
+          >
+            Скачать для Android
+          </a>
+        </div>
+      )}
+    </section>
+  );
+}
 
 type Props = {
   variant: Variant;
@@ -161,7 +231,6 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
   const isTrial = mode === "trial";
   const ownPrices = withRetryPrice(prices, retry) as Prices;
   const conditions = token ? paymentConditions({ plan, trial: isTrial, prices: ownPrices }) : null;
-  const showPlanTrial = !token || isTrial;
 
   let body;
   if (!token) {
@@ -169,37 +238,10 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
     body = (
       <>
         <h2 className="rsa-title" id="rsa-flow-title">
-          {isCodeStep
-            ? "Введите код из письма"
-            : trialDaysLabel(prices)
-              ? `Попробуйте ${trialDaysLabel(prices)} бесплатно`
-              : "Оформите подписку"}
+          {isCodeStep ? "Введите код из письма" : "Вход или регистрация"}
         </h2>
-        {!isCodeStep && (
-          <>
-            <PlanPicker plan={plan} onChange={setPlan} prices={prices} showTrial />
-            <ul className="rsa-benefits">
-              {BENEFITS.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            {pricesFailed && (
-              <p className="rsa-alert" role="alert">
-                Не удалось загрузить цены.{" "}
-                <button
-                  type="button"
-                  className="rsa-link"
-                  onClick={() => {
-                    resetSubscriptionPricesCache();
-                    setPricesTry((n) => n + 1);
-                  }}
-                >
-                  Повторить
-                </button>
-              </p>
-            )}
-          </>
-        )}
+        {/* Тарифы и пробный период показываем после кода: гость сначала оставляет почту. */}
+        {!isCodeStep && <Benefits />}
         {isCodeStep ? <CodeStep auth={auth} submitLabel="Подтвердить" /> : <EmailStep auth={auth} />}
       </>
     );
@@ -263,9 +305,10 @@ export default function SubscribeFlow({ variant, returnTo, onClose }: Props) {
           </div>
         )}
         <h2 className="rsa-title" id="rsa-flow-title">
-          {isTrial ? (wasGuest.current ? "Остался один шаг" : "Начните пробный период") : "Оформление подписки"}
+          {isTrial ? "Начните бесплатно" : "Оформление подписки"}
         </h2>
-        <PlanPicker plan={plan} onChange={setPlan} prices={ownPrices} showTrial={showPlanTrial} />
+        <Benefits />
+        <PlanPicker plan={plan} onChange={setPlan} prices={ownPrices} showTrial={isTrial} />
         {conditions ? (
           <>
             {/* Условия автопродления до привязки карты (требование Глеба 03.12.2026, п. 2): снять можно одной правкой. */}

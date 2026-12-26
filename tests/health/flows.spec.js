@@ -25,21 +25,22 @@ test.describe('Главная', () => {
     await expect(page.locator('.search-input__dropdown')).toContainText('Mouflon')
   })
 
-  test('Enter ведёт в каталог с результатами', async ({ page }) => {
+  test('Enter ведёт в поиск с результатами', async ({ page }) => {
     await open(page, '/')
     await dismissHints(page)
     await homeSearch(page).fill('суши')
     await homeSearch(page).press('Enter')
-    await expect(page).toHaveURL(/\/catalog/)
+    await expect(page).toHaveURL(/\/search/)
     await seePage(page)
     skipIfCaptcha(log)
-    await expect(page.locator('.catalog-card').first()).toBeAttached()
+    await expect(page.locator('.search-results li').first()).toBeAttached()
   })
 
-  test('популярный запрос ведёт к результатам', async ({ page }) => {
+  test('поиск с главной ведёт к результатам', async ({ page }) => {
     await open(page, '/')
     await dismissHints(page)
-    await page.locator('.landing-warm__chip').first().click()
+    await homeSearch(page).fill('бургер')
+    await page.getByRole('button', { name: 'Найти', exact: true }).click()
     await expect(page).toHaveURL(/\/(catalog|search)/)
     await seePage(page)
     skipIfCaptcha(log)
@@ -80,11 +81,10 @@ test.describe('Каталог', () => {
     await dismissHints(page)
   })
 
-  // На телефоне каталог открывается картой; переключатель жмём, только если список ещё свёрнут.
+  // На телефоне список открыт сразу; если его свернули, разворачиваем.
   const showList = async (page) => {
-    const toggle = page.locator('.catalog-mobile-view-toggle')
-    if (!(await toggle.isVisible().catch(() => false))) return
-    if ((await toggle.innerText()).trim() === 'Список') await toggle.click()
+    const handle = page.getByRole('button', { name: 'Развернуть список' })
+    if (await handle.isVisible().catch(() => false)) await handle.click()
   }
 
   test('есть карточки ресторанов и их число в шапке', async ({ page }) => {
@@ -195,10 +195,10 @@ test.describe('Меню ресторана', () => {
     await expect.poll(() => dishesLocked(page).count()).toBeGreaterThan(0)
   })
 
-  test('кнопка у закрытого блюда открывает окно с ценами', async ({ page }) => {
+  test('кнопка у закрытого блюда открывает окно входа', async ({ page }) => {
     await dishesLocked(page).first().click()
-    await expect(page.locator('body')).toContainText('299 ₽')
-    await expect(page.locator('body')).toContainText('1 490 ₽')
+    // Гость сначала оставляет почту, цены показываются после кода из письма.
+    await expect(page.getByRole('textbox', { name: 'Ваша почта' })).toBeVisible()
   })
 
   test('перезагрузка страницы меню не даёт пустой экран', async ({ page }) => {

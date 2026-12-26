@@ -78,8 +78,8 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
                 }
                 .city-filter-container .filter-trigger.active {
-                    border-color: var(--rs-accent, #5f6e49);
-                    box-shadow: 0 0 0 3px rgba(95, 110, 73, 0.1);
+                    border-color: var(--rs-accent, #2e2621);
+                    box-shadow: 0 0 0 3px rgba(46, 38, 33, 0.1);
                 }
                 .city-filter-container .trigger-text-wrapper {
                     display: flex;
@@ -95,7 +95,7 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                 .city-filter-container .placeholder-text {
                     font-size: 14px;
                     font-weight: 600;
-                    color: var(--app-text, #2b1d18);
+                    color: var(--app-text, #2e2621);
                     white-space: nowrap;
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -121,7 +121,7 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                 .city-filter-container .filter-trigger.active .chevron::before {
                     transform: rotate(-135deg);
                     margin-top: 4px;
-                    border-color: var(--rs-accent, #5f6e49);
+                    border-color: var(--rs-accent, #2e2621);
                 }
                 .city-filter-container .filter-dropdown {
                     position: absolute;
@@ -158,22 +158,22 @@ export default function MapCityFilter({ cities = [], selectedCity, onChange }) {
                     margin-bottom: 2px;
                 }
                 .city-filter-container .option-item:hover {
-                    background: var(--app-surface-2, #fff8f3);
+                    background: var(--app-surface-2, #f6f2ec);
                 }
                 .city-filter-container .option-item.selected {
-                    background: rgba(95, 110, 73, 0.08);
+                    background: rgba(46, 38, 33, 0.08);
                 }
                 .city-filter-container .city-name {
                     font-size: 14px;
-                    color: var(--app-muted, #6a5047);
+                    color: var(--app-muted, #7b7069);
                     font-weight: 500;
                 }
                 .city-filter-container .option-item.selected .city-name {
-                    color: var(--app-text, #2b1d18);
+                    color: var(--app-text, #2e2621);
                     font-weight: 700;
                 }
                 .city-filter-container .check {
-                    color: var(--rs-accent, #5f6e49);
+                    color: var(--rs-accent, #2e2621);
                     font-size: 13px;
                     font-weight: bold;
                 }

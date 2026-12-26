@@ -22,6 +22,7 @@ import CrashFallback from './components/CrashFallback.jsx'
 import { changesPage, hasVisibleLoadingState } from './lib/pageSettle'
 import './styles.css'
 import './account-mobile-profile.css'
+import './calm.css'
 
 configureAssetRecovery({
   windowObject: window,

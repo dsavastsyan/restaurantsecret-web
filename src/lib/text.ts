@@ -153,6 +153,8 @@ function transliterateCyrillicToLatin(input: string): string {
 // the general fuzzy matcher overly permissive.
 const SEARCH_TRANSLITERATION_ALIASES: Record<string, string[]> = {
   ши: ["she"],
+  caesar: ["цезарь"],
+  ceasar: ["цезарь"],
 };
 
 function transliterateLatinToCyrillic(input: string): string {
@@ -209,26 +211,6 @@ function transliterateLatinToCyrillic(input: string): string {
   return result;
 }
 
-function buildTokenVariants(token: string): string[] {
-  const variants = new Set<string>();
-  const add = (value: string) => {
-    const normalized = normalizeSearchText(value).replace(/\s+/g, "");
-    if (!normalized) return;
-
-    variants.add(normalized);
-
-    const stem = stemRussianToken(normalized);
-    if (stem) variants.add(stem);
-  };
-
-  add(token);
-  add(transliterateCyrillicToLatin(token));
-  add(transliterateLatinToCyrillic(token));
-  SEARCH_TRANSLITERATION_ALIASES[token]?.forEach(add);
-
-  return Array.from(variants);
-}
-
 function tokenizeSearchText(text: string): string[] {
   if (!text) return [];
   return normalizeSearchText(text)
@@ -262,31 +244,11 @@ function stemRussianToken(token: string): string {
   return token;
 }
 
-function almostEqualByPrefix(a: string, b: string): boolean {
+function commonPrefixLength(a: string, b: string): number {
   const minLen = Math.min(a.length, b.length);
-  if (minLen < 5) return false;
-
   let prefix = 0;
-  while (prefix < minLen && a[prefix] === b[prefix]) {
-    prefix += 1;
-  }
-  return prefix >= minLen - 1;
-}
-
-function isNearSubsequence(queryToken: string, targetToken: string): boolean {
-  if (queryToken.length < 4 || targetToken.length < 4) return false;
-  if (Math.abs(queryToken.length - targetToken.length) > 2) return false;
-
-  const shorter = queryToken.length <= targetToken.length ? queryToken : targetToken;
-  const longer = queryToken.length <= targetToken.length ? targetToken : queryToken;
-  let cursor = 0;
-
-  for (const char of longer) {
-    if (char === shorter[cursor]) cursor += 1;
-    if (cursor === shorter.length) return true;
-  }
-
-  return false;
+  while (prefix < minLen && a[prefix] === b[prefix]) prefix += 1;
+  return prefix;
 }
 
 function boundedEditDistance(a: string, b: string, maxDistance: number): number {
@@ -316,38 +278,67 @@ function boundedEditDistance(a: string, b: string, maxDistance: number): number 
   return previous[b.length];
 }
 
-function isNearEditMatch(queryToken: string, targetToken: string): boolean {
-  const minLen = Math.min(queryToken.length, targetToken.length);
-  if (minLen < 4) return false;
+// # Опечатки. Первая буква должна совпасть, а короткому слову (4 буквы) разрешена только
+// # пропущенная буква («пста» — паста): замена давала «борщ» = «Морс», «торт» = «тост».
+function isTypoMatch(queryToken: string, targetToken: string, typedLength: number): boolean {
+  const length = Math.min(typedLength, queryToken.length);
+  if (length < 4 || queryToken[0] !== targetToken[0]) return false;
+  if (length === 4) {
+    return targetToken.length === queryToken.length + 1
+      && boundedEditDistance(queryToken, targetToken, 1) <= 1;
+  }
 
-  const maxDistance = minLen <= 4 ? 2 : 1;
+  const maxDistance = length >= 8 ? 2 : 1;
   return boundedEditDistance(queryToken, targetToken, maxDistance) <= maxDistance;
 }
 
-function tokenVariantMatches(queryToken: string, targetToken: string): boolean {
-  if (!queryToken || !targetToken) return false;
-  // The user's (possibly long) query containing a candidate's word is a
-  // normal, wanted case — e.g. a short typed prefix like "си" should still
-  // find "Синнабон". But the reverse only means something if the candidate
-  // word being found isn't trivially short: otherwise a 2-letter word like
-  // "el" (from "El gaucho") coincidentally shows up inside an unrelated
-  // longer query ("ribambelle" contains "el") and counts as a match.
-  if (targetToken.includes(queryToken)) return true;
-  if (targetToken.length >= 3 && queryToken.includes(targetToken)) return true;
-  if (almostEqualByPrefix(queryToken, targetToken)) return true;
-  if (isNearSubsequence(queryToken, targetToken)) return true;
-  if (isNearEditMatch(queryToken, targetToken)) return true;
+type TokenForms = { words: string[]; stems: string[] };
 
-  return false;
+// Слово, его транслит в обе стороны и основы без окончаний.
+function buildTokenForms(token: string): TokenForms {
+  const words = new Set<string>();
+  const add = (value: string) => {
+    const normalized = normalizeSearchText(value).replace(/\s+/g, "");
+    if (normalized) words.add(normalized);
+  };
+
+  add(token);
+  add(transliterateCyrillicToLatin(token));
+  add(transliterateLatinToCyrillic(token));
+  // Латинская «c» в названиях блюд читается как «к»: carbonara, capuccino.
+  add(transliterateLatinToCyrillic(token.replace(/c(?!h)/g, "k")));
+  SEARCH_TRANSLITERATION_ALIASES[token]?.forEach(add);
+
+  return { words: Array.from(words), stems: Array.from(words, stemRussianToken) };
 }
 
-function tokenMatches(queryToken: string, targetToken: string): boolean {
-  const queryVariants = buildTokenVariants(queryToken);
-  const targetVariants = buildTokenVariants(targetToken);
+function tokenFormScore(query: TokenForms, target: TokenForms, typedLength: number): number {
+  let best = 0;
 
-  return queryVariants.some((queryVariant) =>
-    targetVariants.some((targetVariant) => tokenVariantMatches(queryVariant, targetVariant))
-  );
+  query.words.forEach((q, qIndex) => {
+    const qStem = query.stems[qIndex];
+    target.words.forEach((t, tIndex) => {
+      const tStem = target.stems[tIndex];
+      let score = 0;
+      if (q === t) score = 100;
+      else if (t.startsWith(q)) score = 80;
+      // Середина слова — только для длинного запроса: «бургер» находит «Чизбургер».
+      else if (q.length >= 5 && t.includes(q)) score = 60;
+      // Разные окончания: «тортов» — торт, «капучина» — капучино.
+      else if (qStem === tStem) score = 50;
+      // Производные: «тортик» — торт, «грибной» — грибы.
+      else if (tStem.length >= 4 && qStem.startsWith(tStem) && qStem.length - tStem.length <= 2) score = 45;
+      // «куриный» — курица: основы различаются только последней буквой.
+      else if (qStem.length >= 5 && qStem.length === tStem.length && commonPrefixLength(qStem, tStem) === qStem.length - 1
+        && (qStem !== q || tStem !== t)) score = 35;
+      else if (isTypoMatch(q, t, typedLength)) score = 25;
+      // Опечатка вместе с другим окончанием: «карбанару».
+      else if (qStem.length >= 6 && tStem.length >= 6 && isTypoMatch(qStem, tStem, typedLength)) score = 20;
+      best = Math.max(best, score);
+    });
+  });
+
+  return best;
 }
 
 /**
@@ -355,8 +346,8 @@ function tokenMatches(queryToken: string, targetToken: string): boolean {
  * - ignores word order
  * - tolerates common Russian inflections
  * - matches Latin/Cyrillic transliteration both ways
- * - tolerates 1-char ending differences (e.g. "капучина" -> "капучино")
- * - tolerates one or two missing letters (e.g. "пста" -> "паста")
+ * - tolerates a typo in longer words ("карбанара" -> "карбонара")
+ * - tolerates one missing letter in short words ("пста" -> "паста")
  */
 export function matchesSearchQuery(candidate: unknown, query: unknown): boolean {
   const candidateText = typeof candidate === "string" ? candidate : "";
@@ -372,37 +363,11 @@ export function matchesSearchQuery(candidate: unknown, query: unknown): boolean 
   const cTokens = tokenizeSearchText(candidateText);
   if (!cTokens.length) return false;
 
-  return qTokens.every((qToken) => cTokens.some((cToken) => tokenMatches(qToken, cToken)));
-}
-
-function tokenMatchScore(queryToken: string, targetToken: string): number {
-  if (!queryToken || !targetToken) return 0;
-  if (queryToken === targetToken) return 100;
-  if (targetToken.startsWith(queryToken)) return 80;
-  if (targetToken.includes(queryToken)) return 60;
-  // Same guard as tokenVariantMatches: don't let a trivially short (<3 char)
-  // candidate token count as a "containment" match just because it
-  // coincidentally occurs inside a longer, unrelated query.
-  if (targetToken.length >= 3 && queryToken.includes(targetToken)) return 45;
-  if (almostEqualByPrefix(queryToken, targetToken)) return 35;
-  if (isNearEditMatch(queryToken, targetToken)) return 25;
-  if (isNearSubsequence(queryToken, targetToken)) return 15;
-
-  return 0;
-}
-
-function bestTokenScore(queryToken: string, targetToken: string): number {
-  const queryVariants = buildTokenVariants(queryToken);
-  const targetVariants = buildTokenVariants(targetToken);
-  let best = 0;
-
-  for (const queryVariant of queryVariants) {
-    for (const targetVariant of targetVariants) {
-      best = Math.max(best, tokenMatchScore(queryVariant, targetVariant));
-    }
-  }
-
-  return best;
+  const targets = cTokens.map(buildTokenForms);
+  return qTokens.every((qToken) => {
+    const forms = buildTokenForms(qToken);
+    return targets.some((target) => tokenFormScore(forms, target, qToken.length) > 0);
+  });
 }
 
 export function getSearchQueryScore(candidate: unknown, query: unknown): number {
@@ -436,11 +401,13 @@ export function getSearchQueryScore(candidate: unknown, query: unknown): number 
   const cTokens = tokenizeSearchText(candidateText);
   if (!qTokens.length || !cTokens.length) return phraseScore;
 
+  const targets = cTokens.map(buildTokenForms);
   let tokenScore = 0;
   for (const qToken of qTokens) {
+    const forms = buildTokenForms(qToken);
     let best = 0;
-    for (const cToken of cTokens) {
-      best = Math.max(best, bestTokenScore(qToken, cToken));
+    for (const target of targets) {
+      best = Math.max(best, tokenFormScore(forms, target, qToken.length));
     }
     if (best <= 0) return phraseScore || Number.NEGATIVE_INFINITY;
     tokenScore += best;

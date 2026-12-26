@@ -14,10 +14,10 @@ export default function NotFound() {
       minHeight: '60vh',
       textAlign: 'center',
       padding: '80px 24px',
-      fontFamily: 'Inter, system-ui, sans-serif',
+      fontFamily: "'Golos Text', system-ui, sans-serif",
     }}>
-      <h1 style={{ fontSize: '5rem', fontWeight: 700, margin: '0 0 8px', color: '#2b1d18' }}>404</h1>
-      <p style={{ fontSize: '1.2rem', color: '#6a5047', margin: '0 0 32px' }}>
+      <h1 style={{ fontSize: '5rem', fontWeight: 700, margin: '0 0 8px', color: '#2e2621' }}>404</h1>
+      <p style={{ fontSize: '1.2rem', color: '#7b7069', margin: '0 0 32px' }}>
         Такой страницы не существует
       </p>
       <Link
@@ -27,7 +27,7 @@ export default function NotFound() {
           alignItems: 'center',
           padding: '12px 28px',
           borderRadius: '12px',
-          background: '#0ea5e9',
+          background: '#2e2621',
           color: '#fff',
           fontWeight: 600,
           textDecoration: 'none',

@@ -499,10 +499,12 @@ export function postFeedback(body: FeedbackRequest, token?: string) {
   return apiPost("/api/feedback", body, token);
 }
 
-export async function searchSuggest(query: string): Promise<SearchSuggestions> {
+export async function searchSuggest(query: string, city?: string): Promise<SearchSuggestions> {
+  // «Вся область» (region:) поиск на сервере пока не понимает: без города подсказки не пустые.
+  const cityParam = city && !city.startsWith("region:") ? `&city=${encodeURIComponent(city)}` : "";
   const plain = (await isPlainMenusEnabled()) ? "&plain=1" : "";
   return publicGet<SearchSuggestions>(
-    `/search/suggest?query=${encodeURIComponent(query)}&chains=1${plain}`,
+    `/search/suggest?query=${encodeURIComponent(query)}&chains=1${cityParam}${plain}`,
     // Подсказки не повторяем: человек печатает дальше, и следующий запрос всё равно уйдёт.
     { retry: false },
   );

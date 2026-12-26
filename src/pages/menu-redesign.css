@@ -14,39 +14,39 @@
 */
 :root,
 .rsm2-root {
-  --rsm2-ink: #2b1d18;
-  --rsm2-ink-2: #2b1d18;
-  --rsm2-ink-3: #2b1d18;
-  --rsm2-ink-4: #2b1d18;
-  --rsm2-cream: #fff8f3;
+  --rsm2-ink: #2e2621;
+  --rsm2-ink-2: #2e2621;
+  --rsm2-ink-3: #2e2621;
+  --rsm2-ink-4: #2e2621;
+  --rsm2-cream: #f6f2ec;
   --rsm2-cream-alt: #f7f2e8;
   --rsm2-cream-alt-2: #f3ecdd;
-  --rsm2-card: #fffdfb;
-  --rsm2-border: #e1d4bd;
+  --rsm2-card: #fcfaf7;
+  --rsm2-border: #e3dbd2;
   --rsm2-border-hover: #c9b795;
   --rsm2-border-hover-2: #d3c0a0;
   --rsm2-hairline: #e6dcc8;
   --rsm2-hairline-2: #e3d8c3;
-  --rsm2-hairline-3: #ded3bf;
+  --rsm2-hairline-3: #e3dbd2;
   --rsm2-dashed: #dfcfb5;
   --rsm2-dashed-2: #ece0c9;
-  --rsm2-text-2: #6a5047;
-  --rsm2-text-3: #6a5047;
-  --rsm2-text-4: #6a5047;
-  --rsm2-muted: #6a5047;
-  --rsm2-muted-2: #6a5047;
+  --rsm2-text-2: #7b7069;
+  --rsm2-text-3: #7b7069;
+  --rsm2-text-4: #7b7069;
+  --rsm2-muted: #7b7069;
+  --rsm2-muted-2: #7b7069;
   --rsm2-muted-3: #a2977f;
-  --rsm2-muted-4: #6a5047;
+  --rsm2-muted-4: #7b7069;
   --rsm2-on-ink-muted: #b0a68f;
   --rsm2-on-ink: #f4efe4;
-  --rsm2-accent: #5f6e49;
+  --rsm2-accent: #2e2621;
   /* БЖУ как в приложении: белки - шалфей, жиры - мёд, углеводы - глина */
   --rsm2-protein: #5f6e49;
   --rsm2-fat: #d49830;
   --rsm2-carb: #a96347;
-  --rsm2-fav: #5f6e49;
-  --rsm2-fav-on-ink: #5f6e49;
-  --rsm2-link-on-ink: #5f6e49;
+  --rsm2-fav: #2e2621;
+  --rsm2-fav-on-ink: #2e2621;
+  --rsm2-link-on-ink: #2e2621;
   --rsm2-track: #efe9df;
   --rsm2-track-2: #e4dcce;
 
@@ -55,9 +55,9 @@
   --rsm2-elev-1: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 2px 4px rgba(119, 98, 61, 0.1);
   --rsm2-elev-2: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 4px 10px rgba(119, 98, 61, 0.14);
   --rsm2-elev-3: 0 8px 20px rgba(119, 98, 61, 0.18);
-  --rsm2-surface-grad: linear-gradient(180deg, #fffefc 0%, #fff8f3 100%);
+  --rsm2-surface-grad: linear-gradient(180deg, #fffefc 0%, #f6f2ec 100%);
 
-  font-family: Inter, system-ui, sans-serif;
+  font-family: 'Golos Text', system-ui, sans-serif;
   background: var(--rsm2-cream);
   color: var(--rsm2-ink);
 }
@@ -94,7 +94,7 @@ html[data-rs-menu-guide-lock] body {
 }
 
 .rsm2-serif {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: 'Lora', Georgia, serif;
 }
 
 /* ---------- Hero (ink panel) ---------- */
@@ -102,8 +102,8 @@ html[data-rs-menu-guide-lock] body {
 .rsm2-hero {
   position: relative;
   background:
-    radial-gradient(120% 140% at 12% 0%, rgba(95, 110, 73, 0.16) 0%, transparent 58%),
-    linear-gradient(180deg, #2b1d18 0%, #2b1d18 100%);
+    radial-gradient(120% 140% at 12% 0%, rgba(46, 38, 33, 0.16) 0%, transparent 58%),
+    linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
   color: var(--rsm2-on-ink);
   padding: 24px 36px 20px;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(43, 29, 24, 0.16);
@@ -116,7 +116,7 @@ html[data-rs-menu-guide-lock] body {
   border: 1px solid rgba(244, 239, 228, 0.26);
   background: linear-gradient(180deg, rgba(255, 253, 248, 0.12), rgba(255, 253, 248, 0.04));
   color: var(--rsm2-on-ink);
-  font: 600 12.5px/1 Inter, sans-serif;
+  font: 600 12.5px/1 'Golos Text', sans-serif;
   cursor: pointer;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 4px 12px rgba(0, 0, 0, 0.3);
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease,
@@ -150,7 +150,7 @@ html[data-rs-menu-guide-lock] body {
 }
 
 .rsm2-hero__eyebrow {
-  font: 700 11px/1 Inter, sans-serif;
+  font: 700 11px/1 'Golos Text', sans-serif;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--rsm2-on-ink-muted);
@@ -160,14 +160,14 @@ html[data-rs-menu-guide-lock] body {
    panel, and a hairline rule separates it from the stat row underneath. */
 .rsm2-hero__title {
   margin: 0;
-  font: 400 clamp(38px, 6vw, 76px) / 0.95 "DM Serif Display", Georgia, serif;
+  font: 400 clamp(38px, 6vw, 76px) / 0.95 'Lora', Georgia, serif;
   letter-spacing: -1px;
   overflow-wrap: anywhere;
-  color: #fff8f3;
+  color: #f6f2ec;
   text-shadow:
     0 1px 0 rgba(255, 255, 255, 0.14),
     0 12px 34px rgba(0, 0, 0, 0.45),
-    0 2px 10px rgba(95, 110, 73, 0.12);
+    0 2px 10px rgba(46, 38, 33, 0.12);
   padding-bottom: 13px;
   border-bottom: 1px solid rgba(244, 239, 228, 0.14);
 }
@@ -177,7 +177,7 @@ html[data-rs-menu-guide-lock] body {
   margin-left: 0.22em;
   width: clamp(24px, 3vw, 34px);
   height: clamp(24px, 3vw, 34px);
-  color: #a8b88a;
+  color: #e3dbd2;
 }
 
 .rsm2-hero__auto-updated svg {
@@ -199,11 +199,11 @@ html[data-rs-menu-guide-lock] body {
 }
 
 .rsm2-hero__stat-value {
-  font: 400 23px/1 "DM Serif Display", Georgia, serif;
+  font: 400 23px/1 'Lora', Georgia, serif;
 }
 
 .rsm2-hero__stat-label {
-  font: 600 10px/1.1 Inter, sans-serif;
+  font: 600 10px/1.1 'Golos Text', sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--rsm2-on-ink-muted);
@@ -259,7 +259,7 @@ html[data-rs-menu-guide-lock] body {
   margin: 0 auto;
   padding: 20px 36px 40px;
   color: var(--rsm2-text-3);
-  font: 400 15px/1.6 Inter, system-ui, sans-serif;
+  font: 400 15px/1.6 'Golos Text', system-ui, sans-serif;
 }
 
 .rsm2-seo-intro summary {
@@ -328,7 +328,7 @@ html[data-rs-menu-guide-lock] body {
   background: var(--rsm2-surface-grad);
   color: var(--rsm2-ink);
   cursor: pointer;
-  font: 700 13px/1 Inter, sans-serif;
+  font: 700 13px/1 'Golos Text', sans-serif;
   box-shadow: var(--rsm2-elev-1);
   white-space: nowrap;
   transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
@@ -337,7 +337,7 @@ html[data-rs-menu-guide-lock] body {
 .rsm2-filter-toggle:hover,
 .rsm2-filter-toggle.is-on {
   border-color: var(--rsm2-border-hover-2);
-  background: linear-gradient(180deg, #fff8f3, #f7eeda);
+  background: linear-gradient(180deg, #f6f2ec, #f7eeda);
   box-shadow: 0 2px 6px rgba(119, 98, 61, 0.16) inset;
 }
 
@@ -348,7 +348,7 @@ html[data-rs-menu-guide-lock] body {
   border-radius: 999px;
   background: var(--rsm2-accent);
   color: #fff;
-  font: 800 10.5px/18px Inter, sans-serif;
+  font: 800 10.5px/18px 'Golos Text', sans-serif;
   text-align: center;
 }
 
@@ -390,7 +390,7 @@ html[data-rs-menu-guide-lock] body {
   border-radius: 999px;
   border: 1px solid var(--rsm2-border);
   background: var(--rsm2-card);
-  font: 500 14px/1 Inter, sans-serif;
+  font: 500 14px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink);
   outline: none;
   /* Recessed rather than raised — an input should read as a well. */
@@ -401,7 +401,7 @@ html[data-rs-menu-guide-lock] body {
 .rsm2-search input:focus {
   border-color: var(--rsm2-border-hover);
   box-shadow: 0 2px 5px rgba(119, 98, 61, 0.09) inset,
-    0 0 0 3px rgba(95, 110, 73, 0.14);
+    0 0 0 3px rgba(46, 38, 33, 0.14);
 }
 
 .rsm2-cats {
@@ -429,11 +429,11 @@ html[data-rs-menu-guide-lock] body {
   background: transparent;
   color: var(--rsm2-text-3);
   cursor: pointer;
-  font: 700 14px/1 Inter, sans-serif;
+  font: 700 14px/1 'Golos Text', sans-serif;
 }
 
 .rsm2-section-switch button.is-on {
-  background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
   color: #fff;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.24) inset,
     0 4px 10px rgba(63, 74, 49, 0.3);
@@ -446,7 +446,7 @@ html[data-rs-menu-guide-lock] body {
   border: 1px solid var(--rsm2-border);
   background: var(--rsm2-surface-grad);
   cursor: pointer;
-  font: 700 13px/1 Inter, sans-serif;
+  font: 700 13px/1 'Golos Text', sans-serif;
   color: var(--rsm2-text-3);
   box-shadow: var(--rsm2-elev-1);
   transition: all 0.16s ease;
@@ -465,8 +465,8 @@ html[data-rs-menu-guide-lock] body {
 }
 
 .rsm2-cat.is-on {
-  background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
-  border-color: #5f6e49;
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
+  border-color: #2e2621;
   color: #fff;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.24) inset,
     0 5px 13px rgba(63, 74, 49, 0.4);
@@ -508,7 +508,7 @@ html[data-rs-menu-guide-lock] body {
 
 .rsm2-chip:hover {
   border-color: var(--rsm2-border-hover);
-  background: linear-gradient(180deg, #fffefc, #fff8f3);
+  background: linear-gradient(180deg, #fffefc, #f6f2ec);
   transform: translateY(-1px);
   box-shadow: var(--rsm2-elev-2);
 }
@@ -519,8 +519,8 @@ html[data-rs-menu-guide-lock] body {
 }
 
 .rsm2-chip.is-on {
-  background: linear-gradient(180deg, #2b1d18 0%, #2b1d18 100%);
-  border-color: #2b1d18;
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
+  border-color: #2e2621;
   color: var(--rsm2-card);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset,
     0 6px 15px rgba(43, 29, 24, 0.34);
@@ -537,12 +537,12 @@ html[data-rs-menu-guide-lock] body {
 
 .rsm2-chip__t {
   white-space: nowrap;
-  font: 700 13px/1.2 Inter, sans-serif;
+  font: 700 13px/1.2 'Golos Text', sans-serif;
 }
 
 .rsm2-chip__d {
   white-space: nowrap;
-  font: 600 11px/1.2 Inter, sans-serif;
+  font: 600 11px/1.2 'Golos Text', sans-serif;
   color: var(--rsm2-muted-4);
 }
 
@@ -570,7 +570,7 @@ html[data-rs-menu-guide-lock] body {
 .rsm2-filter-cluster.is-guide-target {
   z-index: 1001;
   padding: 8px;
-  border: 1px dashed rgba(95, 110, 73, 0.65);
+  border: 1px dashed rgba(46, 38, 33, 0.65);
   border-radius: 16px;
   background: rgba(255, 253, 251, 0.24);
 }
@@ -602,7 +602,7 @@ html[data-rs-menu-guide-lock] body {
 }
 
 .rsm2-guide-connectors line {
-  stroke: rgba(95, 110, 73, 0.8);
+  stroke: rgba(46, 38, 33, 0.8);
   stroke-width: 2;
   stroke-dasharray: 6 5;
   stroke-linecap: round;
@@ -621,7 +621,7 @@ html[data-rs-menu-guide-lock] body {
   border: 1px solid var(--rsm2-border-hover-2);
   border-left: 3px solid var(--rsm2-accent);
   border-radius: 14px;
-  background: linear-gradient(135deg, #f5eddd 0%, #fff8f3 100%);
+  background: linear-gradient(135deg, #f5eddd 0%, #f6f2ec 100%);
   box-shadow: 0 7px 16px rgba(119, 98, 61, 0.1);
   color: var(--rsm2-ink);
   z-index: 1001;
@@ -666,7 +666,7 @@ html[data-rs-menu-guide-lock] body {
   height: 12px;
   border-right: 1px solid var(--rsm2-border-hover-2);
   border-bottom: 1px solid var(--rsm2-border-hover-2);
-  background: #fff8f3;
+  background: #f6f2ec;
   transform: rotate(45deg);
 }
 
@@ -693,7 +693,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   outline-offset: 4px;
   border-radius: 12px;
   background: rgba(255, 238, 218, 0.92);
-  box-shadow: 0 0 0 4px rgba(95, 110, 73, 0.22), 0 0 0 8px rgba(95, 110, 73, 0.08);
+  box-shadow: 0 0 0 4px rgba(46, 38, 33, 0.22), 0 0 0 8px rgba(46, 38, 33, 0.08);
   animation: rsm2-guide-nav-pulse 1.4s ease-in-out infinite;
 }
 
@@ -704,8 +704,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   height: 28px;
   border-radius: 10px;
   background: var(--rsm2-accent);
-  color: #fffdfb;
-  font: 700 16px/1 Inter, sans-serif;
+  color: #fcfaf7;
+  font: 700 16px/1 'Golos Text', sans-serif;
 }
 
 .rsm2-guide__copy {
@@ -715,21 +715,21 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-guide__meta {
   margin-bottom: 3px;
   color: var(--rsm2-muted-2);
-  font: 700 10px/1.2 Inter, sans-serif;
+  font: 700 10px/1.2 'Golos Text', sans-serif;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .rsm2-guide__title {
   margin: 0;
-  font: 400 clamp(22px, 2vw, 30px)/1.1 "DM Serif Display", Georgia, serif;
+  font: 400 clamp(22px, 2vw, 30px)/1.1 'Lora', Georgia, serif;
 }
 
 .rsm2-guide__text {
   max-width: 430px;
   margin: 4px 0 0;
   color: var(--rsm2-text-2);
-  font: 500 12.5px/1.45 Inter, sans-serif;
+  font: 500 12.5px/1.45 'Golos Text', sans-serif;
 }
 
 .rsm2-guide--filters .rsm2-guide__text {
@@ -745,7 +745,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   background: transparent;
   color: var(--rsm2-muted-2);
   cursor: pointer;
-  font: 700 11.5px/1 Inter, sans-serif;
+  font: 700 11.5px/1 'Golos Text', sans-serif;
   white-space: nowrap;
 }
 
@@ -786,20 +786,20 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 @keyframes rsm2-guide-heart-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 4px rgba(95, 110, 73, 0.22), 0 0 0 8px rgba(95, 110, 73, 0.08);
+    box-shadow: 0 0 0 4px rgba(46, 38, 33, 0.22), 0 0 0 8px rgba(46, 38, 33, 0.08);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(95, 110, 73, 0.38), 0 0 0 10px rgba(95, 110, 73, 0.12);
+    box-shadow: 0 0 0 5px rgba(46, 38, 33, 0.38), 0 0 0 10px rgba(46, 38, 33, 0.12);
   }
 }
 
 @keyframes rsm2-guide-nav-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 4px rgba(95, 110, 73, 0.22), 0 0 0 8px rgba(95, 110, 73, 0.08);
+    box-shadow: 0 0 0 4px rgba(46, 38, 33, 0.22), 0 0 0 8px rgba(46, 38, 33, 0.08);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(95, 110, 73, 0.38), 0 0 0 10px rgba(95, 110, 73, 0.12);
+    box-shadow: 0 0 0 5px rgba(46, 38, 33, 0.38), 0 0 0 10px rgba(46, 38, 33, 0.12);
   }
 }
 
@@ -827,7 +827,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1px solid var(--rsm2-border);
   background: var(--rsm2-surface-grad);
   cursor: pointer;
-  font: 700 13px/1 Inter, sans-serif;
+  font: 700 13px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink);
   display: flex;
   align-items: center;
@@ -850,7 +850,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-disclosure.is-on {
   border-color: var(--rsm2-border-hover-2);
-  background: linear-gradient(180deg, #fff8f3, #f7eeda);
+  background: linear-gradient(180deg, #f6f2ec, #f7eeda);
   box-shadow: 0 2px 6px rgba(119, 98, 61, 0.16) inset;
 }
 
@@ -893,7 +893,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-range__label {
-  font: 700 11.5px/1 Inter, sans-serif;
+  font: 700 11.5px/1 'Golos Text', sans-serif;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--rsm2-muted);
@@ -911,7 +911,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 10px;
   border: 1px solid var(--rsm2-border);
   background: var(--rsm2-cream-alt);
-  font: 600 13px/1 Inter, sans-serif;
+  font: 600 13px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink);
   outline: none;
   box-shadow: 0 2px 4px rgba(119, 98, 61, 0.1) inset;
@@ -921,7 +921,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-range__row input:focus {
   border-color: var(--rsm2-border-hover);
   box-shadow: 0 2px 4px rgba(119, 98, 61, 0.1) inset,
-    0 0 0 3px rgba(95, 110, 73, 0.14);
+    0 0 0 3px rgba(46, 38, 33, 0.14);
 }
 
 .rsm2-range__dash {
@@ -932,7 +932,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: none;
   background: none;
   cursor: pointer;
-  font: 700 12.5px/1 Inter, sans-serif;
+  font: 700 12.5px/1 'Golos Text', sans-serif;
   color: var(--rsm2-text-2);
   border-bottom: 1px solid var(--rsm2-hairline-3);
   padding-bottom: 2px;
@@ -946,7 +946,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1px solid var(--rsm2-border);
   border-radius: 16px;
   padding: 18px;
-  font: 500 13.5px/1.5 Inter, sans-serif;
+  font: 500 13.5px/1.5 'Golos Text', sans-serif;
   color: var(--rsm2-text-2);
   box-shadow: var(--rsm2-elev-2);
   display: flex;
@@ -978,7 +978,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 999px;
   padding: 8px 15px;
   cursor: pointer;
-  font: 700 12.5px/1 Inter, sans-serif;
+  font: 700 12.5px/1 'Golos Text', sans-serif;
   color: var(--rsm2-text-3);
   white-space: nowrap;
   transition: all 0.16s ease;
@@ -997,7 +997,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-ingredients__hint {
   margin: 0;
-  font: 600 12px/1.45 Inter, sans-serif;
+  font: 600 12px/1.45 'Golos Text', sans-serif;
   color: var(--rsm2-muted);
 }
 
@@ -1007,7 +1007,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 999px;
   border: 1px solid var(--rsm2-border);
   background: var(--rsm2-card);
-  font: 500 13.5px/1 Inter, sans-serif;
+  font: 500 13.5px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink);
   outline: none;
   box-shadow: 0 2px 5px rgba(119, 98, 61, 0.09) inset;
@@ -1016,7 +1016,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-ingredients__search:focus {
   border-color: var(--rsm2-border-hover);
   box-shadow: 0 2px 5px rgba(119, 98, 61, 0.09) inset,
-    0 0 0 3px rgba(95, 110, 73, 0.14);
+    0 0 0 3px rgba(46, 38, 33, 0.14);
 }
 
 .rsm2-ingredients__list {
@@ -1037,7 +1037,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1px solid var(--rsm2-border);
   background: var(--rsm2-card);
   cursor: pointer;
-  font: 600 12.5px/1 Inter, sans-serif;
+  font: 600 12.5px/1 'Golos Text', sans-serif;
   color: var(--rsm2-text-3);
   box-shadow: var(--rsm2-elev-1);
   transition: all 0.14s ease;
@@ -1052,7 +1052,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 /* Selected state is colour-coded by mode so the direction of the filter is
    readable at a glance: warm red strikes things out, green keeps them in. */
 .rsm2-ing.is-on.is-exclude {
-  background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
   border-color: #c25f42;
   color: #fff;
   text-decoration: line-through;
@@ -1061,15 +1061,15 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-ing.is-on.is-include {
-  background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
-  border-color: #5f6e49;
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
+  border-color: #2e2621;
   color: #fff;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.24) inset,
     0 4px 11px rgba(63, 74, 49, 0.36);
 }
 
 .rsm2-ing__count {
-  font: 700 10.5px/1 Inter, sans-serif;
+  font: 700 10.5px/1 'Golos Text', sans-serif;
   color: var(--rsm2-muted-3);
 }
 
@@ -1085,7 +1085,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 999px;
   background: var(--rsm2-accent);
   color: #fff;
-  font: 800 10.5px/18px Inter, sans-serif;
+  font: 800 10.5px/18px 'Golos Text', sans-serif;
   text-align: center;
 }
 
@@ -1117,12 +1117,12 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-section__title {
   margin: 0;
-  font: 400 34px/1 "DM Serif Display", Georgia, serif;
+  font: 400 34px/1 'Lora', Georgia, serif;
   color: var(--rsm2-ink);
 }
 
 .rsm2-section__count {
-  font: 700 12px/1 Inter, sans-serif;
+  font: 700 12px/1 'Golos Text', sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--rsm2-muted-3);
@@ -1150,7 +1150,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 999px;
   background: var(--rsm2-surface-grad);
   color: var(--rsm2-text-2);
-  font: 700 12px/1 Inter, sans-serif;
+  font: 700 12px/1 'Golos Text', sans-serif;
   cursor: pointer;
   box-shadow: var(--rsm2-elev-1);
   white-space: nowrap;
@@ -1165,7 +1165,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-sort-control__trigger.is-on {
-  background: linear-gradient(180deg, #fff8f3, #f7eeda);
+  background: linear-gradient(180deg, #f6f2ec, #f7eeda);
 }
 
 .rsm2-sort-control__label {
@@ -1217,7 +1217,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 0;
   background: transparent;
   color: var(--rsm2-text-2);
-  font: 600 12px/1.2 Inter, sans-serif;
+  font: 600 12px/1.2 'Golos Text', sans-serif;
   cursor: pointer;
 }
 
@@ -1247,7 +1247,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   padding: 0 2px 8px;
   border-bottom: 1px solid var(--rsm2-hairline);
   color: var(--rsm2-ink);
-  font: 700 13px/1.2 Inter, sans-serif;
+  font: 700 13px/1.2 'Golos Text', sans-serif;
 }
 
 .rsm2-sort-control__option {
@@ -1367,7 +1367,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   width: 150px;
   height: 150px;
   border-radius: 999px;
-  border: 1px solid rgba(95, 110, 73, 0.2);
+  border: 1px solid rgba(46, 38, 33, 0.2);
 }
 
 .rsm2-tile__cover-ring--inner {
@@ -1376,13 +1376,13 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   width: 96px;
   height: 96px;
   border-radius: 999px;
-  border: 1px solid rgba(95, 110, 73, 0.16);
+  border: 1px solid rgba(46, 38, 33, 0.16);
   left: auto;
 }
 
 .rsm2-tile__cover-name {
   position: relative;
-  font: 400 28px/1.06 "DM Serif Display", Georgia, serif;
+  font: 400 28px/1.06 'Lora', Georgia, serif;
   color: var(--rsm2-ink);
 }
 
@@ -1395,14 +1395,14 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-tile__cover-price {
-  font: 800 13px/1 Inter, sans-serif;
+  font: 800 13px/1 'Golos Text', sans-serif;
   color: var(--rsm2-muted-2);
 }
 
 /* Portion weight — secondary to the price, but always legible. */
 .rsm2-tile__portion,
 .rsm2-row__portion {
-  font: 700 12px/1 Inter, sans-serif;
+  font: 700 12px/1 'Golos Text', sans-serif;
   letter-spacing: 0.02em;
   color: var(--rsm2-muted);
   white-space: nowrap;
@@ -1445,8 +1445,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   background: none;
   padding: 0 0 2px;
   cursor: pointer;
-  font: 700 12.5px/1 Inter, sans-serif;
-  color: #6a5047;
+  font: 700 12.5px/1 'Golos Text', sans-serif;
+  color: #7b7069;
   border-bottom: 1px solid var(--rsm2-hairline-3);
 }
 
@@ -1456,7 +1456,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-tile__price {
-  font: 800 14px/1 Inter, sans-serif;
+  font: 800 14px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink);
 }
 
@@ -1495,15 +1495,15 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-ring__core strong {
   display: block;
-  font: 800 17px/0.9 Inter, sans-serif;
+  font: 800 17px/0.9 'Golos Text', sans-serif;
   color: var(--rsm2-ink-2);
 }
 
 .rsm2-ring__core span {
   display: block;
-  font: 800 9px/1 Inter, sans-serif;
+  font: 800 9px/1 'Golos Text', sans-serif;
   text-transform: uppercase;
-  color: #6a5047;
+  color: #7b7069;
 }
 
 .rsm2-macrobar {
@@ -1533,7 +1533,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
-  font: 700 12px/1 Inter, sans-serif;
+  font: 700 12px/1 'Golos Text', sans-serif;
   color: var(--rsm2-text-4);
 }
 
@@ -1594,8 +1594,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-fav:hover {
   transform: scale(1.12);
-  background: rgba(95, 110, 73, 0.09);
-  box-shadow: 0 3px 9px rgba(95, 110, 73, 0.18);
+  background: rgba(46, 38, 33, 0.09);
+  box-shadow: 0 3px 9px rgba(46, 38, 33, 0.18);
 }
 
 .rsm2-fav:active {
@@ -1632,7 +1632,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   align-items: center;
   gap: 6px;
   padding: 0 14px;
-  font: 800 13px/1 Inter, sans-serif;
+  font: 800 13px/1 'Golos Text', sans-serif;
   cursor: pointer;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset,
     0 3px 8px rgba(43, 29, 24, 0.16);
@@ -1640,9 +1640,9 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-dbtn:hover {
-  background: linear-gradient(180deg, #2b1d18 0%, #2b1d18 100%);
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
   color: var(--rsm2-card);
-  border-color: #2b1d18;
+  border-color: #2e2621;
   transform: translateY(-1px);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset,
     0 8px 18px rgba(43, 29, 24, 0.34);
@@ -1682,12 +1682,12 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-paywall__name {
-  font: 400 21px/1.1 "DM Serif Display", Georgia, serif;
-  color: #fffdf8;
+  font: 400 21px/1.1 'Lora', Georgia, serif;
+  color: #fcfaf7;
 }
 
 .rsm2-paywall__text {
-  font: 600 12.5px/1.35 Inter, sans-serif;
+  font: 600 12.5px/1.35 'Golos Text', sans-serif;
   color: rgba(255, 253, 248, 0.78);
 }
 
@@ -1695,9 +1695,9 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: none;
   border-radius: 999px;
   padding: 11px 18px;
-  background: linear-gradient(180deg, #fff8f3 0%, #efe7d6 100%);
+  background: linear-gradient(180deg, #f6f2ec 0%, #efe7d6 100%);
   color: var(--rsm2-ink);
-  font: 800 12.5px/1 Inter, sans-serif;
+  font: 800 12.5px/1 'Golos Text', sans-serif;
   cursor: pointer;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset,
     0 6px 16px rgba(0, 0, 0, 0.28);
@@ -1732,7 +1732,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-empty__title {
   margin: 0;
-  font: 400 22px/1.2 "DM Serif Display", Georgia, serif;
+  font: 400 22px/1.2 'Lora', Georgia, serif;
   color: var(--rsm2-ink);
 }
 
@@ -1740,9 +1740,9 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: none;
   border-radius: 999px;
   padding: 11px 20px;
-  background: linear-gradient(180deg, #2b1d18 0%, #2b1d18 100%);
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
   color: var(--rsm2-card);
-  font: 700 13px/1 Inter, sans-serif;
+  font: 700 13px/1 'Golos Text', sans-serif;
   cursor: pointer;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset,
     0 7px 16px rgba(43, 29, 24, 0.3);
@@ -1770,14 +1770,14 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-filtered-access__count {
   color: var(--rsm2-accent);
-  font: 800 12px/1 Inter, sans-serif;
+  font: 800 12px/1 'Golos Text', sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .rsm2-filtered-access__title {
   margin: 0;
-  font: 400 30px/1.1 "DM Serif Display", Georgia, serif;
+  font: 400 30px/1.1 'Lora', Georgia, serif;
   color: var(--rsm2-ink);
 }
 
@@ -1785,9 +1785,9 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 0;
   border-radius: 999px;
   padding: 13px 24px;
-  background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
-  color: #fffdf8;
-  font: 800 13px/1 Inter, sans-serif;
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
+  color: #fcfaf7;
+  font: 800 13px/1 'Golos Text', sans-serif;
   cursor: pointer;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px rgba(63, 74, 49, 0.3);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -1807,7 +1807,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-loading {
   text-align: center;
   padding: 20px;
-  font: 600 12.5px/1 Inter, sans-serif;
+  font: 600 12.5px/1 'Golos Text', sans-serif;
   color: var(--rsm2-muted-3);
 }
 
@@ -1836,7 +1836,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-status-block p {
   margin: 0;
-  font: 600 13px/1.5 Inter, sans-serif;
+  font: 600 13px/1.5 'Golos Text', sans-serif;
   color: var(--rsm2-text-3);
 }
 
@@ -1847,7 +1847,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 999px;
   background: var(--rsm2-accent);
   color: var(--rsm2-on-ink);
-  font: 700 12.5px/1 Inter, sans-serif;
+  font: 700 12.5px/1 'Golos Text', sans-serif;
   cursor: pointer;
 }
 
@@ -2051,7 +2051,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  border: 1.5px solid rgba(95, 110, 73, 0.28);
+  border: 1.5px solid rgba(46, 38, 33, 0.28);
 }
 
 .rsm2-row__body {
@@ -2071,13 +2071,13 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-row__name {
-  font: 400 15px/1.12 "DM Serif Display", Georgia, serif;
+  font: 400 15px/1.12 'Lora', Georgia, serif;
   color: var(--rsm2-ink);
 }
 
 .rsm2-row__price {
   flex: none;
-  font: 800 12px/1.2 Inter, sans-serif;
+  font: 800 12px/1.2 'Golos Text', sans-serif;
   color: var(--rsm2-muted-2);
 }
 
@@ -2132,16 +2132,16 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-row__ring-core strong {
   display: block;
-  font: 800 9px/1 Inter, sans-serif;
+  font: 800 9px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink-2);
 }
 
 /* Hidden in the small variant, shown once the ring is tall enough. */
 .rsm2-row__ring-core span {
   display: none;
-  font: 800 8px/1 Inter, sans-serif;
+  font: 800 8px/1 'Golos Text', sans-serif;
   text-transform: uppercase;
-  color: #6a5047;
+  color: #7b7069;
 }
 
 .rsm2-row__ring--tall .rsm2-row__ring-core {
@@ -2177,7 +2177,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-row__macro-text {
   display: block;
   margin-top: 4px;
-  font: 700 10px/1 Inter, sans-serif;
+  font: 700 10px/1 'Golos Text', sans-serif;
   color: var(--rsm2-muted);
 }
 
@@ -2205,8 +2205,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1.5px solid var(--rsm2-hairline-3);
   background: var(--rsm2-surface-grad);
   cursor: pointer;
-  font: 700 11.5px/1 Inter, sans-serif;
-  color: #6a5047;
+  font: 700 11.5px/1 'Golos Text', sans-serif;
+  color: #7b7069;
   box-shadow: var(--rsm2-elev-1);
 }
 
@@ -2254,9 +2254,9 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   padding: 6px 12px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(180deg, #5f6e49 0%, #5f6e49 100%);
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
   color: #fff;
-  font: 800 11.5px/1.1 Inter, sans-serif;
+  font: 800 11.5px/1.1 'Golos Text', sans-serif;
   overflow-wrap: anywhere;
   text-align: center;
   cursor: pointer;
@@ -2286,7 +2286,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1.5px solid var(--rsm2-border);
   box-shadow: 0 18px 44px rgba(43, 29, 24, 0.12);
   overflow: hidden;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: 'Golos Text', system-ui, sans-serif;
   color: var(--rsm2-ink);
 }
 
@@ -2319,7 +2319,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: none;
   background: rgba(255, 253, 248, 0.92);
   cursor: pointer;
-  font: 700 15px/1 Inter, sans-serif;
+  font: 700 15px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink);
   display: flex;
   align-items: center;
@@ -2338,7 +2338,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-modal__eyebrow {
-  font: 700 11px/1 Inter, sans-serif;
+  font: 700 11px/1 'Golos Text', sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--rsm2-muted-3);
@@ -2353,19 +2353,19 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-modal__title {
   margin: 2px 0 0;
-  font: 400 clamp(24px, 5vw, 34px) / 1.05 "DM Serif Display", Georgia, serif;
+  font: 400 clamp(24px, 5vw, 34px) / 1.05 'Lora', Georgia, serif;
   color: var(--rsm2-ink);
 }
 
 .rsm2-modal__price {
-  font: 400 26px/1 "DM Serif Display", Georgia, serif;
+  font: 400 26px/1 'Lora', Georgia, serif;
   color: var(--rsm2-ink);
   white-space: nowrap;
 }
 
 .rsm2-modal__composition {
   margin: 6px 0 0;
-  font: 500 14px/1.5 Inter, sans-serif;
+  font: 500 14px/1.5 'Golos Text', sans-serif;
   color: var(--rsm2-text-2);
   max-width: 48ch;
 }
@@ -2373,7 +2373,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-modal__composition-src {
   display: block;
   margin-top: 4px;
-  font: 600 11.5px/1.3 Inter, sans-serif;
+  font: 600 11.5px/1.3 'Golos Text', sans-serif;
   color: var(--rsm2-muted);
 }
 
@@ -2384,7 +2384,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   align-items: center;
   padding: 20px;
   border-radius: 16px;
-  background: linear-gradient(180deg, #fff8f3 0%, #f3ede0 100%);
+  background: linear-gradient(180deg, #f6f2ec 0%, #f3ede0 100%);
   box-shadow: 0 2px 6px rgba(119, 98, 61, 0.14) inset,
     0 1px 0 rgba(255, 255, 255, 0.8);
 }
@@ -2410,15 +2410,15 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-modal__ring-core strong {
   display: block;
-  font: 800 26px/0.9 Inter, sans-serif;
+  font: 800 26px/0.9 'Golos Text', sans-serif;
   color: var(--rsm2-ink-2);
 }
 
 .rsm2-modal__ring-core span {
   display: block;
-  font: 800 10px/1 Inter, sans-serif;
+  font: 800 10px/1 'Golos Text', sans-serif;
   text-transform: uppercase;
-  color: #6a5047;
+  color: #7b7069;
 }
 
 .rsm2-modal__macros {
@@ -2442,19 +2442,19 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-modal__macro-label {
   flex: 1;
-  font: 700 13px/1 Inter, sans-serif;
+  font: 700 13px/1 'Golos Text', sans-serif;
   color: #3f3a33;
 }
 
 .rsm2-modal__macro-value {
-  font: 800 13px/1 Inter, sans-serif;
+  font: 800 13px/1 'Golos Text', sans-serif;
   color: var(--rsm2-ink);
 }
 
 .rsm2-modal__macro-pct {
   width: 56px;
   text-align: right;
-  font: 600 12px/1 Inter, sans-serif;
+  font: 600 12px/1 'Golos Text', sans-serif;
   color: var(--rsm2-muted);
 }
 
@@ -2469,10 +2469,10 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   min-height: 46px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(180deg, #2b1d18 0%, #2b1d18 100%);
+  background: linear-gradient(180deg, #2e2621 0%, #2e2621 100%);
   color: var(--rsm2-card);
   padding: 0 22px;
-  font: 800 14px/1 Inter, sans-serif;
+  font: 800 14px/1 'Golos Text', sans-serif;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -2514,7 +2514,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-modal__meta {
-  font: 600 12.5px/1.4 Inter, sans-serif;
+  font: 600 12.5px/1.4 'Golos Text', sans-serif;
   color: var(--rsm2-muted);
 }
 
@@ -2534,7 +2534,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   cursor: pointer;
   min-height: 32px;
   padding: 0;
-  font: 600 12.5px/1.3 Inter, sans-serif;
+  font: 600 12.5px/1.3 'Golos Text', sans-serif;
   color: var(--rsm2-text-2);
   text-align: left;
   text-decoration: underline;
@@ -2553,7 +2553,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-modal__paywall-text {
-  font: 500 14px/1.5 Inter, sans-serif;
+  font: 500 14px/1.5 'Golos Text', sans-serif;
   color: var(--rsm2-text-2);
 }
 .rsm2-variant-picker {
@@ -2575,8 +2575,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   gap: 5px;
   flex: 1 1 0;
   min-width: 0;
-  color: var(--rsm2-muted, #6a5047);
-  font: 700 10px/1 Inter, sans-serif;
+  color: var(--rsm2-muted, #7b7069);
+  font: 700 10px/1 'Golos Text', sans-serif;
   letter-spacing: .03em;
   text-transform: uppercase;
 }
@@ -2591,8 +2591,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1px solid rgba(82, 65, 43, .18);
   border-radius: 8px;
   background: #fffdf9;
-  color: #2b1d18;
-  font: 600 12px/1 Inter, sans-serif;
+  color: #2e2621;
+  font: 600 12px/1 'Golos Text', sans-serif;
 }
 
 .rsm2-variant-picker__field--milk select {
@@ -2628,17 +2628,17 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   margin: 8px auto 24px;
   padding: 0 16px;
   color: var(--rsm2-text-3);
-  font: 500 14px/1.5 Inter, sans-serif;
+  font: 500 14px/1.5 'Golos Text', sans-serif;
 }
 
 .rsm2-static-dishes h2 {
   margin: 0 0 8px;
-  font: 700 16px/1.3 Inter, sans-serif;
+  font: 700 16px/1.3 'Golos Text', sans-serif;
 }
 
 .rsm2-static-dishes h3 {
   margin: 16px 0 4px;
-  font: 700 13px/1.3 Inter, sans-serif;
+  font: 700 13px/1.3 'Golos Text', sans-serif;
   color: var(--rsm2-muted);
 }
 
@@ -2668,14 +2668,14 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   align-items: center;
   border: 1.5px dashed #b3a68f;
   background: #f1ece2;
-  color: #6a5047;
+  color: #7b7069;
   border-radius: 16px;
   padding: 14px 18px;
 }
 
 .rsm2-est-banner p {
   margin: 0;
-  font: 500 14px/1.45 Inter, sans-serif;
+  font: 500 14px/1.45 'Golos Text', sans-serif;
 }
 
 .rsm2-est-banner__icon {
@@ -2683,11 +2683,11 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1.5px dashed #6a5047;
+  border: 1.5px dashed #7b7069;
   display: grid;
   place-items: center;
-  font: 700 16px/1 Inter, sans-serif;
-  color: #6a5047;
+  font: 700 16px/1 'Golos Text', sans-serif;
+  color: #7b7069;
 }
 
 .rsm2-est-hero-chip {
@@ -2700,38 +2700,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   background: rgba(255, 253, 248, 0.06);
   border-radius: 999px;
   padding: 0 14px;
-  font: 600 13px/1 Inter, sans-serif;
-  white-space: nowrap;
-}
-
-/* КБЖУ от заведения: первая строка под названием. Это статус, а не кнопка и не оценка,
-   поэтому без рамки и пунктира. */
-.rsm2-venue-line {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: -4px 0 -4px;
-}
-
-.rsm2-hero__title:has(+ .rsm2-venue-line) {
-  padding-bottom: 8px;
-}
-
-.rsm2-venue-line__date {
-  color: var(--rsm2-on-ink-muted);
-  font: 600 13px/1.3 Inter, sans-serif;
-}
-
-.rsm2-venue-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  border-radius: 999px;
-  padding: 0 10px;
-  background: rgba(95, 110, 73, 0.18);
-  color: #e9eddd;
-  font: 600 13px/1 Inter, sans-serif;
+  font: 600 13px/1 'Golos Text', sans-serif;
   white-space: nowrap;
 }
 
@@ -2782,10 +2751,10 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   align-items: center;
   border: 1px dashed #a99c88;
   background: #ece7de;
-  color: #6a5047;
+  color: #7b7069;
   border-radius: 999px;
   padding: 4px 10px;
-  font: 700 12px/1.1 Inter, sans-serif;
+  font: 700 12px/1.1 'Golos Text', sans-serif;
   white-space: nowrap;
 }
 
@@ -2797,7 +2766,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   color: #3f4a31;
   border-radius: 999px;
   padding: 4px 10px;
-  font: 700 12px/1.1 Inter, sans-serif;
+  font: 700 12px/1.1 'Golos Text', sans-serif;
   white-space: nowrap;
 }
 
@@ -2828,7 +2797,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-ring--est strong {
   font-style: italic;
-  color: #6a5047;
+  color: #7b7069;
 }
 
 /* Keep the approximate sign and four-digit calories inside the small list ring. */
@@ -2856,14 +2825,14 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 .rsm2-est-kcal-only {
-  font: 500 12px/1.35 Inter, sans-serif;
+  font: 500 12px/1.35 'Golos Text', sans-serif;
   color: var(--rsm2-text-2);
 }
 
 .rsm2-est-basis {
   margin: 0;
-  font: 500 11.5px/1.35 Inter, sans-serif;
-  color: #6a5047;
+  font: 500 11.5px/1.35 'Golos Text', sans-serif;
+  color: #7b7069;
 }
 
 .rsm2-est-weight {
@@ -2879,7 +2848,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 12px;
   background: var(--rsm2-cream-alt);
   padding: 10px 12px;
-  font: 400 12.5px/1.45 Inter, sans-serif;
+  font: 400 12.5px/1.45 'Golos Text', sans-serif;
   color: var(--rsm2-text-3);
   cursor: default;
 }
@@ -2919,8 +2888,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border: 1.5px dashed #a99c88;
   display: grid;
   place-items: center;
-  font: 700 15px/1 Inter, sans-serif;
-  color: #6a5047;
+  font: 700 15px/1 'Golos Text', sans-serif;
+  color: #7b7069;
 }
 
 .rsm2-tile--nodata,
@@ -2938,8 +2907,8 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   border-radius: 999px;
   padding: 4px 10px;
   background: #ede3d4;
-  color: #6a5047;
-  font: 700 12px/1.1 Inter, sans-serif;
+  color: #7b7069;
+  font: 700 12px/1.1 'Golos Text', sans-serif;
 }
 
 /* Расчёт впереди: карточка не выключенная, поэтому без обесцвечивания. */
@@ -2960,7 +2929,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-nodata-text {
   margin: 0;
-  font: 500 12.5px/1.35 Inter, sans-serif;
+  font: 500 12.5px/1.35 'Golos Text', sans-serif;
   color: var(--rsm2-text-2);
 }
 
@@ -2975,13 +2944,6 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 }
 
 /* ---------- Шапка с кнопкой «Обновить КБЖУ?» ---------- */
-
-.rsm2-hero__update-kbju {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
 
 /* На самых узких телефонах кнопка уходит на вторую строку, а не за край. */
 @media (max-width: 860px) {
@@ -3021,7 +2983,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font: 600 14px/1 Inter, sans-serif;
+  font: 600 14px/1 'Golos Text', sans-serif;
   white-space: nowrap;
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease;
@@ -3048,7 +3010,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   flex-direction: column;
   align-items: flex-end;
   gap: 3px;
-  font: 400 10.5px/1.35 Inter, sans-serif;
+  font: 400 10.5px/1.35 'Golos Text', sans-serif;
   color: rgba(244, 239, 228, 0.62);
   text-align: right;
   overflow-wrap: anywhere;
@@ -3058,7 +3020,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   padding: 3px 5px;
   border: 1px solid currentColor;
   border-radius: 4px;
-  font: 600 9.5px/1 Inter, sans-serif;
+  font: 600 9.5px/1 'Golos Text', sans-serif;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.9;
@@ -3095,23 +3057,42 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   grid-column: 1 / -1;
   position: relative;
   min-width: 0;
+  border: 1px solid #e3dbd2;
   border-radius: 20px;
-  background: #2b1d18;
+  background: #fcfaf7;
   padding: 18px;
-  color: #f7f2e7;
+  color: #2e2621;
 }
 
-.rsm2-appblock__label {
-  display: block;
-  margin-bottom: 9px;
-  color: #a8b88a;
-  font-size: 12px;
+.rsm2-appblock__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rsm2-appblock__icon {
+  border-radius: 9px;
+}
+
+.rsm2-appblock__brand {
+  font-size: 15px;
   font-weight: 700;
 }
 
+.rsm2-appblock__badge {
+  margin-left: auto;
+  border-radius: 20px;
+  background: #e8ebdf;
+  padding: 5px 10px;
+  color: #4b5839;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .rsm2-appblock .rsm2-appblock__title {
-  margin: 0 0 8px;
-  color: #f7f2e7;
+  margin: 0 0 12px;
+  color: #2e2621;
   font-size: 20px;
   font-weight: 700;
   line-height: 25px;
@@ -3120,19 +3101,76 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-appblock__text {
   margin: 0 0 14px;
-  color: #cfc9bd;
+  color: #7b7069;
   font-size: 14px;
   line-height: 20px;
 }
 
-.rsm2-appblock__sub {
-  margin: -2px 0 14px;
-  border-top: 1px solid rgba(247, 242, 231, 0.14);
-  padding-top: 11px;
-  color: #a8b88a;
-  font-size: 14px;
+.rsm2-appblock__diary {
+  max-width: 460px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: #f3eee6;
+  padding: 11px 12px;
+  font-size: 13px;
+}
+
+.rsm2-appblock__day,
+.rsm2-appblock__entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.rsm2-appblock__day {
+  margin-bottom: 4px;
+  color: #7b7069;
+}
+
+.rsm2-appblock__day b {
+  color: #2e2621;
+}
+
+.rsm2-appblock__entry {
+  padding: 6px 0;
+}
+
+.rsm2-appblock__entry i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(var(--rsm2-protein, #5f6e49) 0 40%, var(--rsm2-fat, #d49830) 0 72%, var(--rsm2-carb, #a96347) 0);
+  -webkit-mask: radial-gradient(circle, #0000 44%, #000 47%);
+  mask: radial-gradient(circle, #0000 44%, #000 47%);
+}
+
+.rsm2-appblock__entry span {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
-  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.rsm2-appblock__entry small {
+  display: block;
+  color: #7b7069;
+  font-weight: 400;
+}
+
+.rsm2-appblock__entry--new {
+  animation: rsm2-appblock-add 4s ease infinite;
+}
+
+@keyframes rsm2-appblock-add {
+  0%, 8% { opacity: 0; transform: translateY(10px); }
+  24%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsm2-appblock__entry--new { animation: none; }
 }
 
 .rsm2-appblock__button {
@@ -3141,12 +3179,12 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   justify-content: center;
   width: 100%;
   max-width: 460px;
-  min-height: 46px;
+  min-height: 48px;
   box-sizing: border-box;
   border-radius: 30px;
-  background: #f7f2e7;
+  background: #5f6e49;
   padding: 8px 12px;
-  color: #2b1d18;
+  color: #fff;
   font-size: 14px;
   font-weight: 700;
   text-align: center;
@@ -3155,7 +3193,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 
 .rsm2-appblock__button:visited,
 .rsm2-appblock__button:hover {
-  color: #2b1d18;
+  color: #fff;
 }
 
 .rsm2-appblock__measure {
@@ -3218,7 +3256,7 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
   align-items: baseline;
   gap: 8px;
   margin: 0 0 10px;
-  font: 700 13px/1.2 Inter, sans-serif;
+  font: 700 13px/1.2 'Golos Text', sans-serif;
   letter-spacing: 0.02em;
   color: var(--rsm2-text-2);
 }
@@ -3226,4 +3264,71 @@ body[data-rs-menu-guide-step="restaurants"] .navbar__center a[data-rs-menu-nav="
 .rsm2-drinks__subtitle span {
   font-weight: 500;
   color: var(--rsm2-muted);
+}
+
+/* ---------- Спокойные тона (26.12): светлая шапка, строки без пустой колонки под фото ---------- */
+.rsm2-hero { background: var(--calm-bg); color: var(--calm-ink); box-shadow: none; border-bottom: 1px solid var(--calm-line); --rsm2-on-ink: #2e2621; --rsm2-on-ink-muted: #7b7069; }
+.rsm2-hero__title { color: var(--calm-ink); text-shadow: none; border-bottom: 0; padding-bottom: 4px; }
+.rsm2-hero__auto-updated { color: #7b7069; }
+.rsm2-hero__rule { background: var(--calm-line); }
+.rsm2-hero .rsm2-icon-btn, .rsm2-hero .rsm2-hero__report { background: var(--calm-card); border: 1px solid var(--calm-line); border-radius: 999px; color: var(--calm-ink); box-shadow: none; }
+.rsm2-hero .rsm2-icon-btn:hover, .rsm2-hero .rsm2-hero__report:hover { border-color: var(--calm-ink); background: var(--calm-card); box-shadow: none; }
+
+.rsm2-row--nophoto { border: 0; border-bottom: 1px solid var(--calm-line); border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.rsm2-row--nophoto:active { transform: none; box-shadow: none; }
+.rsm2-row__ringcol { flex: none; padding: 12px 0 0; }
+.rsm2-row--nophoto .rsm2-row__body { padding: 12px 0 10px 12px; }
+.rsm2-row--nophoto .rsm2-row__name { font: 600 15px/1.3 'Golos Text', system-ui, sans-serif; }
+.rsm2-row--nophoto .rsm2-row__lower { grid-template-columns: minmax(0, 1fr); }
+.rsm2-row--nophoto .rsm2-row__ring--tall { width: 62px; box-shadow: none; }
+
+.rsm2-modal__hero { aspect-ratio: auto; height: 46px; background: transparent; }
+.rsm2-modal__body { padding-top: 0; }
+.rsm2-modal__comp-title { margin: 0; font: 600 15px/1.3 'Golos Text', system-ui, sans-serif; color: var(--calm-ink); }
+.rsm2-modal__macro-value { white-space: nowrap; }
+
+.rsm2-row--nophoto .rsm2-row__macro-col, .rsm2-row--nophoto .rsm2-row__footer { grid-column: 1; grid-row: auto; }
+.rsm2-row__open-btn { background: var(--calm-card); color: var(--calm-ink); border: 1px solid var(--calm-line); box-shadow: none; }
+.rsm2-row__open-btn:hover { background: #ede7df; color: var(--calm-ink); box-shadow: none; }
+.rsm2-modal__actions { position: sticky; bottom: 0; z-index: 2; background: var(--rsm2-card); margin: 0 -22px; padding: 12px 22px; }
+.rsm2-modal { overflow: clip; }
+/* Компьютер: без фото не держим пустой квадрат, только название */
+div.rsm2-tile__cover:not([style]) { aspect-ratio: auto; height: auto; min-height: 0; background: transparent; padding: 14px 14px 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+div.rsm2-tile__cover:not([style]) .rsm2-tile__cover-ring, div.rsm2-tile__cover:not([style]) > span:empty { display: none; }
+div.rsm2-tile__cover:not([style]) .rsm2-tile__cover-name { color: var(--calm-ink); text-shadow: none; }
+div.rsm2-tile__cover:not([style]) .rsm2-est-badge--cover { position: static; order: 2; }
+
+/* ---------- Верх страницы ресторана: факты, значки, строка проверки (26.12) ---------- */
+.rsm2-hero__facts {
+  margin: 0;
+  color: var(--rsm2-on-ink-muted);
+  font: 500 15px/1.4 'Golos Text', sans-serif;
+}
+
+.rsm2-hero__strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 16px;
+  border-top: 1px solid var(--calm-line);
+  padding-top: 8px;
+  color: var(--rsm2-on-ink-muted);
+  font: 500 13px/1.3 'Golos Text', sans-serif;
+}
+
+.rsm2-hero__update {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #4b5839;
+  font: 700 13px/1 'Golos Text', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
 }

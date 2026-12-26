@@ -10,7 +10,7 @@ test('@smoke unknown address inside /app lands on the catalog without looping', 
 test('@smoke subscribe window opens over the page and closes without leaving it', async ({ page }) => {
   await page.goto('/tariffs')
   const openButton = page.getByRole('link', { name: 'Попробовать бесплатно' }).first()
-  const dialog = page.getByRole('dialog', { name: /бесплатно|подписку/ })
+  const dialog = page.getByRole('dialog', { name: 'Вход или регистрация' })
 
   await openButton.click()
   await expect(dialog).toBeVisible()

@@ -13,7 +13,6 @@ import {
   type SearchSuggestionRestaurant,
   type SearchSuggestions,
 } from "@/lib/api";
-import { getSearchQueryScore } from "@/lib/text";
 import { useDishCardStore } from "@/store/dishCard";
 import { analytics } from "@/services/analytics";
 
@@ -21,13 +20,14 @@ export type SearchInputProps = {
   value: string;
   onChange: (value: string) => void;
   onSubmit?: (value: string) => void;
+  city?: string;
 };
 
 // # Пауза после последней буквы. Каждая подсказка - тяжёлый поиск по базе, а при 150 мс
 // # запрос уходил почти на каждую букву (24.12.2026: 9 запросов за 4 секунды и перегрузка D1).
 const SUGGEST_DELAY_MS = 350;
 
-export function SearchInput({ value, onChange, onSubmit }: SearchInputProps) {
+export function SearchInput({ value, onChange, onSubmit, city }: SearchInputProps) {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [suggestions, setSuggestions] = useState<SearchSuggestions | null>(null);
@@ -51,15 +51,12 @@ export function SearchInput({ value, onChange, onSubmit }: SearchInputProps) {
     setIsLoadingSuggestions(true);
     const handle = setTimeout(async () => {
       try {
-        const resp = await searchSuggest(q);
+        const resp = await searchSuggest(q, city);
         if (cancelled) return;
+        // Порядок задаёт сервер: пересортировка на клиенте ломала его ранжирование.
         setSuggestions({
-          restaurants: [...(resp.restaurants || [])].sort((left, right) =>
-            getSearchQueryScore(right.name, q) - getSearchQueryScore(left.name, q)
-          ),
-          dishes: [...(resp.dishes || [])].sort((left, right) =>
-            getSearchQueryScore(right.dishName, q) - getSearchQueryScore(left.dishName, q)
-          ),
+          restaurants: resp.restaurants || [],
+          dishes: resp.dishes || [],
         });
         setIsOpen(true);
         setIsLoadingSuggestions(false);
@@ -82,7 +79,7 @@ export function SearchInput({ value, onChange, onSubmit }: SearchInputProps) {
       cancelled = true;
       clearTimeout(handle);
     };
-  }, [value]);
+  }, [city, value]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -141,7 +138,11 @@ export function SearchInput({ value, onChange, onSubmit }: SearchInputProps) {
       setHighlightedIndex(null);
       onChange("");
       analytics.track("search_submit", { type: "restaurant", slug: item.slug, name: item.name });
-      navigate(item.chainSlug ? `/restaurants/${item.chainSlug}/` : `/restaurants/${item.slug}/menu/`);
+      const suggestionCity = item.city || city;
+      const cityQuery = suggestionCity && !suggestionCity.startsWith("region:")
+        ? `?city=${encodeURIComponent(suggestionCity)}`
+        : "";
+      navigate(item.chainSlug ? `/restaurants/${item.chainSlug}/${cityQuery}` : `/restaurants/${item.slug}/menu/${cityQuery}`);
     } else {
       handleDishOpen(item);
     }

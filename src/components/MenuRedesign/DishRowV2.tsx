@@ -8,7 +8,7 @@ import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal';
 import { analytics } from '@/services/analytics';
 import { useOpenSubscribeWindow } from '@/hooks/useOpenSubscribeWindow';
 import MacroRing from './MacroRing';
-import { HeartIcon, DiaryIcon, LockIcon } from './icons';
+import { HeartIcon, LockIcon } from './icons';
 import VariantPicker from './VariantPicker';
 import VenueBadge from './VenueBadge';
 
@@ -27,7 +27,7 @@ type DishRowV2Props = {
 
 // Redesigned mobile feed row. Same data/handlers as DishTileV2 — the two
 // only differ in markup so they read correctly at 72px-row vs. tile scale.
-export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, sourceBadge = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishRowV2Props) {
+export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFreeAccess = false, interactive = true, readOnly = false, guideFavoriteTarget = false, onGuideFavorite, onClick }: DishRowV2Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const openSubscribeWindow = useOpenSubscribeWindow();
@@ -96,17 +96,23 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
   };
 
   return (
-    <div className="rsm2-row" onClick={handleRowClick} role={interactive ? 'button' : undefined} tabIndex={interactive ? 0 : undefined}>
-      <div className={`rsm2-row__cover ${hasDishAccess ? '' : 'rsm2-row__cover--paywalled'}`}>
-        {photoUrl ? (
-          <img src={photoUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
-        ) : (
-          <span className="rsm2-row__cover-mark" aria-hidden="true" />
-        )}
-        {!hasDishAccess && (
-          <span className="rsm2-row__cover-lock"><LockIcon size={18} /></span>
-        )}
-      </div>
+    <div className={`rsm2-row${photoUrl ? '' : ' rsm2-row--nophoto'}`} onClick={handleRowClick} role={interactive ? 'button' : undefined} tabIndex={interactive ? 0 : undefined}>
+      {photoUrl ? (
+  <div className={`rsm2-row__cover ${hasDishAccess ? '' : 'rsm2-row__cover--paywalled'}`}>
+          {photoUrl ? (
+            <img src={photoUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
+          ) : (
+            <span className="rsm2-row__cover-mark" aria-hidden="true" />
+          )}
+          {!hasDishAccess && (
+            <span className="rsm2-row__cover-lock"><LockIcon size={18} /></span>
+          )}
+        </div>
+      ) : (
+        <div className="rsm2-row__ringcol">
+          <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="row" className="rsm2-row__ring--tall" concealed={!hasDishAccess} />
+        </div>
+      )}
 
       <div className="rsm2-row__body">
         <div className="rsm2-row__title-row">
@@ -118,8 +124,6 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
             </span>
           )}
         </div>
-        {sourceBadge && <VenueBadge className="rsm2-est-badge--row" />}
-
         {hasDishAccess && variants.length > 1 && (
           <VariantPicker
             variants={variants}
@@ -134,7 +138,7 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
           was trapped inside a single line. Everything else stacks to its right.
         */}
         <div className={`rsm2-row__lower ${hasDishAccess ? '' : 'rsm2-row__lower--teaser'}`}>
-          <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="row" className="rsm2-row__ring--tall" concealed={!hasDishAccess} />
+          {photoUrl && <MacroRing geometry={geometry} kcal={selectedDish.kcal} size="row" className="rsm2-row__ring--tall" concealed={!hasDishAccess} />}
 
           <div className="rsm2-row__macro-col">
             <div className="rsm2-row__macrobar" aria-hidden="true">
@@ -142,29 +146,30 @@ export default function DishRowV2({ dish, restaurantSlug, restaurantName, isFree
               <span className="rsm2-macrobar__seg rsm2-macrobar__seg--fat" style={{ width: `${geometry.fatPct}%` }} />
               <span className="rsm2-macrobar__seg rsm2-macrobar__seg--carb" style={{ width: `${geometry.carbPct}%` }} />
             </div>
-            <span className="rsm2-row__macro-text">
-              {hasDishAccess
-                ? `Б ${formatNumeric(selectedDish.protein)} · Ж ${formatNumeric(selectedDish.fat)} · У ${formatNumeric(selectedDish.carbs)}`
-                : 'Б — · Ж — · У —'}
+            <span className="rsm2-row__macro-text rsm2-row__dots">
+              <span className="rsm2-row__dot rsm2-row__dot--protein">Б {hasDishAccess ? formatNumeric(selectedDish.protein) : '—'}</span>
+              <span className="rsm2-row__dot rsm2-row__dot--fat">Ж {hasDishAccess ? formatNumeric(selectedDish.fat) : '—'}</span>
+              <span className="rsm2-row__dot rsm2-row__dot--carb">У {hasDishAccess ? formatNumeric(selectedDish.carbs) : '—'}</span>
             </span>
           </div>
 
           <div className="rsm2-row__footer">
             {hasDishAccess ? (
               <>
-                <button type="button" className="rsm2-composition-pill" onClick={handleRowClick}>
-                  Состав<span style={{ fontSize: 9 }}>▾</span>
-                </button>
+                <VenueBadge className="rsm2-row__venue" />
                 {!readOnly && (
                   <div className="rsm2-row__actions">
                     <button type="button" className={`rsm2-fav rsm2-fav--row ${guideFavoriteTarget ? 'is-guide-target' : ''}`} onClick={handleFavoriteClick} aria-label={favorited ? 'Удалить из избранного' : 'Добавить в избранное'}>
                       <HeartIcon filled={favorited} size={19} />
                     </button>
                     <button type="button" className="rsm2-dbtn rsm2-dbtn--icon" onClick={handleDiaryAdd} aria-label="В дневник" title="В дневник">
-                      <DiaryIcon size={17} />
+                      <span aria-hidden="true" className="rsm2-row__plus">+</span>
                     </button>
                   </div>
                 )}
+                <button type="button" className="rsm2-composition-pill" onClick={handleRowClick}>
+                  Состав<span aria-hidden="true">⌄</span>
+                </button>
               </>
             ) : (
               <div className="rsm2-row__footer-actions">

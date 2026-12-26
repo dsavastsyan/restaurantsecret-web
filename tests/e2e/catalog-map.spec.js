@@ -120,7 +120,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('opens on the map, shows a restaurant card and persists mobile list view in the URL', async ({ page }) => {
+test('opens on the map, shows a restaurant card and keeps the mobile list open and persists the collapsed state in the URL', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const mapRuntimeErrors = []
   page.on('console', (message) => {
@@ -143,6 +143,8 @@ test('opens on the map, shows a restaurant card and persists mobile list view in
   await expect(page.locator('.catalog-map-panel .rs-metro-marker')).toHaveCount(3, { timeout: 15_000 })
   await expect(page.locator('.catalog-map-pin-wrapper')).toHaveCount(1)
 
+  await page.getByRole('button', { name: 'Свернуть список' }).click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('map')
   await page.locator('.catalog-map-pin-wrapper').click()
   const mapCard = page.locator('.catalog-map-card')
   await expect(mapCard.getByRole('heading', { name: restaurant.name })).toBeVisible()
@@ -156,13 +158,13 @@ test('opens on the map, shows a restaurant card and persists mobile list view in
     'https://www.instagram.com/coffee-test/',
   )
 
-  await page.getByRole('button', { name: 'Показать список ресторанов' }).click()
-  await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('list')
+  await page.getByRole('button', { name: 'Развернуть список' }).click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe(null)
   await expect(page.locator('.catalog-card')).toHaveCount(1)
   await expect(page.locator('.catalog-card__metro')).toHaveCount(0)
 
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Показать карту ресторанов' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Свернуть список' })).toBeVisible()
   await expect(page.locator('.catalog-grid')).toBeVisible()
 })
 
@@ -204,9 +206,12 @@ test('clears a previous geolocation error after a later successful location requ
   await expect(page.getByText('Не удалось определить местоположение.', { exact: false })).toHaveCount(0)
 })
 
-test('defaults to the center with a 3 km radius and can clear the location filter', async ({ page }) => {
+test('opens without a location filter; the center filter can be applied and cleared', async ({ page }) => {
   await page.goto('/catalog/moskva/?view=list')
   const locationFilter = page.getByRole('button', { name: /Где удобно/ })
+  await expect(locationFilter).toContainText('Весь город')
+  await expect(page.locator('.catalog-applied-filter')).toHaveCount(0)
+  await page.goto('/catalog/moskva/?view=list&catalog_location=center&catalog_radius=3')
   await expect(locationFilter).toContainText('В центре')
   await expect(locationFilter).toContainText('3 км')
 
@@ -223,7 +228,7 @@ test('defaults to the center with a 3 km radius and can clear the location filte
 
   await page.keyboard.press('Escape')
 
-  await expect(locationFilter).toContainText('Любое место')
+  await expect(locationFilter).toContainText('Весь город')
   await expect(locationFilter).not.toContainText('3 км')
   await expect(page.locator('.catalog-applied-filter')).toHaveCount(0)
 })
@@ -503,7 +508,7 @@ test('keeps catalog nutrition filters on the restaurant menu and on return', asy
   const catalogUrl = page.url()
 
   // The subscription window opens over the current page, the address stays.
-  const paywall = page.getByRole('dialog', { name: 'Оформите подписку' })
+  const paywall = page.getByRole('dialog', { name: 'Вход или регистрация' })
   await page.locator('.catalog-card:not(.catalog-card--chain)').first().getByRole('button', { name: 'Посмотреть подходящие блюда' }).click()
   await expect(paywall).toBeVisible()
 

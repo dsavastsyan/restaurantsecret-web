@@ -19,6 +19,8 @@ import ServiceUnavailable from '@/components/ServiceUnavailable.jsx'
 import NotFound from '@/pages/NotFound.jsx'
 import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
 import { saveCatalogCity } from '@/lib/cityPreference'
+import { wholeRegions } from '@/lib/cityTree'
+import CityOptions from '@/components/CityOptions'
 import { citySlug, cityFromSlug, cityGenitive, cityCatalogTitle, cityCatalogDescription } from '@/lib/cityCatalog'
 import { getMetroSelectionPoints } from '@/lib/metroSelection'
 import {
@@ -34,6 +36,7 @@ import {
   filterCatalogRestaurants,
   getCatalogCuisineFilterValues,
   normalizeCatalogCuisine,
+  pickSearchedItems,
 } from '@/lib/catalogFilters'
 import {
   getCatalogNutritionQueryParams,
@@ -144,7 +147,10 @@ export default function Catalog() {
   const { city: cityPath } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: citiesData, error: citiesError } = useSWRLite('cities', () => api.cities())
-  const cities = citiesData?.items || []
+  const cities = useMemo(() => {
+    const items = citiesData?.items || []
+    return [...items, ...wholeRegions(items)]
+  }, [citiesData])
   const cityFromList = cities.find((item) => citySlug(item.id) === cityPath || item.id === cityPath)
   const cityFromKnownSlug = cityPath ? cityFromSlug(cityPath) : null
   const selectedCity = cityPath
@@ -207,7 +213,19 @@ export default function Catalog() {
   const [retryNonce, setRetryNonce] = useState(0)
   const compactFiltersRef = useRef(null)
   const nutritionMenuRequestsRef = useRef(new Set())
-  const viewMode = cityHasNoPoints || searchParams.get('view') === 'list' ? 'list' : 'map'
+  // На телефоне список выглядит как в приложении: строками, без фотографий.
+  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches)
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 760px)')
+    if (!query) return undefined
+    const update = () => setIsPhone(query.matches)
+    query.addEventListener?.('change', update)
+    return () => query.removeEventListener?.('change', update)
+  }, [])
+  // На телефоне карта и список всегда вместе: список открыт, ?view=map его сворачивает.
+  const viewParam = searchParams.get('view')
+  const viewMode = cityHasNoPoints || (!isPhone && viewParam === 'list') ? 'list' : 'map'
+  const mapExpanded = isPhone && viewMode === 'map' && viewParam === 'map'
 
   useEffect(() => {
     const next = new URLSearchParams(window.location.search)
@@ -398,7 +416,10 @@ export default function Catalog() {
 
   const changeViewMode = useCallback((nextMode) => {
     const next = new URLSearchParams(window.location.search)
-    if (nextMode === 'list') next.set('view', 'list'); else next.delete('view')
+    if (nextMode === 'list' && !window.matchMedia?.('(max-width: 760px)').matches) next.set('view', 'list')
+    else if (nextMode === 'list') next.delete('view')
+    else if (nextMode === 'map' && window.matchMedia?.('(max-width: 760px)').matches) next.set('view', 'map')
+    else next.delete('view')
     setSearchParams(next, { replace: true })
     analytics.track('catalog_view_changed', { view: nextMode, selected_city: selectedCityId })
   }, [selectedCityId, setSearchParams])
@@ -609,14 +630,11 @@ export default function Catalog() {
   // compatibility with older response shapes predictable.
   const catalogItemsBeforeLocation = useMemo(() => {
     const sourceItems = debouncedQuery ? searchItems : filterableItems
+    // По названию тут не фильтруем и не пересортировываем: это уже сделал /search.
     const filtered = filterCatalogRestaurants(sourceItems, {
-      query: debouncedQuery,
       cuisines: selectedCuisines,
       venueType: selectedVenueTypes,
       metro: metroFilterForCatalog,
-      sortByRelevance: sort === DEFAULT_CATALOG_SORT,
-      matchesQuery: matchesSearchQuery,
-      getQueryScore: getSearchQueryScore,
     })
     const nutritionFiltered = hasNutritionFilter
       ? filtered.filter((restaurant) => matchesCatalogNutritionCriteria(restaurant, nutritionCriteria))
@@ -631,17 +649,16 @@ export default function Catalog() {
   const mapItemsBeforeLocation = useMemo(() => {
     const enriched = enrichCatalogMapItems(mapSourceItems, allItemsWithNutrition)
 
-    const filtered = filterCatalogRestaurants(enriched, {
-      query: debouncedQuery,
+    const searched = debouncedQuery ? pickSearchedItems(enriched, searchItems) : enriched
+    const filtered = filterCatalogRestaurants(searched, {
       cuisines: selectedCuisines,
       metro: metroFilterForCatalog,
       venueType: selectedVenueTypes,
-      matchesQuery: matchesSearchQuery,
     })
     return hasNutritionFilter
       ? filtered.filter((restaurant) => matchesCatalogNutritionCriteria(restaurant, nutritionCriteria))
       : filtered
-  }, [allItemsWithNutrition, debouncedQuery, hasNutritionFilter, mapSourceItems, metroFilterForCatalog, nutritionCriteria, selectedCuisines, selectedVenueTypes])
+  }, [allItemsWithNutrition, debouncedQuery, hasNutritionFilter, mapSourceItems, metroFilterForCatalog, nutritionCriteria, searchItems, selectedCuisines, selectedVenueTypes])
 
   const mapItems = useMemo(() => (
     isRadiusFilterActive
@@ -794,7 +811,7 @@ export default function Catalog() {
     || (locationMode === 'nearby' && Boolean(nearbyPoint))
   const radiusSummary = hasLocationSelection && radiusKm != null ? ` · ${radiusKm} км` : ''
   const locationFilterSummary = !hasLocationSelection
-    ? 'Любое место'
+    ? 'Весь город'
     : locationMode === 'metro'
       ? `${selectedMetro.length === 1 ? selectedMetro[0] : `${selectedMetro.length} метро`}${radiusSummary}`
       : locationMode === 'nearby'
@@ -1115,8 +1132,8 @@ export default function Catalog() {
     setOpenFilter(null)
     setAddressError('')
     setGeolocationError('')
-    if (viewMode !== 'map') changeViewMode('map')
-  }, [changeViewMode, viewMode])
+    if (viewMode !== 'map' || (isPhone && !mapExpanded)) changeViewMode('map')
+  }, [changeViewMode, isPhone, mapExpanded, viewMode])
 
   const handleMapLocationPick = useCallback((point) => {
     setNearbyPoint(point)
@@ -1136,7 +1153,7 @@ export default function Catalog() {
   }
 
   return (
-    <div className={`catalog-page catalog-page--${viewMode}`}>
+    <div className={`catalog-page catalog-page--${viewMode}${mapExpanded ? ' is-map-expanded' : ''}`}>
       <header className="catalog-heading">
         <div className="catalog-heading__row">
           <h1 className="catalog-heading__title">Куда пойдём <em>сегодня?</em></h1>
@@ -1182,9 +1199,7 @@ export default function Catalog() {
                       const city = cities.find((item) => item.id === event.target.value)
                       if (city) changeCity(city)
                     }}>
-                    {cities.length ? cities.map((city) => (
-                      <option key={city.id} value={city.id}>{city.name}</option>
-                    )) : <option value="Москва">Москва</option>}
+                    {cities.length ? <CityOptions cities={citiesData?.items || []} /> : <option value="Москва">Москва</option>}
                   </select>
                 </div>
               </div>
@@ -1512,7 +1527,15 @@ export default function Catalog() {
       </section>
 
       <div className="catalog-content">
-        <div className="catalog-map-column">
+        <div
+          className="catalog-map-column"
+          // Первое нажатие по узкой полосе только раскрывает карту.
+          onClickCapture={isPhone && viewMode === 'map' && !mapExpanded ? (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            changeViewMode('map')
+          } : undefined}
+        >
           <Suspense fallback={<div className="catalog-map-fallback">Загружаем карту…</div>}>
             <CatalogMap
               key={viewMode}
@@ -1540,6 +1563,16 @@ export default function Catalog() {
           </Suspense>
         </div>
         <section className={`catalog-results${catalogError && isServiceUnavailableError(catalogError) ? ' catalog-results--service-unavailable' : ''}`}>
+        {isPhone && viewMode === 'map' && (
+          <button
+            type="button"
+            className="catalog-sheet-handle"
+            aria-expanded={!mapExpanded}
+            onClick={() => changeViewMode(mapExpanded ? 'list' : 'map')}
+          >
+            {mapExpanded ? 'Развернуть список' : 'Свернуть список'}
+          </button>
+        )}
         {isInitialLoading && <div className="catalog-state">Загружаем рестораны…</div>}
         {!isInitialLoading && !catalogError && (
           <div className="catalog-results__summary" role="status" aria-live="polite">
@@ -1638,6 +1671,37 @@ export default function Catalog() {
               : null
             const googleRating = getRestaurantGoogleRating(r)
             const googlePlaceId = getGooglePlaceId(r)
+            if (isPhone) {
+              const route = `https://yandex.ru/maps/?text=${encodeURIComponent([r.name, r.metro, selectedCity?.name].filter(Boolean).join(', '))}`
+              return (
+                <li key={r.slug || r.id || r.name} className="catalog-card catalog-row" role="group" aria-label={r?.name ?? 'Ресторан'}>
+                  <button type="button" className="catalog-row__main" aria-label="Открыть меню" onClick={() => openCatalogDishResults(r.slug)}>
+                    <span className="catalog-card__title">
+                      <span className="catalog-card__title-text">{r.name}</span>
+                      {r?.autoUpdated && <AutoUpdatedBadge className="catalog-card__auto-updated" />}
+                      {r?.kbjuKind === 'estimated' && <span className="catalog-card__estimated">{r.kbjuPending ? 'КБЖУ скоро' : 'КБЖУ по составу'}</span>}
+                    </span>
+                    {r?.cuisine && <span className="catalog-row__cuisine">{r.cuisine}</span>}
+                    {hasNutritionFilter && (
+                      <span className="catalog-card__label">
+                        {dishesCount === null
+                          ? nutritionMenuState?.status === 'error' ? 'Не удалось загрузить блюда' : 'Загрузка блюд…'
+                          : `${dishesCount} ${getRussianPluralWord(dishesCount, 'подходящее блюдо', 'подходящих блюда', 'подходящих блюд')}`}
+                      </span>
+                    )}
+                  </button>
+                  <MetroStationsText restaurant={r} className="catalog-card__metro" />
+                  <div className="catalog-row__actions">
+                    {restaurantLinkUrl && (
+                      <a href={restaurantLinkUrl} target="_blank" rel="noopener noreferrer" aria-label="Открыть Instagram" className="catalog-row__icon"><InstagramIcon /></a>
+                    )}
+                    <a href={route} target="_blank" rel="noopener noreferrer" aria-label="Маршрут" className="catalog-row__icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg>
+                    </a>
+                  </div>
+                </li>
+              )
+            }
             return (
               <li key={r.slug || r.id || r.name} className="catalog-card" role="group" aria-label={r?.name ?? 'Ресторан'}>
                 <div className="catalog-card__layout">
@@ -1754,29 +1818,6 @@ export default function Catalog() {
         </section>
       </div>
 
-      {!cityHasNoPoints && (
-        <button
-          type="button"
-          className={`catalog-mobile-view-toggle${openFilter ? ' is-hidden' : ''}`}
-          onClick={() => changeViewMode(viewMode === 'map' ? 'list' : 'map')}
-          aria-label={viewMode === 'map' ? 'Показать список ресторанов' : 'Показать карту ресторанов'}
-        >
-          {viewMode === 'map' ? (
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M8 6h12M8 12h12M8 18h12" />
-              <circle cx="4" cy="6" r="1" />
-              <circle cx="4" cy="12" r="1" />
-              <circle cx="4" cy="18" r="1" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m3 6 5-2 8 3 5-2v13l-5 2-8-3-5 2V6Z" />
-              <path d="M8 4v13M16 7v13" />
-            </svg>
-          )}
-          {viewMode === 'map' ? 'Список' : 'Карта'}
-        </button>
-      )}
     </div>
   )
 }

@@ -116,7 +116,8 @@ function CatalogMapViewport({ restaurants, focusPoints = [], radiusMeters = 0, c
   const centerLat = Number(center?.[0])
   const centerLon = Number(center?.[1])
 
-  useEffect(() => {
+  const fit = useRef(() => {})
+  fit.current = () => {
     map.invalidateSize()
 
     if (!points.length) {
@@ -132,13 +133,35 @@ function CatalogMapViewport({ restaurants, focusPoints = [], radiusMeters = 0, c
       return
     }
 
+    // Поля по высоте карты: в узкой полосе на телефоне крупные поля ломают масштаб.
+    const height = map.getSize().y
     map.fitBounds(points, {
       animate: false,
       maxZoom: 14,
-      paddingTopLeft: [44, 72],
-      paddingBottomRight: [44, 190],
+      paddingTopLeft: [24, Math.min(72, height * 0.15)],
+      paddingBottomRight: [24, Math.min(72, height * 0.15)],
     })
-  }, [centerLat, centerLon, map, pointsKey, zoom])
+  }
+
+  useEffect(() => { fit.current() }, [centerLat, centerLon, map, pointsKey, zoom])
+
+  // Карта на телефоне меняет высоту, когда сворачивают или разворачивают список.
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return undefined
+    let height = map.getContainer().clientHeight
+    let timer = 0
+    const observer = new ResizeObserver(() => {
+      const next = map.getContainer().clientHeight
+      map.invalidateSize()
+      if (next === height) return
+      height = next
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => fit.current(), 150)
+    })
+    observer.observe(map.getContainer())
+    return () => { window.clearTimeout(timer); observer.disconnect() }
+  }, [map])
+
 
   return null
 }

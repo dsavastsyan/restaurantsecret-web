@@ -12,12 +12,12 @@ export default function CrashFallback() {
       minHeight: '60vh',
       textAlign: 'center',
       padding: '80px 24px',
-      fontFamily: 'Inter, system-ui, sans-serif',
+      fontFamily: "'Golos Text', system-ui, sans-serif",
     }}>
-      <h1 style={{ fontSize: '1.6rem', fontWeight: 700, margin: '0 0 8px', color: '#2b1d18' }}>
+      <h1 style={{ fontSize: '1.6rem', fontWeight: 700, margin: '0 0 8px', color: '#2e2621' }}>
         Что-то пошло не так
       </h1>
-      <p style={{ fontSize: '1.05rem', color: '#6a5047', margin: '0 0 32px' }}>
+      <p style={{ fontSize: '1.05rem', color: '#7b7069', margin: '0 0 32px' }}>
         Страница не смогла загрузиться. Мы уже знаем об этой ошибке — попробуйте обновить страницу.
       </p>
       <button
@@ -28,7 +28,7 @@ export default function CrashFallback() {
           alignItems: 'center',
           padding: '12px 28px',
           borderRadius: '12px',
-          background: '#0ea5e9',
+          background: '#2e2621',
           color: '#fff',
           fontWeight: 600,
           border: 'none',
