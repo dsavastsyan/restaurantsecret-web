@@ -7,7 +7,10 @@ import { siteAppLink, visitorDevice } from '@/lib/appLinks.js'
  * Отрисован дважды (сетка для компьютера и для телефона), виден только один,
  * поэтому `seen` общий на обе копии: событие показа пишется раз за просмотр страницы.
  */
-export default function AppMenuBlock({ slug, restaurantName, subscribed, seen }) {
+// Домашняя строка дневника - пример, блюдо ресторана берётся настоящее из этого меню.
+const HOME_EXAMPLE = { name: 'Овсянка с ягодами', kcal: 417 }
+
+export default function AppMenuBlock({ slug, restaurantName, subscribed, seen, sample }) {
   const cardRef = useRef(null)
   const buttonRef = useRef(null)
   const measureRef = useRef(null)
@@ -46,12 +49,34 @@ export default function AppMenuBlock({ slug, restaurantName, subscribed, seen })
 
   return (
     <div className="rsm2-appblock" ref={cardRef}>
-      <small className="rsm2-appblock__label">AnyEat</small>
+      <div className="rsm2-appblock__top">
+        <img className="rsm2-appblock__icon" src="/assets/anyeat-icon-120.png" alt="" width="36" height="36" loading="lazy" />
+        <span className="rsm2-appblock__brand">AnyEat</span>
+        {subscribed && <span className="rsm2-appblock__badge">Входит в подписку</span>}
+      </div>
       <h3 className="rsm2-appblock__title">
         {name ? `Добавляйте блюда ${name} в дневник питания` : 'Добавляйте блюда в дневник питания'}
       </h3>
-      <p className="rsm2-appblock__text">Собирайте в одном дневнике всё, что едите дома и в ресторанах</p>
-      {subscribed && <p className="rsm2-appblock__sub">Ваша подписка действует и в приложении AnyEat</p>}
+      {sample ? (
+        <div className="rsm2-appblock__diary" aria-hidden="true">
+          <div className="rsm2-appblock__day">
+            <span>Дневник, сегодня</span>
+            <b>{HOME_EXAMPLE.kcal + Math.round(sample.kcal)} ккал</b>
+          </div>
+          <div className="rsm2-appblock__entry">
+            <i />
+            <span>{HOME_EXAMPLE.name}<small>дома</small></span>
+            <b>{HOME_EXAMPLE.kcal}</b>
+          </div>
+          <div className="rsm2-appblock__entry rsm2-appblock__entry--new">
+            <i />
+            <span>{sample.name}{restaurantName && <small>{restaurantName}</small>}</span>
+            <b>{Math.round(sample.kcal)}</b>
+          </div>
+        </div>
+      ) : (
+        <p className="rsm2-appblock__text">Собирайте в одном дневнике всё, что едите дома и в ресторанах</p>
+      )}
       <a
         className="rsm2-appblock__button"
         ref={buttonRef}

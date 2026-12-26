@@ -12,6 +12,7 @@ import { PlainDrinksSection, PlainMenuBanner, PlainNoDataSection, PlainOfferTile
 import PartnerButtons from './PartnerButtons';
 import AppMenuBlock from './AppMenuBlock';
 import { appBlockIndex } from '@/lib/appLinks.js';
+import { pluralRu } from '@/lib/priceDeadline.js';
 import { HeartIcon, MapPinIcon, ShareIcon, SearchIcon, LockIcon, PhotoIcon } from './icons';
 import { analytics } from '@/services/analytics';
 import ServiceUnavailable from '@/components/ServiceUnavailable.jsx';
@@ -384,8 +385,24 @@ export default function MenuRedesignView({
   // КБЖУ-меню от самого заведения (не расчёт по составу): единый статус с датой проверки.
   // Откуда именно взяли меню, не показываем (решение Дарьи 08.12.2026).
   const isFromVenue = plain?.mode !== 'estimated' && heroDishCount > 0 && Boolean(capturedAt);
+  // Одна строка под названием: сколько блюд и откуда КБЖУ. Пока числа нет, строки нет.
+  const dishWord = (count) => pluralRu(count, 'блюдо', 'блюда', 'блюд');
+  let heroFacts = '';
+  if (isPlainOnly) {
+    const { total, estimated } = plain.counts;
+    heroFacts = `${total} ${pluralRu(total, 'позиция', 'позиции', 'позиций')} в меню`;
+    if (estimated > 0) heroFacts += `, ${estimated} с КБЖУ по составу`;
+  } else if (Number.isFinite(heroDishCount)) {
+    heroFacts = `${heroDishCount} ${dishWord(heroDishCount)} с КБЖУ${isFromVenue ? ' от заведения' : ''}`;
+  }
   const plainNoData = plain?.noData || [];
   const plainDrinkGroups = plain?.drinkGroups || [];
+
+  const appSampleDish = appBlock && !readOnly
+    ? groupedDishes.flatMap((section) => section.dishes).find((dish) => (
+      !dish.isEstimate && Number(dish.kcal) > 0 && (appBlock.subscribed || freeDishKeys.has(buildDishAccessKey(dish)))
+    ))
+    : null;
 
   const openDish = (dish, groupIsFree = false) => {
     const isFreeAccess = groupIsFree || freeDishKeys.has(buildDishAccessKey(dish));
@@ -432,57 +449,7 @@ export default function MenuRedesignView({
               {seoRestaurantName}
               {menu?.autoUpdated && <AutoUpdatedBadge className="rsm2-hero__auto-updated" />}
             </h1>
-            {isFromVenue && (
-              <div className="rsm2-venue-line">
-                <span className="rsm2-venue-chip">КБЖУ от заведения</span>
-                <span className="rsm2-venue-line__date">проверено {capturedAt}</span>
-              </div>
-            )}
-            {/* heroDishCount falls back to the prerender's real embedded count
-                while still loading, so this never flashes a wrong "0 блюд" —
-                only hidden outright if we truly have no number at all. */}
-            {isPlainOnly ? (
-              <div className="rsm2-hero__stats">
-                <div className="rsm2-hero__stat">
-                  <span className="rsm2-hero__stat-value">{plain.counts.total}</span>
-                  <span className="rsm2-hero__stat-label">позиций в меню</span>
-                </div>
-                {plain.counts.estimated > 0 && (
-                  <>
-                    <div className="rsm2-hero__rule" />
-                    <div className="rsm2-hero__stat">
-                      <span className="rsm2-hero__stat-value">{plain.counts.estimated}</span>
-                      <span className="rsm2-hero__stat-label">с КБЖУ по составу</span>
-                    </div>
-                  </>
-                )}
-                {!!capturedAt && (
-                  <>
-                    <div className="rsm2-hero__rule" />
-                    <div className="rsm2-hero__stat">
-                      <span className="rsm2-hero__stat-value">{capturedAt}</span>
-                      <span className="rsm2-hero__stat-label">меню обновлено</span>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : Number.isFinite(heroDishCount) && (
-              <div className="rsm2-hero__stats">
-                <div className="rsm2-hero__stat">
-                  <span className="rsm2-hero__stat-value">{heroDishCount}</span>
-                  <span className="rsm2-hero__stat-label">блюд с КБЖУ</span>
-                </div>
-                {!!capturedAt && !isFromVenue && (
-                  <>
-                    <div className="rsm2-hero__rule" />
-                    <div className="rsm2-hero__stat">
-                      <span className="rsm2-hero__stat-value">{capturedAt}</span>
-                      <span className="rsm2-hero__stat-label">меню обновлено</span>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
+            {heroFacts && <p className="rsm2-hero__facts">{heroFacts}</p>}
           </div>
           <div className="rsm2-hero__actions">
             {!readOnly && <PartnerButtons links={menu?.partnerLinks} slug={slug} />}
@@ -511,24 +478,29 @@ export default function MenuRedesignView({
             <button type="button" className="rsm2-icon-btn" onClick={handleShare} aria-label="Поделиться">
               <ShareIcon size={17} />
             </button>
-            {/* Updating a menu makes no sense inside the partner's own draft
-                preview, so the trigger is omitted there rather than shown as a
-                dead button. */}
+          </div>
+        </div>
+        {/* Дата проверки и «Обновить КБЖУ?» отдельной нижней строкой. В черновике партнёра кнопки нет. */}
+        {(capturedAt || !readOnly) && (
+          <div className="rsm2-hero__strip">
+            <span className="rsm2-hero__checked">
+              {capturedAt ? `${isFromVenue ? 'Проверено' : 'Меню обновлено'} ${capturedAt}` : ''}
+            </span>
             {!readOnly && (
               <button
                 type="button"
-                className="rsm2-hero__report rsm2-hero__update-kbju"
+                className="rsm2-hero__update"
                 onClick={() => {
                   analytics.track('kbju_add_opened', { restaurant_slug: slug });
                   setIsUpdateKbjuOpen(true);
                 }}
               >
-                <PhotoIcon size={17} />
+                <PhotoIcon size={16} />
                 {kbjuCopy.update_kbju}
               </button>
             )}
           </div>
-        </div>
+        )}
       </div>
 
       {plain?.mode === 'estimated' && (
@@ -711,7 +683,7 @@ export default function MenuRedesignView({
                 ? appBlockIndex(groupedDishes.reduce((sum, item) => sum + item.dishes.length, 0))
                 : null;
               const withAppBlock = (node, dishIndex) => (dishesBefore + dishIndex === appBlockAfter
-                ? [node, <AppMenuBlock key="app-block" slug={slug} seen={appBlockSeen} {...appBlock} />]
+                ? [node, <AppMenuBlock key="app-block" slug={slug} seen={appBlockSeen} sample={appSampleDish} {...appBlock} />]
                 : node);
               return (
               <div key={section.name}>
