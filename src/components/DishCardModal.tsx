@@ -222,7 +222,7 @@ function DishModalBodyV2({
                 <span className="rsm2-modal__macro-dot" style={{ background: row.dot }} />
                 <span className="rsm2-modal__macro-label">{row.label}</span>
                 <span className="rsm2-modal__macro-value">{formatNumeric(row.value)} г</span>
-                <span className="rsm2-modal__macro-pct">{Math.round(row.pct)}%</span>
+                <span className="rsm2-modal__macro-bar" aria-hidden="true"><i style={{ width: `${row.pct}%`, background: row.dot }} /></span>
               </div>
             ))}
           </div>
@@ -255,8 +255,8 @@ function DishModalBodyV2({
       ) : (
         <div className="rsm2-modal__actions">
           <button type="button" className="rsm2-modal__cta" onClick={onDiaryAdd}>
+            <span aria-hidden="true">+</span>
             <span>В дневник</span>
-            <span aria-hidden="true">→</span>
           </button>
           <button
             type="button"
@@ -267,7 +267,7 @@ function DishModalBodyV2({
             <HeartIcon filled={isFavorite} size={22} />
           </button>
           {data.menuCapturedAtLabel && (
-            <span className="rsm2-modal__meta">По данным заведения · проверено {data.menuCapturedAtLabel}</span>
+            <span className="rsm2-modal__meta"><span className="rsm2-src-badge">✓ от ресторана</span>проверено {data.menuCapturedAtLabel}</span>
           )}
         </div>
       )}

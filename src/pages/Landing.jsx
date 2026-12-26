@@ -2,8 +2,6 @@ import AnyEatLogo from '../components/AnyEatLogo.jsx'
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import BotanicDecor from '@/components/BotanicDecor'
-import CityMapBackground from '@/components/CityMapBackground'
 import SearchInput from '@/components/SearchInput'
 import { CookieSettingsModal } from '@/components/CookieSettingsModal'
 import GuestEntryButton from '@/components/GuestEntryButton'
@@ -15,8 +13,6 @@ import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { trialDaysLabel } from '@/lib/subscriptionPrices'
 import { readIsReturningUser, useAuth } from '@/store/auth'
 import { useSubscriptionStore } from '@/store/subscription'
-import { openAnyEatLaunchModal } from '@/components/AnyEatLaunchModal'
-import { useFavoritesStore } from '@/store/favorites'
 import { analytics } from '@/services/analytics'
 import { useMeta } from '@/lib/useMeta'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
@@ -34,7 +30,7 @@ const FEATURED_RESTAURANTS_LIMIT = 12
 const FEATURED_RESTAURANTS_FETCH_LIMIT = 48
 const RestaurantMap = lazy(() => import('@/components/RestaurantMap'))
 
-const POPULAR_QUERIES = ['бургер', 'боул с лососем', 'салат цезарь', 'стейк', 'паста']
+const HINT_WORDS = ['бургер', 'боул с лососем', 'салат цезарь', 'стейк']
 const CITY_SLUGS = {
   'Москва': 'moskva',
   'Санкт-Петербург': 'sankt-peterburg',
@@ -141,8 +137,6 @@ export default function Landing() {
   const showTrialAction = !accessToken || (isSubscriptionStatusLoaded && !showAccountAction)
   const subscriptionCheckoutLink = getSubscriptionCheckoutLink(accessToken, location.pathname + location.search)
   const accessTokenOrUndefined = accessToken || undefined
-  const isFavoriteDish = useFavoritesStore((state) => state.isFavorite)
-  const toggleFavoriteDish = useFavoritesStore((state) => state.toggle)
 
   const themeMode = 'day'
   const [heroStats, setHeroStats] = useState({ restaurants: 0, dishes: 0, weeklyAdded: 0 })
@@ -362,35 +356,6 @@ export default function Landing() {
     navigate(`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/?q=${encodeURIComponent(trimmed)}`)
   }
 
-  function handlePopularClick(value) {
-    setQuery(value)
-    analytics.track('search_submit', { type: 'query', query: value, source: 'landing_popular_chip' })
-    navigate(`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/?q=${encodeURIComponent(value)}`)
-  }
-
-  async function toggleDishLike(event, dishCard) {
-    event.stopPropagation()
-    if (!accessToken) {
-      navigate('/login', { state: { from: location.pathname + location.search } })
-      return
-    }
-
-    const isFavorite = isFavoriteDish(dishCard.id)
-    analytics.track(isFavorite ? 'favorite_remove' : 'favorite_add', {
-      type: 'dish',
-      dish_id: dishCard.id,
-      name: dishCard.name,
-      restaurant: dishCard.restaurantSlug,
-      source: 'landing_sample_card',
-    })
-
-    await toggleFavoriteDish(accessToken, dishCard.id, dishCard.restaurantSlug)
-  }
-
-  function addDishToDiary(event) {
-    event.stopPropagation()
-    openAnyEatLaunchModal('landing_sample_card')
-  }
 
   async function handleSuggestSubmit(event) {
     event.preventDefault()
@@ -478,8 +443,6 @@ export default function Landing() {
         </header>
 
         <section className="landing-warm__hero landing-warm__hero--botanic" id="top" style={{ position: 'relative' }}>
-          <CityMapBackground themeMode={themeMode} variant="botanic" />
-          <BotanicDecor />
           <div className="landing-warm__city-picker landing-warm__city-picker--mobile">
             <button
               type="button"
@@ -515,11 +478,11 @@ export default function Landing() {
           <h1 className="landing-warm__hero-title">
             Ешь вкусно,
             <br />
-            выбирай <em className="landing-warm__hero-focus">осознанно</em>
+            выбирай осознанно
           </h1>
 
           <p className="landing-warm__hero-subtitle">
-            Все меню ресторанов с КБЖУ и составом блюд - выбирайте то, что подходит именно Вам
+            Меню ресторанов с КБЖУ и составом блюд
           </p>
 
           <div className="landing-warm__search-shell">
@@ -561,6 +524,7 @@ export default function Landing() {
                 <SearchIcon />
               </span>
               <SearchInput value={query} onChange={setQuery} onSubmit={openCatalogSearch} />
+              {!query && <TypedHint />}
               <button type="submit" className="landing-warm__search-submit">Найти</button>
             </form>
           </div>
@@ -601,20 +565,6 @@ export default function Landing() {
             </div>
           )}
 
-          <div className="landing-warm__chips" aria-label="Популярные запросы">
-            <span className="landing-warm__chips-label">Популярно:</span>
-            {POPULAR_QUERIES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                className="landing-warm__chip"
-                onClick={() => handlePopularClick(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-
           <div className="landing-warm__stats">
             <Link
               to={`/catalog/${CITY_SLUGS[selectedCatalogCity] || encodeURIComponent(selectedCatalogCity.toLowerCase())}/`}
@@ -649,25 +599,17 @@ export default function Landing() {
             </Link>
           </div>
 
-          <div className="landing-warm__hero-scroll" aria-hidden="true">
-            <div className="landing-warm__hero-scroll-line" />
-            <svg viewBox="0 0 14 14">
-              <path d="M3 5 L7 9 L11 5" />
-            </svg>
-          </div>
         </section>
 
         <section className="landing-warm__dishes" aria-labelledby="dish-preview-title">
           <div className="landing-warm__section-head">
             <h2 id="dish-preview-title">
-              Каждое блюдо <em>разобрано</em> до грамма
+              Каждое блюдо разобрано до грамма
             </h2>
-            <p>Фильтруйте по целям и выбирайте то, что подходит.</p>
           </div>
 
           <div className="landing-warm__dish-grid">
             {SAMPLE_DISHES.map((dishCard) => {
-              const isLiked = isFavoriteDish(dishCard.id)
               return (
                 <article
                   key={dishCard.id}
@@ -682,35 +624,11 @@ export default function Landing() {
                   role="link"
                   tabIndex={0}
                 >
-                  <div className="landing-warm__dish-head">
-                    <div>
-                      <span>{dishCard.restaurant}</span>
-                      <h3>{dishCard.name}</h3>
-                    </div>
-                    <strong>{dishCard.tag}</strong>
-                  </div>
-
-                  <div className="landing-warm__dish-kbzhu">
-                    <KbzhuDonut p={dishCard.p} f={dishCard.f} c={dishCard.c} kcal={dishCard.kcal} />
+                  <KbzhuDonut p={dishCard.p} f={dishCard.f} c={dishCard.c} kcal={dishCard.kcal} />
+                  <div className="landing-warm__dish-text">
+                    <span>{dishCard.restaurant}</span>
+                    <h3>{dishCard.name}</h3>
                     <KbzhuBars p={dishCard.p} f={dishCard.f} c={dishCard.c} />
-                  </div>
-
-                  <div className="landing-warm__dish-actions">
-                    <button
-                      type="button"
-                      className={`landing-warm__dish-like ${isLiked ? 'is-liked' : ''}`}
-                      onClick={(event) => toggleDishLike(event, dishCard)}
-                      aria-label={isLiked ? 'Убрать из избранного' : 'Добавить в избранное'}
-                    >
-                      <HeartIcon />
-                    </button>
-                    <button
-                      type="button"
-                      className="landing-warm__dish-diary"
-                      onClick={(event) => addDishToDiary(event, dishCard)}
-                    >
-                      В дневник →
-                    </button>
                   </div>
                 </article>
               )
@@ -934,6 +852,27 @@ const WEBSITE_SCHEMA = {
     },
     'query-input': 'required name=search_term_string',
   },
+}
+
+// Подсказка в пустом поиске сама «печатает» популярные запросы.
+function TypedHint() {
+  const [text, setText] = useState(HINT_WORDS[0])
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    let word = 0
+    let length = HINT_WORDS[0].length
+    let step = -1
+    let wait = 14
+    const timer = window.setInterval(() => {
+      if (wait) { wait -= 1; return }
+      length += step
+      if (length < 0) { step = 1; word = (word + 1) % HINT_WORDS.length; length = 0 }
+      else if (length > HINT_WORDS[word].length) { step = -1; length = HINT_WORDS[word].length; wait = 16; return }
+      setText(HINT_WORDS[word].slice(0, length))
+    }, 90)
+    return () => window.clearInterval(timer)
+  }, [])
+  return <span className="landing-warm__typed" aria-hidden="true">{text}</span>
 }
 
 function KbzhuDonut({ p, f, c, kcal }) {

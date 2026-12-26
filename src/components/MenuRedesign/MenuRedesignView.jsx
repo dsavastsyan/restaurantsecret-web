@@ -773,7 +773,6 @@ export default function MenuRedesignView({
                         isFreeAccess={isFreeAccess}
                         interactive
                         readOnly={readOnly}
-                        sourceBadge={plain?.mode === 'mixed'}
                         guideFavoriteTarget={guideStep === 'dish' && sectionIndex === 0 && dishIndex === 0}
                         onGuideFavorite={guideStep === 'dish' ? advanceGuide : undefined}
                         onClick={(selectedDish) => openDish(selectedDish, isFreeAccess)}
