@@ -620,7 +620,7 @@ export default function RestaurantMap({
         }
 
         .restaurant-map-container.is-night {
-          background: #2b1d18;
+          background: #2e2621;
           border-color: rgba(148, 163, 184, 0.24);
         }
 
@@ -659,7 +659,7 @@ export default function RestaurantMap({
         .map-expand-btn {
           border: 1px solid rgba(255, 255, 255, 0.72);
           background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 248, 243, 0.68) 100%);
-          color: #2b1d18;
+          color: #2e2621;
           border-radius: 10px;
           font-size: 13px;
           font-weight: 700;
@@ -723,7 +723,7 @@ export default function RestaurantMap({
           border-radius: 10px;
           border: 1px solid rgba(148, 163, 184, 0.35);
           background: rgba(255, 255, 255, 0.92);
-          color: #2b1d18;
+          color: #2e2621;
           font-size: 24px;
           line-height: 1;
           cursor: pointer;
@@ -759,7 +759,7 @@ export default function RestaurantMap({
           border: 1px solid rgba(43, 29, 24, 0.12);
           background: rgba(255, 255, 255, 0.88);
           box-shadow: 0 6px 16px rgba(148, 163, 184, 0.18);
-          color: #2b1d18;
+          color: #2e2621;
           font-size: 13px;
           font-weight: 600;
           line-height: 1.2;
@@ -769,7 +769,7 @@ export default function RestaurantMap({
         .map-fastfood-filter input {
           width: 16px;
           height: 16px;
-          accent-color: #5f6e49;
+          accent-color: #2e2621;
           margin: 0;
           flex-shrink: 0;
         }
@@ -782,7 +782,7 @@ export default function RestaurantMap({
         }
 
         .badge {
-          background: var(--brand, #5f6e49);
+          background: var(--brand, #2e2621);
           color: #fff;
           padding: 3px 8px;
           border-radius: 8px;
@@ -830,7 +830,7 @@ export default function RestaurantMap({
           z-index: 79;
           border: 1px solid rgba(255, 255, 255, 0.72);
           background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 248, 243, 0.68) 100%);
-          color: #2b1d18;
+          color: #2e2621;
           border-radius: 10px;
           font-size: 11px;
           font-weight: 600;
@@ -880,7 +880,7 @@ export default function RestaurantMap({
         }
 
         .popup-link {
-          color: var(--brand, #5f6e49);
+          color: var(--brand, #2e2621);
           font-weight: 600;
           text-decoration: none;
           display: inline-flex;
@@ -898,7 +898,7 @@ export default function RestaurantMap({
           display: inline-flex;
           width: 18px;
           height: 18px;
-          color: #6a5047;
+          color: #7b7069;
         }
 
         .popup-web svg {

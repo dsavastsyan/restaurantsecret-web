@@ -1,0 +1,27 @@
+/* Тарифы: Премиум одной карточкой, бесплатный тариф и подарок тихими строками. */
+.tariffs-page .tariffs-hero { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; max-width: 440px; margin: 0 auto; }
+.tariffs-page .tariffs-title { font-family: 'Lora', Georgia, serif; font-size: 30px; line-height: 1.15; text-align: center; margin: 0 0 8px; color: #2e2621; }
+.tf-plan, .tf-row { background: #fcfaf7; border: 1px solid #e3dbd2; color: #2e2621; font-family: 'Golos Text', system-ui, sans-serif; }
+.tf-plan { border-radius: 22px; padding: 16px; text-align: left; }
+.tf-price, .tf-app, .tf-fine { text-align: center; }
+.tf-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: #ede7df; border-radius: 999px; padding: 3px; }
+.tf-seg i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: #fcfaf7; border-radius: 999px; box-shadow: 0 1px 4px rgba(46, 38, 33, .14); transition: transform .35s cubic-bezier(.3, .8, .3, 1); }
+.tf-seg.is-month i { transform: translateX(100%); }
+.tf-seg button { position: relative; border: 0; background: transparent; padding: 10px; min-height: 40px; font: 600 14px 'Golos Text', system-ui, sans-serif; color: #2e2621; cursor: pointer; border-radius: 999px; }
+.tf-price { margin: 16px 0 0; min-height: 66px; color: #7b7069; }
+.tf-price strong { font-size: 38px; letter-spacing: -.02em; color: #2e2621; }
+.tf-price small { display: block; font-size: 13px; }
+.tf-list { list-style: none; margin: 14px 0; padding: 10px 0 0; border-top: 1px solid #e3dbd2; }
+.tf-list li { position: relative; padding: 4px 0 4px 26px; font-size: 14px; line-height: 1.4; }
+.tf-list li::before { content: ''; position: absolute; left: 3px; top: 8px; width: 5px; height: 10px; border: solid #2e2621; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tf-app { background: #ede7df; border-radius: 16px; padding: 12px; margin-bottom: 12px; text-align: center; }
+.tf-app b { display: block; font-size: 13px; line-height: 1.35; margin-bottom: 9px; }
+.tf-app div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tf-app a { display: flex; align-items: center; justify-content: center; min-height: 40px; background: #fcfaf7; border: 1px solid #e3dbd2; border-radius: 999px; font-size: 13px; font-weight: 600; color: #2e2621; text-decoration: none; }
+.tariffs-page a.tf-cta { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; background: #2e2621; color: #fbf8f4; font-weight: 600; font-size: 15px; text-decoration: none; }
+.tf-fine { margin: 10px 0 0; font-size: 12px; line-height: 1.4; text-align: center; color: #7b7069; }
+.tf-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-radius: 18px; padding: 13px 16px; font-size: 14px; }
+.tf-row span { display: block; color: #7b7069; font-size: 12px; }
+.tf-row a { color: #2e2621; font-weight: 600; font-size: 13px; text-underline-offset: 3px; padding: 10px 0; }
+.tf-seg button:focus-visible, .tf-app a:focus-visible, a.tf-cta:focus-visible, .tf-row a:focus-visible { outline: 2px solid #2e2621; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tf-seg i { transition: none; } }

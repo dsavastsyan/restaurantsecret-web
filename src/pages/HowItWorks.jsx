@@ -619,20 +619,20 @@ function SearchScreenIcon() {
   return (
     <svg viewBox="0 0 200 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       {/* Строка поиска */}
-      <rect x="16" y="20" width="168" height="36" rx="10" fill="rgba(95,110,73,.12)" stroke="var(--warm-warm)" strokeWidth="1.5" />
+      <rect x="16" y="20" width="168" height="36" rx="10" fill="rgba(46, 38, 33,.12)" stroke="var(--warm-warm)" strokeWidth="1.5" />
       <circle cx="38" cy="38" r="8" stroke="var(--warm-warm)" strokeWidth="1.5" />
       <line x1="44" y1="44" x2="48" y2="48" stroke="var(--warm-warm)" strokeWidth="1.5" strokeLinecap="round" />
-      <rect x="56" y="32" width="80" height="10" rx="5" fill="rgba(95,110,73,.3)" />
+      <rect x="56" y="32" width="80" height="10" rx="5" fill="rgba(46, 38, 33,.3)" />
       {/* Популярное */}
-      <text x="16" y="76" fill="rgba(251,243,225,.4)" fontSize="10" fontFamily="Inter,sans-serif">Популярные рестораны</text>
+      <text x="16" y="76" fill="rgba(251,243,225,.4)" fontSize="10" fontFamily="'Golos Text',sans-serif">Популярные рестораны</text>
       {/* Карточки */}
       {[0,1,2,3].map(i => (
         <g key={i}>
           <rect x="16" y={88 + i * 58} width="168" height="46" rx="10" fill="rgba(255,255,255,.06)" />
           <rect x="28" y={98 + i * 58} width="60" height="8" rx="4" fill="rgba(251,243,225,.5)" />
-          <rect x="28" y={112 + i * 58} width="40" height="6" rx="3" fill="rgba(95,110,73,.4)" />
-          <rect x="140" y={100 + i * 58} width="32" height="20" rx="6" fill="rgba(95,110,73,.2)" />
-          <text x="148" y={114 + i * 58} fill="var(--warm-warm)" fontSize="9" fontFamily="Inter,sans-serif" fontWeight="600">{['247', '512', '318', '680'][i]} кк</text>
+          <rect x="28" y={112 + i * 58} width="40" height="6" rx="3" fill="rgba(46, 38, 33,.4)" />
+          <rect x="140" y={100 + i * 58} width="32" height="20" rx="6" fill="rgba(46, 38, 33,.2)" />
+          <text x="148" y={114 + i * 58} fill="var(--warm-warm)" fontSize="9" fontFamily="'Golos Text',sans-serif" fontWeight="600">{['247', '512', '318', '680'][i]} кк</text>
         </g>
       ))}
     </svg>
@@ -647,29 +647,29 @@ function KbzhuScreenIcon() {
       <rect x="16" y="36" width="80" height="7" rx="3.5" fill="rgba(251,243,225,.3)" />
       {/* Пончик КБЖУ */}
       <circle cx="100" cy="120" r="52" stroke="rgba(255,255,255,.08)" strokeWidth="14" />
-      <circle cx="100" cy="120" r="52" stroke="#5f6e49" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#2e2621" strokeWidth="14"
         strokeDasharray="100 228" strokeDashoffset="0"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
-      <circle cx="100" cy="120" r="52" stroke="#5f6e49" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#2e2621" strokeWidth="14"
         strokeDasharray="70 228" strokeDashoffset="-100"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
-      <circle cx="100" cy="120" r="52" stroke="#5f6e49" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#2e2621" strokeWidth="14"
         strokeDasharray="58 228" strokeDashoffset="-170"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
-      <text x="100" y="115" textAnchor="middle" fill="rgba(251,243,225,.9)" fontSize="22" fontFamily="Inter,sans-serif" fontWeight="700">412</text>
-      <text x="100" y="130" textAnchor="middle" fill="rgba(251,243,225,.4)" fontSize="9" fontFamily="Inter,sans-serif">ККАЛ</text>
+      <text x="100" y="115" textAnchor="middle" fill="rgba(251,243,225,.9)" fontSize="22" fontFamily="'Golos Text',sans-serif" fontWeight="700">412</text>
+      <text x="100" y="130" textAnchor="middle" fill="rgba(251,243,225,.4)" fontSize="9" fontFamily="'Golos Text',sans-serif">ККАЛ</text>
       {/* Легенда */}
       <g transform="translate(16, 196)">
-        {[['Б','#5f6e49','28г'], ['Ж','#5f6e49','18г'], ['У','#5f6e49','42г']].map(([l, c, v], i) => (
+        {[['Б','#2e2621','28г'], ['Ж','#2e2621','18г'], ['У','#2e2621','42г']].map(([l, c, v], i) => (
           <g key={l} transform={`translate(${i * 58}, 0)`}>
             <circle cx="8" cy="8" r="5" fill={c} />
-            <text x="16" y="12" fill="rgba(251,243,225,.7)" fontSize="11" fontFamily="Inter,sans-serif">{l} {v}</text>
+            <text x="16" y="12" fill="rgba(251,243,225,.7)" fontSize="11" fontFamily="'Golos Text',sans-serif">{l} {v}</text>
           </g>
         ))}
       </g>
       {/* Кнопка */}
       <rect x="16" y="230" width="168" height="38" rx="10" fill="var(--warm-warm)" />
-      <text x="100" y="254" textAnchor="middle" fill="#fff" fontSize="13" fontFamily="Inter,sans-serif" fontWeight="600">В дневник питания</text>
+      <text x="100" y="254" textAnchor="middle" fill="#fff" fontSize="13" fontFamily="'Golos Text',sans-serif" fontWeight="600">В дневник питания</text>
     </svg>
   )
 }
@@ -687,7 +687,7 @@ function FilterScreenIcon() {
             stroke={active ? 'none' : 'rgba(255,255,255,.15)'} strokeWidth="1" />
           <text x={44 + i * 60} y="57" textAnchor="middle"
             fill={active ? '#fff' : 'rgba(251,243,225,.5)'}
-            fontSize="7.5" fontFamily="Inter,sans-serif" fontWeight={active ? '600' : '400'}>{label}</text>
+            fontSize="7.5" fontFamily="'Golos Text',sans-serif" fontWeight={active ? '600' : '400'}>{label}</text>
         </g>
       ))}
       {/* Блюда */}
@@ -698,13 +698,13 @@ function FilterScreenIcon() {
       ].map(([name, rest, kcal, fit], i) => (
         <g key={name}>
           <rect x="16" y={80 + i * 74} width="168" height="62" rx="12"
-            fill={fit ? 'rgba(95,110,73,.12)' : 'rgba(255,255,255,.05)'}
-            stroke={fit ? 'rgba(95,110,73,.3)' : 'none'} strokeWidth="1" />
-          {fit && <text x="152" y={95 + i * 74} fill="#5f6e49" fontSize="9" fontFamily="Inter,sans-serif">✓ цель</text>}
+            fill={fit ? 'rgba(46, 38, 33,.12)' : 'rgba(255,255,255,.05)'}
+            stroke={fit ? 'rgba(46, 38, 33,.3)' : 'none'} strokeWidth="1" />
+          {fit && <text x="152" y={95 + i * 74} fill="#2e2621" fontSize="9" fontFamily="'Golos Text',sans-serif">✓ цель</text>}
           <rect x="28" y={92 + i * 74} width="70" height="8" rx="4" fill="rgba(251,243,225,.55)" />
           <rect x="28" y={106 + i * 74} width="48" height="6" rx="3" fill="rgba(251,243,225,.25)" />
-          <rect x="28" y={120 + i * 74} width="34" height="14" rx="6" fill="rgba(95,110,73,.2)" />
-          <text x="45" y={131 + i * 74} textAnchor="middle" fill="var(--warm-warm)" fontSize="9" fontFamily="Inter,sans-serif" fontWeight="600">{kcal}</text>
+          <rect x="28" y={120 + i * 74} width="34" height="14" rx="6" fill="rgba(46, 38, 33,.2)" />
+          <text x="45" y={131 + i * 74} textAnchor="middle" fill="var(--warm-warm)" fontSize="9" fontFamily="'Golos Text',sans-serif" fontWeight="600">{kcal}</text>
         </g>
       ))}
     </svg>
@@ -719,7 +719,7 @@ function VerdictIcon({ verdict }) {
   if (verdict === 'good') {
     return (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" fill="#5f6e49" />
+        <circle cx="12" cy="12" r="10" fill="#2e2621" />
         <path d="M7 12 L10.5 15.5 L17 8.5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     )
@@ -755,21 +755,21 @@ function LockIcon() {
 
 const hiwStyles = `
 .hiw {
-  --warm-bg: #f3ede2;
-  --warm-bg-soft: #fbf3e1;
+  --warm-bg: #f6f2ec;
+  --warm-bg-soft: #f6f2ec;
   --warm-card: #ffffff;
-  --warm-ink: #2b1d18;
-  --warm-ink-soft: #6a5047;
-  --warm-rule: #ded3bf;
+  --warm-ink: #2e2621;
+  --warm-ink-soft: #7b7069;
+  --warm-rule: #e3dbd2;
   --warm-rule-strong: rgba(43, 29, 24, 0.15);
-  --warm-warm: #5f6e49;
-  --warm-accent-dk: #5f6e49;
+  --warm-warm: #2e2621;
+  --warm-accent-dk: #2e2621;
   --warm-p: #5f6e49;
-  --warm-f: #5f6e49;
-  --warm-c: #5f6e49;
+  --warm-f: #2e2621;
+  --warm-c: #2e2621;
   color: var(--warm-ink);
   background: var(--warm-bg);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: 'Golos Text', system-ui, sans-serif;
   width: 100%;
   min-height: 100vh;
 }
@@ -791,7 +791,7 @@ const hiwStyles = `
   padding: 64px 24px 0;
   position: relative;
   background:
-    radial-gradient(ellipse 800px 400px at 50% 0%, rgba(95,110,73,.13), transparent 60%),
+    radial-gradient(ellipse 800px 400px at 50% 0%, rgba(46, 38, 33,.13), transparent 60%),
     var(--warm-bg);
 }
 
@@ -800,7 +800,7 @@ const hiwStyles = `
 }
 
 .hiw__hero-title {
-  font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+  font-family: 'Lora', 'Lora', Georgia, serif;
   font-size: clamp(2rem, 5vw, 3.2rem);
   line-height: 1.12;
   font-weight: 400;
@@ -839,7 +839,7 @@ const hiwStyles = `
   font-weight: 600;
   text-decoration: none;
   transition: opacity .18s, transform .18s;
-  box-shadow: 0 6px 24px rgba(95,110,73,.35);
+  box-shadow: 0 6px 24px rgba(46, 38, 33,.35);
 }
 .hiw__hero-btn-primary:hover {
   opacity: .9;
@@ -875,7 +875,7 @@ const hiwStyles = `
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--warm-warm);
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Lora', Georgia, serif;
 }
 .hiw__hero-stat span {
   font-size: .78rem;
@@ -915,7 +915,7 @@ const hiwStyles = `
   margin: 0 auto 56px;
 }
 .hiw__section-head h2 {
-  font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+  font-family: 'Lora', 'Lora', Georgia, serif;
   font-size: clamp(1.6rem, 3.5vw, 2.4rem);
   font-weight: 400;
   margin: 0 0 14px;
@@ -935,7 +935,7 @@ const hiwStyles = `
 }
 .hiw__problem--intro {
   background:
-    radial-gradient(ellipse 900px 420px at 50% 0%, rgba(95,110,73,.13), transparent 60%),
+    radial-gradient(ellipse 900px 420px at 50% 0%, rgba(46, 38, 33,.13), transparent 60%),
     var(--warm-bg);
 }
 .hiw__pain-grid {
@@ -981,7 +981,7 @@ const hiwStyles = `
 
 .hiw__step-num {
   display: block;
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Lora', Georgia, serif;
   font-size: 3.5rem;
   color: var(--warm-warm);
   opacity: .5;
@@ -998,7 +998,7 @@ const hiwStyles = `
 }
 .hiw__phone-mock-inner {
   width: 220px;
-  background: #2b1d18;
+  background: #2e2621;
   border-radius: 36px;
   border: 2px solid rgba(255,255,255,.12);
   padding: 20px 10px 28px;
@@ -1062,7 +1062,7 @@ const hiwStyles = `
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(95,110,73,.2);
+  background: rgba(46, 38, 33,.2);
   color: var(--warm-warm);
   font-size: .8rem;
   font-weight: 700;
@@ -1114,8 +1114,8 @@ const hiwStyles = `
   border-top: 1px solid var(--warm-rule);
   vertical-align: middle;
 }
-.hiw__compare-row--highlight { background: rgba(95,110,73,.06); }
-.hiw__compare-row--highlight td { border-top-color: rgba(95,110,73,.25); font-weight: 500; }
+.hiw__compare-row--highlight { background: rgba(46, 38, 33,.06); }
+.hiw__compare-row--highlight td { border-top-color: rgba(46, 38, 33,.25); font-weight: 500; }
 .hiw__compare-name {
   font-weight: 500;
   color: var(--warm-ink);
@@ -1181,7 +1181,7 @@ const hiwStyles = `
   background: var(--warm-card);
   transition: border-color .15s;
 }
-.hiw__faq-item.is-open { border-color: rgba(95,110,73,.4); }
+.hiw__faq-item.is-open { border-color: rgba(46, 38, 33,.4); }
 .hiw__faq-q {
   width: 100%;
   display: flex;
@@ -1250,7 +1250,7 @@ const hiwStyles = `
   padding: 80px 24px 72px;
 }
 .hiw__cta h2 {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Lora', Georgia, serif;
   font-size: clamp(2rem, 5vw, 3.4rem);
   font-weight: 400;
   margin: 0 0 14px;
@@ -1386,8 +1386,8 @@ const hiwStyles = `
     box-shadow: 0 8px 24px rgba(43,29,24,.07);
   }
   .hiw__compare-row--highlight {
-    border-color: rgba(95,110,73,.34);
-    background: rgba(95,110,73,.08) !important;
+    border-color: rgba(46, 38, 33,.34);
+    background: rgba(46, 38, 33,.08) !important;
   }
   .hiw__compare-table td {
     border-top: 0;

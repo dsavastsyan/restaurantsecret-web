@@ -988,7 +988,7 @@ function KbzhuDonut({ p, f, c, kcal }) {
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--warm-ink)"
-        style={{ font: '700 16px Inter, ui-sans-serif, system-ui' }}
+        style={{ font: "700 16px 'Golos Text', ui-sans-serif, system-ui" }}
       >
         {kcal}
       </text>
@@ -997,7 +997,7 @@ function KbzhuDonut({ p, f, c, kcal }) {
         y={cy + 14}
         textAnchor="middle"
         fill="var(--warm-ink-soft)"
-        style={{ font: '600 9px Inter, ui-sans-serif, system-ui', letterSpacing: 0.4 }}
+        style={{ font: "600 9px 'Golos Text', ui-sans-serif, system-ui", letterSpacing: 0.4 }}
       >
         ККАЛ
       </text>

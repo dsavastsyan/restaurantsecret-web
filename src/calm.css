@@ -1,0 +1,15 @@
+/* Спокойные тона (решение 26.12): коралл только в логотипе, заголовки без цветного курсива. */
+:root { --calm-ink: #2e2621; --calm-bg: #f6f2ec; --calm-card: #fcfaf7; --calm-line: #e3dbd2; }
+h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+.toast, .toast--success, .toast--warning, .toast--error, .toast--info { background: var(--calm-ink) !important; color: #fbf8f4 !important; border-color: var(--calm-ink) !important; }
+.toast * { color: #fbf8f4 !important; }
+
+/* Главная на телефоне: цифры одной строкой вместо трёх больших плиток */
+@media (max-width: 640px) {
+  .landing-warm__stats { display: grid !important; grid-template-columns: 1fr 1.3fr 1fr !important; gap: 0 !important; }
+  .landing-warm__stats > .landing-warm__stat { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 4px !important; min-width: 0; }
+  .landing-warm__stats > .landing-warm__stat + .landing-warm__stat { border-left: 1px solid var(--calm-line) !important; }
+  .landing-warm__stats > .landing-warm__stat * { letter-spacing: 0 !important; }
+  .landing-warm__stats > .landing-warm__stat :first-child { font-size: 21px !important; }
+  .landing-warm__stats > .landing-warm__stat :last-child { font-size: 11px !important; text-transform: none !important; }
+}

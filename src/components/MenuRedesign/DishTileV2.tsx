@@ -109,10 +109,10 @@ export default function DishTileV2({ dish, restaurantSlug, restaurantName, isFre
             {hasDishAccess && (
               <div style={{ position: 'absolute', left: 14, right: 14, bottom: 12, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                  <span className="rsm2-serif" style={{ font: '400 22px/1.05 "DM Serif Display", Georgia, serif', color: '#fffdf8' }}>{dish.name}</span>
-                  {portion && <span style={{ font: '700 11px/1 Inter, sans-serif', letterSpacing: '.04em', color: 'rgba(255,253,248,.78)' }}>{portion}</span>}
+                  <span className="rsm2-serif" style={{ font: "400 22px/1.05 'Lora', Georgia, serif", color: '#fcfaf7' }}>{dish.name}</span>
+                  {portion && <span style={{ font: "700 11px/1 'Golos Text', sans-serif", letterSpacing: '.04em', color: 'rgba(255,253,248,.78)' }}>{portion}</span>}
                 </span>
-                {price && <span style={{ flex: 'none', padding: '7px 12px', borderRadius: 999, background: 'rgba(255,253,251,.94)', font: '800 13px/1 Inter, sans-serif', color: '#2b1d18' }}>{price}</span>}
+                {price && <span style={{ flex: 'none', padding: '7px 12px', borderRadius: 999, background: 'rgba(255,253,251,.94)', font: "800 13px/1 'Golos Text', sans-serif", color: '#2e2621' }}>{price}</span>}
               </div>
             )}
           </div>

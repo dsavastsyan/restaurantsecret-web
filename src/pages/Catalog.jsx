@@ -207,6 +207,15 @@ export default function Catalog() {
   const [retryNonce, setRetryNonce] = useState(0)
   const compactFiltersRef = useRef(null)
   const nutritionMenuRequestsRef = useRef(new Set())
+  // На телефоне список выглядит как в приложении: строками, без фотографий.
+  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches)
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 640px)')
+    if (!query) return undefined
+    const update = () => setIsPhone(query.matches)
+    query.addEventListener?.('change', update)
+    return () => query.removeEventListener?.('change', update)
+  }, [])
   const viewMode = cityHasNoPoints || searchParams.get('view') === 'list' ? 'list' : 'map'
 
   useEffect(() => {
@@ -1638,6 +1647,37 @@ export default function Catalog() {
               : null
             const googleRating = getRestaurantGoogleRating(r)
             const googlePlaceId = getGooglePlaceId(r)
+            if (isPhone) {
+              const route = `https://yandex.ru/maps/?text=${encodeURIComponent([r.name, r.metro, selectedCity?.name].filter(Boolean).join(', '))}`
+              return (
+                <li key={r.slug || r.id || r.name} className="catalog-card catalog-row" role="group" aria-label={r?.name ?? 'Ресторан'}>
+                  <button type="button" className="catalog-row__main" aria-label="Открыть меню" onClick={() => openCatalogDishResults(r.slug)}>
+                    <span className="catalog-card__title">
+                      <span className="catalog-card__title-text">{r.name}</span>
+                      {r?.autoUpdated && <AutoUpdatedBadge className="catalog-card__auto-updated" />}
+                      {r?.kbjuKind === 'estimated' && <span className="catalog-card__estimated">{r.kbjuPending ? 'КБЖУ скоро' : 'КБЖУ по составу'}</span>}
+                    </span>
+                    {r?.cuisine && <span className="catalog-row__cuisine">{r.cuisine}</span>}
+                    {hasNutritionFilter && (
+                      <span className="catalog-card__label">
+                        {dishesCount === null
+                          ? nutritionMenuState?.status === 'error' ? 'Не удалось загрузить блюда' : 'Загрузка блюд…'
+                          : `${dishesCount} ${getRussianPluralWord(dishesCount, 'подходящее блюдо', 'подходящих блюда', 'подходящих блюд')}`}
+                      </span>
+                    )}
+                  </button>
+                  <MetroStationsText restaurant={r} className="catalog-card__metro" />
+                  <div className="catalog-row__actions">
+                    {restaurantLinkUrl && (
+                      <a href={restaurantLinkUrl} target="_blank" rel="noopener noreferrer" aria-label="Открыть Instagram" className="catalog-row__icon"><InstagramIcon /></a>
+                    )}
+                    <a href={route} target="_blank" rel="noopener noreferrer" aria-label="Маршрут" className="catalog-row__icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg>
+                    </a>
+                  </div>
+                </li>
+              )
+            }
             return (
               <li key={r.slug || r.id || r.name} className="catalog-card" role="group" aria-label={r?.name ?? 'Ресторан'}>
                 <div className="catalog-card__layout">

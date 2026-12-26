@@ -1271,17 +1271,17 @@ export default function AccountSubscription() {
 
                 <div className="account-subscription-v2__annual-visual" aria-hidden="true">
                   <svg viewBox="0 0 180 150" fill="none">
-                    <path d="M114 35c22 3 39 21 39 45 0 29-25 51-58 51-34 0-61-21-61-49 0-26 22-47 51-48 7-11 21-18 29 1Z" fill="#f2f4ea" />
-                    <path d="M68 42h58a8 8 0 0 1 8 8v55a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" fill="#fff8f3" stroke="#d5c8ae" strokeWidth="3" />
-                    <path d="M60 58h74" stroke="#5f6e49" strokeWidth="13" />
-                    <path d="M78 34v18M100 34v18M122 34v18" stroke="#5f6e49" strokeWidth="8" strokeLinecap="round" />
-                    <circle cx="97" cy="86" r="22" fill="#5f6e49" />
-                    <path d="m86 86 8 8 17-19" stroke="#fff8f3" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="136" cy="105" r="17" fill="#e0bd79" stroke="#fff8f3" strokeWidth="5" />
-                    <path d="M131 106h10M131 99h7a6 6 0 0 1 0 12h-7V96" stroke="#fff8f3" strokeWidth="4" strokeLinecap="round" />
-                    <circle cx="153" cy="91" r="14" fill="#d8ae65" stroke="#fff8f3" strokeWidth="4" />
-                    <path d="M149 92h8M149 86h5a5 5 0 0 1 0 10h-5V84" stroke="#fff8f3" strokeWidth="3" strokeLinecap="round" />
-                    <path d="M43 38c-10-12-16-23-16-23M39 48c-14-4-25-9-31-15M145 31c9-11 17-18 26-22M151 42c12-5 22-8 30-8" stroke="#a8b88a" strokeWidth="4" strokeLinecap="round" />
+                    <path d="M114 35c22 3 39 21 39 45 0 29-25 51-58 51-34 0-61-21-61-49 0-26 22-47 51-48 7-11 21-18 29 1Z" fill="#ede7df" />
+                    <path d="M68 42h58a8 8 0 0 1 8 8v55a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8Z" fill="#f6f2ec" stroke="#d5c8ae" strokeWidth="3" />
+                    <path d="M60 58h74" stroke="#2e2621" strokeWidth="13" />
+                    <path d="M78 34v18M100 34v18M122 34v18" stroke="#2e2621" strokeWidth="8" strokeLinecap="round" />
+                    <circle cx="97" cy="86" r="22" fill="#2e2621" />
+                    <path d="m86 86 8 8 17-19" stroke="#f6f2ec" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="136" cy="105" r="17" fill="#e0bd79" stroke="#f6f2ec" strokeWidth="5" />
+                    <path d="M131 106h10M131 99h7a6 6 0 0 1 0 12h-7V96" stroke="#f6f2ec" strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="153" cy="91" r="14" fill="#d8ae65" stroke="#f6f2ec" strokeWidth="4" />
+                    <path d="M149 92h8M149 86h5a5 5 0 0 1 0 10h-5V84" stroke="#f6f2ec" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M43 38c-10-12-16-23-16-23M39 48c-14-4-25-9-31-15M145 31c9-11 17-18 26-22M151 42c12-5 22-8 30-8" stroke="#e3dbd2" strokeWidth="4" strokeLinecap="round" />
                   </svg>
                 </div>
               </div>
