@@ -13,11 +13,38 @@ import { useMeta } from '@/lib/useMeta'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
 import { PriceDeadlineBlock } from '@/components/PriceDeadline'
-import { FALLBACK_ANNUAL_PRICE_RUB, formatRub, trialFreeLabel } from '@/lib/subscriptionPrices'
+import { FALLBACK_ANNUAL_PRICE_RUB, annualSavingRub, formatRub, trialFreeLabel } from '@/lib/subscriptionPrices'
 import { APP_STORE_URL, RUSTORE_URL, trackAnyEatStoreClick } from '@/components/AnyEatLaunchModal'
 import './tariffs-calm.css'
 import { useGiftSales } from '@/lib/gifts'
 import kbjuCopy from '@/components/kbju/copy.ru.json'
+
+// Картинка «оформили на сайте - открылось в приложении», как на anyeat.ru.
+function SyncAnimation({ price }) {
+  return (
+    <div className="tfx-sync" aria-hidden="true">
+      <div className="tfx-sync__col">
+        <div className="tfx-sync__web">
+          <div className="tfx-sync__bar"><i /><i /><i /></div>
+          <div className="tfx-sync__price">{price}</div>
+          <div className="tfx-sync__pay">Оформить</div>
+          <div className="tfx-sync__ok"><b>✓</b>Готово</div>
+        </div>
+        Оформили подписку на сайте
+      </div>
+      <div className="tfx-sync__wire"><i /></div>
+      <div className="tfx-sync__col">
+        <div className="tfx-sync__app">
+          <div className="tfx-sync__row" /><div className="tfx-sync__row" /><div className="tfx-sync__row" /><div className="tfx-sync__row" />
+          <div className="tfx-sync__lock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2B1D18" strokeWidth="1.8"><rect x="5" y="10" width="14" height="10" rx="3" /><path d="M8 10V8a4 4 0 0 1 8 0v2" /></svg>
+          </div>
+        </div>
+        Подписка уже доступна в приложении
+      </div>
+    </div>
+  )
+}
 
 const proFeatures = [
   'Все рестораны с КБЖУ',
@@ -40,6 +67,7 @@ export default function Tariffs() {
   const [period, setPeriod] = useState('year')
   const monthlyFull = prices?.monthly ? prices.monthly * 12 : null
   const saving = monthlyFull && monthlyFull > annualPrice ? Math.round((1 - annualPrice / monthlyFull) * 100) : null
+  const savingRub = annualSavingRub(prices)
   const trial = trialFreeLabel(prices, '')
   const location = useLocation()
   const accessToken = useAuth((state) => state.accessToken)
@@ -112,58 +140,69 @@ export default function Tariffs() {
 
       <main className="tariffs-main">
         <section className="tariffs-hero" aria-labelledby="tariffs-title">
-          <h1 className="tariffs-title" id="tariffs-title">Выберите тариф</h1>
-
-          <article className="tf-plan" aria-label="Премиум">
-            <div className={`tf-seg${period === 'month' ? ' is-month' : ''}`} role="group" aria-label="Период оплаты">
-              <i aria-hidden="true" />
-              <button type="button" aria-pressed={period === 'year'} onClick={() => setPeriod('year')}>Год</button>
-              <button type="button" aria-pressed={period === 'month'} onClick={() => setPeriod('month')}>Месяц</button>
+          <div className="tfx">
+            <div>
+              <h1 id="tariffs-title">Одна подписка для сайта и приложения</h1>
+              <p>Оформите подписку один раз и пользуйтесь ею на сайте, iPhone и Android под одним аккаунтом</p>
+              <SyncAnimation price={formatRub(annualPrice)} />
             </div>
 
-            <div className="tf-price" aria-live="polite">
-              {period === 'year' ? (
-                <>
-                  <div><strong>{formatRub(annualPrice)}</strong> в год</div>
-                  <small>{formatRub(annualPrice / 12)} в месяц{saving ? `, выгоднее на ${saving}%` : ''}</small>
-                </>
-              ) : prices ? (
-                <>
-                  <div><strong>{formatRub(prices.monthly)}</strong> в месяц</div>
-                  <small>Отменить можно в любой момент</small>
-                </>
-              ) : (
-                <small>Месячная цена показывается при оформлении</small>
-              )}
-            </div>
+            <article className="tfx-plan" aria-label="Премиум">
+              <fieldset className="tfx-plan__switch">
+                <legend>Срок подписки</legend>
+                {[['month', 'Месяц'], ['year', 'Год']].map(([value, label]) => (
+                  <label key={value}>
+                    <input type="radio" name="term" value={value} checked={period === value} onChange={() => setPeriod(value)} />
+                    <span>{label}{value === 'year' && saving ? <b>-{saving}%</b> : null}</span>
+                  </label>
+                ))}
+              </fieldset>
 
-            <PriceDeadlineBlock />
-
-            <ul className="tf-list" aria-label="Возможности тарифа Премиум">
-              {proFeatures.map((feature) => <li key={feature}>{feature}</li>)}
-            </ul>
-
-            <div className="tf-app">
-              <b>Скачайте приложение, чтобы открыть все возможности</b>
-              <div>
-                <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAnyEatStoreClick('appstore', 'tariffs')}>App Store</a>
-                <a href={RUSTORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAnyEatStoreClick('rustore', 'tariffs')}>Android</a>
+              <div className="tfx-plan__prices">
+                <div className="tfx-plan__price tfx-plan__price--month">
+                  {prices ? (
+                    <>
+                      <p><strong>{formatRub(prices.monthly)}</strong> в месяц</p>
+                      <small>За год выйдет {formatRub(prices.monthly * 12)}</small>
+                    </>
+                  ) : (
+                    <small>Месячная цена показывается при оформлении</small>
+                  )}
+                </div>
+                <div className="tfx-plan__price tfx-plan__price--year">
+                  <p><strong>{formatRub(annualPrice)}</strong> в год</p>
+                  <small>Это {formatRub(annualPrice / 12)} в месяц{prices ? ` вместо ${formatRub(prices.monthly)}` : ''}</small>
+                  {savingRub ? <em>Вы экономите {formatRub(savingRub)} в год</em> : null}
+                </div>
               </div>
-            </div>
 
-            <Link className="tf-cta" to={proTo} state={proState} onClick={handleProClick}>
-              Попробовать Премиум
-            </Link>
-            <p className="tf-fine">
-              {trial && showTrialAction ? `${trial}, потом автоматическое списание.` : 'Автоматическое списание.'} Отменить можно в любой момент
-            </p>
-          </article>
+              <PriceDeadlineBlock />
 
-          <div className="tf-row">
-            <div><b>Бесплатно</b><span>3 блюда без регистрации</span></div>
+              <h3>Всё, что входит в подписку</h3>
+              <ul>{proFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+
+              <Link className="tfx-plan__cta" to={proTo} state={proState} onClick={handleProClick}>
+                {showAccountAction ? 'Управлять подпиской' : 'Оформить подписку'}
+              </Link>
+              <p>
+                {trial && showTrialAction
+                  ? `${trial}, затем оплата списывается автоматически, отменить подписку можно в любой момент`
+                  : 'Оплата списывается автоматически, отменить подписку можно в любой момент'}
+              </p>
+              <p className="tfx-plan__hint">
+                Уже оформили подписку на сайте? Войдите в приложение с той же почтой:{' '}
+                <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAnyEatStoreClick('appstore', 'tariffs')}>App Store</a>
+                {' · '}
+                <a href={RUSTORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAnyEatStoreClick('rustore', 'tariffs')}>Android</a>
+              </p>
+            </article>
+          </div>
+
+          <div className="tfx-row">
+            <div><b>Бесплатно</b><span>Просмотр 3 блюд без регистрации</span></div>
             <Link to="/">Начать</Link>
           </div>
-          {giftSales && <div className="tf-row"><div><b>Подписка в подарок</b><span>Открытка с кодом сразу после оплаты</span></div><Link to="/gift">Подарить</Link></div>}
+          {giftSales && <div className="tfx-row"><div><b>Подписка в подарок</b><span>Открытка с кодом сразу после оплаты</span></div><Link to="/gift">Подарить</Link></div>}
         </section>
       </main>
 
