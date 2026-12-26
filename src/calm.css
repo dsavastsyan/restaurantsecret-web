@@ -184,3 +184,9 @@ html .auto-updated-badge, html .rsm2-hero .rsm2-hero__auto-updated { color: #5c7
   .chain-hub-map .leaflet-bottom { bottom: 28px; }
 }
 .rsm2-hero .rsm2-icon-btn svg.instagram-icon, .rsm2-hero .rsm2-icon-btn > svg { max-width: 17px; max-height: 17px; }
+
+/* Главная (26.12.2026): кнопка «Найти» и бегущая подсказка в поле поиска коралловые, как в логотипе */
+.landing-warm .landing-warm__search .landing-warm__search-submit,
+.landing-warm .landing-warm__search .landing-warm__search-submit:hover { background: #fe6258; border-color: #fe6258; color: #fff; }
+.landing-warm .landing-warm__typed { color: #fe6258; }
+.landing-warm .landing-warm__typed::after { background: #fe6258; }
