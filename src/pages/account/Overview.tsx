@@ -93,7 +93,7 @@ export default function AccountOverview() {
         </div>
 
         <div className="cab-hero__stores">
-          <a className="cab-button cab-button--primary" href={APP_STORE_URL} onClick={() => trackStore("app_store")}>
+          <a className="cab-button cab-button--coral" href={APP_STORE_URL} onClick={() => trackStore("app_store")}>
             Загрузить в App Store
           </a>
           <a className="cab-button" href={ANDROID_APK_URL} onClick={() => trackStore("android")}>

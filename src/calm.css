@@ -71,7 +71,7 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 
 /* ---------- Сверка с одобренным макетом (26.12) ---------- */
 .navbar.navbar--guest .navbar__trial-link, .navbar.navbar--guest .navbar__trial-link:hover, .navbar.navbar--guest .navbar__trial-link:visited,
-.navbar .nav-account-button, .navbar .nav-account-button:hover { background: transparent !important; color: var(--calm-ink) !important; border: 1px solid var(--calm-line) !important; box-shadow: none !important; }
+.navbar .navbar__account-link, .navbar .navbar__account-link:hover, .navbar .navbar__account-link:visited { background: transparent !important; color: var(--calm-ink) !important; border: 1px solid var(--calm-line) !important; box-shadow: none !important; }
 .landing-warm .landing-warm__why { background: var(--calm-bg) !important; color: var(--calm-ink) !important; }
 .landing-warm .landing-warm__why h2, .landing-warm .landing-warm__why h2 em, .landing-warm .landing-warm__why h3 { color: var(--calm-ink) !important; }
 .landing-warm .landing-warm__why-card { background: var(--calm-card) !important; border: 1px solid var(--calm-line) !important; box-shadow: none !important; }
@@ -81,7 +81,7 @@ h1 em, h2 em, .landing-warm__hero-focus { font-style: normal !important; color: 
 @media (max-width: 640px) {
   .navbar.navbar--guest .navbar__center { display: flex; justify-content: space-between !important; gap: 0 !important; overflow: visible !important; }
   .navbar.navbar--guest .navbar__center a { font-size: 10.8px !important; white-space: nowrap; color: #7b7069 !important; padding-left: 0 !important; padding-right: 0 !important; }
-  .navbar.navbar--guest .navbar__trial-link, .navbar .nav-account-button { min-height: 34px; padding: 7px 15px !important; font-size: 13px !important; }
+  .navbar.navbar--guest .navbar__trial-link, .navbar .navbar__account-link { min-height: 34px; padding: 7px 15px !important; font-size: 13px !important; }
 }
 
 @media (max-width: 760px) {

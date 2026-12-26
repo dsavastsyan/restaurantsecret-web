@@ -18,7 +18,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
     isSubscriptionStatusLoaded: state.isStatusLoaded,
   }));
   const isReturningUser = readIsReturningUser();
-  // Вошёл, подписки нет: на телефоне вместо двух кнопок одна «Личный кабинет»
+  // Вошёл, подписки нет: на широком экране рядом с кабинетом ещё «Попробовать бесплатно»
   const noSubscription = isSubscriptionStatusLoaded && !showAccountAction;
   const location = useLocation();
   const navigate = useNavigate();
@@ -112,12 +112,7 @@ export default function NavBar({ forceGuest = false }: { forceGuest?: boolean })
             ) : (
               <div className="navbar__guest-actions">
                 {/* Вход в кабинет есть всегда: и без подписки, и с истёкшей */}
-                <AccountButton className={noSubscription ? "rs-hide-mobile" : undefined} />
-                {noSubscription && (
-                  <Link to="/account" className="navbar__trial-link rs-show-mobile">
-                    Личный кабинет
-                  </Link>
-                )}
+                <AccountButton />
                 {noSubscription && (
                   <Link
                     to={subscriptionCheckoutLink.to}
