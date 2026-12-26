@@ -25,15 +25,15 @@ test.describe('Главная', () => {
     await expect(page.locator('.search-input__dropdown')).toContainText('Mouflon')
   })
 
-  test('Enter ведёт в каталог с результатами', async ({ page }) => {
+  test('Enter ведёт в поиск с результатами', async ({ page }) => {
     await open(page, '/')
     await dismissHints(page)
     await homeSearch(page).fill('суши')
     await homeSearch(page).press('Enter')
-    await expect(page).toHaveURL(/\/catalog/)
+    await expect(page).toHaveURL(/\/search/)
     await seePage(page)
     skipIfCaptcha(log)
-    await expect(page.locator('.catalog-card').first()).toBeAttached()
+    await expect(page.locator('.search-results li').first()).toBeAttached()
   })
 
   test('поиск с главной ведёт к результатам', async ({ page }) => {

@@ -36,6 +36,7 @@ import {
   filterCatalogRestaurants,
   getCatalogCuisineFilterValues,
   normalizeCatalogCuisine,
+  pickSearchedItems,
 } from '@/lib/catalogFilters'
 import {
   getCatalogNutritionQueryParams,
@@ -629,14 +630,11 @@ export default function Catalog() {
   // compatibility with older response shapes predictable.
   const catalogItemsBeforeLocation = useMemo(() => {
     const sourceItems = debouncedQuery ? searchItems : filterableItems
+    // По названию тут не фильтруем и не пересортировываем: это уже сделал /search.
     const filtered = filterCatalogRestaurants(sourceItems, {
-      query: debouncedQuery,
       cuisines: selectedCuisines,
       venueType: selectedVenueTypes,
       metro: metroFilterForCatalog,
-      sortByRelevance: sort === DEFAULT_CATALOG_SORT,
-      matchesQuery: matchesSearchQuery,
-      getQueryScore: getSearchQueryScore,
     })
     const nutritionFiltered = hasNutritionFilter
       ? filtered.filter((restaurant) => matchesCatalogNutritionCriteria(restaurant, nutritionCriteria))
@@ -651,17 +649,16 @@ export default function Catalog() {
   const mapItemsBeforeLocation = useMemo(() => {
     const enriched = enrichCatalogMapItems(mapSourceItems, allItemsWithNutrition)
 
-    const filtered = filterCatalogRestaurants(enriched, {
-      query: debouncedQuery,
+    const searched = debouncedQuery ? pickSearchedItems(enriched, searchItems) : enriched
+    const filtered = filterCatalogRestaurants(searched, {
       cuisines: selectedCuisines,
       metro: metroFilterForCatalog,
       venueType: selectedVenueTypes,
-      matchesQuery: matchesSearchQuery,
     })
     return hasNutritionFilter
       ? filtered.filter((restaurant) => matchesCatalogNutritionCriteria(restaurant, nutritionCriteria))
       : filtered
-  }, [allItemsWithNutrition, debouncedQuery, hasNutritionFilter, mapSourceItems, metroFilterForCatalog, nutritionCriteria, selectedCuisines, selectedVenueTypes])
+  }, [allItemsWithNutrition, debouncedQuery, hasNutritionFilter, mapSourceItems, metroFilterForCatalog, nutritionCriteria, searchItems, selectedCuisines, selectedVenueTypes])
 
   const mapItems = useMemo(() => (
     isRadiusFilterActive

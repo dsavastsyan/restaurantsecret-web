@@ -7,7 +7,8 @@ import { toast } from '@/lib/toast'
 import { useAuth } from '@/store/auth'
 import { useDishCardStore } from '@/store/dishCard'
 import { api } from '@/api/client'
-import { getRussianPluralWord, getSearchQueryScore } from '@/lib/text'
+import { getRussianPluralWord } from '@/lib/text'
+import { cityLabel, REGION_PREFIX } from '@/lib/cityTree'
 import { saveCatalogCity } from '@/lib/cityPreference'
 import { analytics } from '@/services/analytics'
 import ServiceUnavailable from '@/components/ServiceUnavailable.jsx'
@@ -16,7 +17,8 @@ import { isServiceUnavailableError } from '@/lib/serviceUnavailable.js'
 const DEFAULT_TYPE = 'dish'
 const emptyResults = { restaurants: [], dishes: [], otherCities: [] }
 const CITY_LOCATIVE = { 'Москва': 'Москве', 'Санкт-Петербург': 'Санкт-Петербурге', 'Ижевск': 'Ижевске' }
-const cityLocative = (city) => CITY_LOCATIVE[city] || `городе ${city}`
+const cityLocative = (city) => CITY_LOCATIVE[city]
+  || (city.startsWith(REGION_PREFIX) ? `регионе «${cityLabel(city)}»` : `городе ${city}`)
 
 const normalizeType = (value) => (value === 'restaurant' ? 'restaurant' : 'dish')
 
@@ -87,13 +89,10 @@ export default function Search() {
     searchFull(query, selectedCity)
       .then((data) => {
         if (cancelled) return
+        // Порядок задаёт сервер: пересортировка на клиенте ломала его ранжирование.
         const nextResults = {
-          restaurants: [...(data?.restaurants ?? [])].sort((left, right) =>
-            getSearchQueryScore(right.name, query) - getSearchQueryScore(left.name, query)
-          ),
-          dishes: [...(data?.dishes ?? [])].sort((left, right) =>
-            getSearchQueryScore(right.dishName, query) - getSearchQueryScore(left.dishName, query)
-          ),
+          restaurants: data?.restaurants ?? [],
+          dishes: data?.dishes ?? [],
           otherCities: data?.otherCities ?? [],
         }
         setResults(nextResults)
@@ -182,7 +181,7 @@ export default function Search() {
         selected_city: selectedCity,
       })
       navigate(chainSlug
-        ? `/restaurants/${chainSlug}/`
+        ? `/restaurants/${chainSlug}/?city=${encodeURIComponent(selectedCity)}`
         : `/restaurants/${slug}/menu/?city=${encodeURIComponent(selectedCity)}`)
     }
   }, [ensureAccess, navigate, restaurants, selectedCity])
@@ -256,6 +255,7 @@ export default function Search() {
       <div className="search-page__city-context">
         <label className="search-page__city-label" htmlFor="search-city">Ищем рестораны и блюда в</label>
         <select id="search-city" className="search-page__city-select" value={selectedCity} onChange={(event) => changeCity(event.target.value)}>
+          {selectedCity.startsWith(REGION_PREFIX) && <option value={selectedCity}>{cityLabel(selectedCity)}</option>}
           {(cities.length ? cities : [{ id: 'Москва', name: 'Москва' }]).map((city) => (
             <option key={city.id} value={city.id}>{city.name}</option>
           ))}
@@ -336,7 +336,7 @@ export default function Search() {
                       <span className="search-card__content">
                         <span className="search-card__title">{restaurant.name}</span>
                         <span className="search-card__subtitle">
-                          {[restaurant.cuisine, restaurant.branchesCount > 1 ? `${restaurant.branchesCount} ${getRussianPluralWord(restaurant.branchesCount, 'ресторан', 'ресторана', 'ресторанов')} в ${cityLocative(selectedCity)}` : selectedCity].filter(Boolean).join(' · ')}
+                          {[restaurant.cuisine, restaurant.branchesCount > 1 ? `${restaurant.branchesCount} ${getRussianPluralWord(restaurant.branchesCount, 'ресторан', 'ресторана', 'ресторанов')} в ${cityLocative(selectedCity)}` : cityLabel(selectedCity)].filter(Boolean).join(' · ')}
                         </span>
                         <span className="search-card__meta">{restaurant.chainSlug ? 'Все рестораны сети' : 'Открыть меню'}</span>
                       </span>
@@ -368,7 +368,7 @@ export default function Search() {
             <section className="search-results-section">
               <header className="search-results-header">
                 <h2 className="search-results-header__title">Блюда</h2>
-                <span className="search-results-header__count">Доступно в {dishRestaurantCount} {getRussianPluralWord(dishRestaurantCount, 'ресторане', 'ресторанах', 'ресторанах')} {selectedCity === 'Москва' ? 'Москвы' : selectedCity}</span>
+                <span className="search-results-header__count">Доступно в {dishRestaurantCount} {getRussianPluralWord(dishRestaurantCount, 'ресторане', 'ресторанах', 'ресторанах')} {selectedCity === 'Москва' ? 'Москвы' : cityLabel(selectedCity)}</span>
               </header>
               <ul className="search-results">
                 {visibleDishes.map((dish) => (
