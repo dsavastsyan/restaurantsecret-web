@@ -195,10 +195,10 @@ test.describe('Меню ресторана', () => {
     await expect.poll(() => dishesLocked(page).count()).toBeGreaterThan(0)
   })
 
-  test('кнопка у закрытого блюда открывает окно с ценами', async ({ page }) => {
+  test('кнопка у закрытого блюда открывает окно входа', async ({ page }) => {
     await dishesLocked(page).first().click()
-    await expect(page.locator('body')).toContainText('299 ₽')
-    await expect(page.locator('body')).toContainText('1 490 ₽')
+    // Гость сначала оставляет почту, цены показываются после кода из письма.
+    await expect(page.getByRole('textbox', { name: 'Ваша почта' })).toBeVisible()
   })
 
   test('перезагрузка страницы меню не даёт пустой экран', async ({ page }) => {
