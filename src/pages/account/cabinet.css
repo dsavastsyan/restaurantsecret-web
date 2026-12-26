@@ -125,8 +125,9 @@ html[data-rs-theme="night"] .cab .cab-window.account { background: #1f1a18; }
 
 /* Экраны подписки, истории и карт в одном стиле (26.12): без антиквы и старых рамок */
 .cab .cab-window.account .account-panel-v2, .cab .cab-window.account .account-panel { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.cab .cab-window .account-panel-v2__header, .cab .cab-window .account-panel__header { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; text-align: left; }
-.cab .cab-window .account-panel-v2__title, .cab .cab-window .account-panel__title { margin: 0; font-family: "Golos Text", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; color: #2e2621; }
+.cab .cab-window .account-panel-v2__header, .cab .cab-window .account-panel__header { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start !important; gap: 6px; margin: 0; padding: 0; text-align: left; }
+/* !important: в общих стилях заголовок кабинета на телефоне скрыт и набран антиквой */
+.cab .cab-window .account-panel-v2__title, .cab .cab-window .account-panel__title { position: static !important; width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important; clip: auto !important; clip-path: none !important; white-space: normal !important; font-family: "Golos Text", sans-serif !important; font-size: 24px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -0.01em !important; color: #2e2621 !important; }
 .cab .cab-window .account-panel-v2__subtitle { margin: 0; font-size: 14px; color: #7b7069; }
 .cab .cab-window .account-subscription-v2, .cab .cab-window .account-subscription-v2__card, .cab .cab-window .account-subscription-v2__mobile-surface { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .cab .cab-window .account-subscription-v2__card::before, .cab .cab-window .account-subscription-v2__card::after { content: none; }

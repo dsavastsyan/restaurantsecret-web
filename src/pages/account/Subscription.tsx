@@ -1158,7 +1158,7 @@ export default function AccountSubscription() {
     const store = STORE_SUBSCRIPTIONS[storeSource as keyof typeof STORE_SUBSCRIPTIONS];
     const storeExpires = formatDate(statusData?.entitlement?.expires_at);
     return (
-      <section className="account-panel-v2 account-subscription-panel is-active-subscription" aria-labelledby="account-subscription-heading">
+      <section className="account-panel-v2" aria-labelledby="account-subscription-heading">
         <header className="account-panel-v2__header">
           <h2 id="account-subscription-heading" className="account-panel-v2__title">
             Моя подписка
@@ -1196,7 +1196,7 @@ export default function AccountSubscription() {
   }
 
   return (
-    <section className={`account-panel-v2 account-subscription-panel${isActive ? " is-active-subscription" : ""}${showAnnualOffer ? " is-annual-upgrade" : ""}`} aria-labelledby="account-subscription-heading">
+    <section className="account-panel-v2" aria-labelledby="account-subscription-heading">
       <header className="account-panel-v2__header">
         <h2 id="account-subscription-heading" className="account-panel-v2__title">
           {pageTitle}
