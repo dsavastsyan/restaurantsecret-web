@@ -1915,11 +1915,10 @@
 }
 
 /* ---------- Телефон: карта и список поверх неё, строками, как в приложении (26.12) ---------- */
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .catalog-page--map .catalog-content { display: block; }
-  .catalog-page--map .catalog-map-column { position: relative; height: 56vh; min-height: 340px; overflow: hidden; }
+  .catalog-page--map .catalog-map-column { position: relative; overflow: hidden; }
   .catalog-page--map .catalog-results { display: block; position: relative; z-index: 500; margin-top: -24px; padding-top: 6px; background: var(--calm-bg); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 24px -14px rgba(46, 38, 33, .3); }
-  .catalog-page--map .catalog-results::before { content: ''; display: block; width: 36px; height: 4px; margin: 4px auto 8px; border-radius: 2px; background: var(--calm-line); }
   .catalog-grid { display: block; }
   .catalog-grid > li.catalog-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 12px 0; margin: 0; background: transparent; border: 0; border-bottom: 1px solid var(--calm-line); border-radius: 0; box-shadow: none; overflow: visible; min-height: 0; }
   .catalog-row__main { grid-column: 1; display: block; border: 0; background: transparent; padding: 0; text-align: left; color: var(--calm-ink); cursor: pointer; font-family: 'Golos Text', system-ui, sans-serif; }
@@ -1931,13 +1930,38 @@
   .catalog-row__icon svg { width: 18px; height: 18px; }
   .catalog-row__icon > svg:not([fill]) { fill: none; stroke: currentColor; stroke-width: 1.7; }
 }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .catalog-grid > li.catalog-card.catalog-row { padding: 13px 0 !important; }
   .catalog-row .metro-stations__toggle { display: none; }
   .catalog-page--map .catalog-sort-control select, .catalog-page--list .catalog-sort-control select { min-height: 36px; font-size: 13px; background-color: var(--calm-card); border: 1px solid var(--calm-line); border-radius: 999px; }
 }
-@media (max-width: 640px) { .catalog-page--map .catalog-results { padding-left: 14px; padding-right: 14px; } }
-@media (max-width: 640px) {
+@media (max-width: 760px) { .catalog-page--map .catalog-results { padding-left: 14px; padding-right: 14px; } }
+@media (max-width: 760px) {
   .catalog-results__summary .catalog-sort-control { min-width: 0; max-width: 100%; }
   .catalog-results__summary .catalog-sort-control select { min-width: 0; max-width: 100%; }
+}
+/* Телефон: список открыт крупно, карта сверху узкой полосой; список сворачивается */
+@media (max-width: 760px) {
+  .catalog-page--map .catalog-heading { padding-top: 8px; padding-bottom: 6px; }
+  .catalog-page--map .catalog-heading__title { font-size: 20px; line-height: 1.2; margin: 0; }
+  .catalog-page--map .catalog-heading__lead, .catalog-page--map .catalog-collection-link { display: none; }
+  .catalog-page--map .catalog-map-column { height: 18svh; min-height: 112px; max-height: 220px; transition: height .3s ease, max-height .3s ease; }
+  .catalog-page--map.is-map-expanded .catalog-map-column { height: calc(100svh - 270px); min-height: 360px; max-height: none; }
+  .catalog-page--map .catalog-map-column > *, .catalog-page--map .catalog-map-column .catalog-map { min-height: 0; height: 100%; }
+  .catalog-sheet-handle { display: block; width: 100%; border: 0; background: transparent; padding: 2px 0 8px; font: 600 12px 'Golos Text', system-ui, sans-serif; color: #7b7069; cursor: pointer; }
+  .catalog-sheet-handle::before { content: ''; display: block; width: 36px; height: 4px; margin: 4px auto 6px; border-radius: 2px; background: #cfc5bb; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .catalog-page--map .catalog-map-column { transition: none; } }
+/* Телефон: «Найдено» и сортировка в одну строку, чтобы выше были рестораны */
+@media (max-width: 760px) {
+  .catalog-page--map .catalog-results__summary { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--calm-line); }
+  .catalog-page--map .catalog-results__summary > span { font-size: 13px; white-space: nowrap; }
+  .catalog-page--map .catalog-results__summary > span strong { font-size: 16px; }
+  .catalog-page--map .catalog-sort-control > span { display: none; }
+  .catalog-page--map .catalog-sort-control { flex: 0 1 150px; width: auto; margin: 0; }
+}
+/* Телефон: окошки фильтров поверх списка, карта под списком */
+@media (max-width: 760px) {
+  .catalog-page--map .catalog-map-column { z-index: 0; isolation: isolate; }
+  .catalog-page--map .catalog-results { z-index: 1; }
 }

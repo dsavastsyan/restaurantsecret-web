@@ -80,11 +80,10 @@ test.describe('Каталог', () => {
     await dismissHints(page)
   })
 
-  // На телефоне каталог открывается картой; переключатель жмём, только если список ещё свёрнут.
+  // На телефоне список открыт сразу; если его свернули, разворачиваем.
   const showList = async (page) => {
-    const toggle = page.locator('.catalog-mobile-view-toggle')
-    if (!(await toggle.isVisible().catch(() => false))) return
-    if ((await toggle.innerText()).trim() === 'Список') await toggle.click()
+    const handle = page.getByRole('button', { name: 'Развернуть список' })
+    if (await handle.isVisible().catch(() => false)) await handle.click()
   }
 
   test('есть карточки ресторанов и их число в шапке', async ({ page }) => {

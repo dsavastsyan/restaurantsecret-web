@@ -208,15 +208,18 @@ export default function Catalog() {
   const compactFiltersRef = useRef(null)
   const nutritionMenuRequestsRef = useRef(new Set())
   // На телефоне список выглядит как в приложении: строками, без фотографий.
-  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches)
+  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches)
   useEffect(() => {
-    const query = window.matchMedia?.('(max-width: 640px)')
+    const query = window.matchMedia?.('(max-width: 760px)')
     if (!query) return undefined
     const update = () => setIsPhone(query.matches)
     query.addEventListener?.('change', update)
     return () => query.removeEventListener?.('change', update)
   }, [])
-  const viewMode = cityHasNoPoints || searchParams.get('view') === 'list' ? 'list' : 'map'
+  // На телефоне карта и список всегда вместе: список открыт, ?view=map его сворачивает.
+  const viewParam = searchParams.get('view')
+  const viewMode = cityHasNoPoints || (!isPhone && viewParam === 'list') ? 'list' : 'map'
+  const mapExpanded = isPhone && viewMode === 'map' && viewParam === 'map'
 
   useEffect(() => {
     const next = new URLSearchParams(window.location.search)
@@ -407,7 +410,10 @@ export default function Catalog() {
 
   const changeViewMode = useCallback((nextMode) => {
     const next = new URLSearchParams(window.location.search)
-    if (nextMode === 'list') next.set('view', 'list'); else next.delete('view')
+    if (nextMode === 'list' && !window.matchMedia?.('(max-width: 760px)').matches) next.set('view', 'list')
+    else if (nextMode === 'list') next.delete('view')
+    else if (nextMode === 'map' && window.matchMedia?.('(max-width: 760px)').matches) next.set('view', 'map')
+    else next.delete('view')
     setSearchParams(next, { replace: true })
     analytics.track('catalog_view_changed', { view: nextMode, selected_city: selectedCityId })
   }, [selectedCityId, setSearchParams])
@@ -1124,8 +1130,8 @@ export default function Catalog() {
     setOpenFilter(null)
     setAddressError('')
     setGeolocationError('')
-    if (viewMode !== 'map') changeViewMode('map')
-  }, [changeViewMode, viewMode])
+    if (viewMode !== 'map' || (isPhone && !mapExpanded)) changeViewMode('map')
+  }, [changeViewMode, isPhone, mapExpanded, viewMode])
 
   const handleMapLocationPick = useCallback((point) => {
     setNearbyPoint(point)
@@ -1145,7 +1151,7 @@ export default function Catalog() {
   }
 
   return (
-    <div className={`catalog-page catalog-page--${viewMode}`}>
+    <div className={`catalog-page catalog-page--${viewMode}${mapExpanded ? ' is-map-expanded' : ''}`}>
       <header className="catalog-heading">
         <div className="catalog-heading__row">
           <h1 className="catalog-heading__title">Куда пойдём <em>сегодня?</em></h1>
@@ -1521,7 +1527,15 @@ export default function Catalog() {
       </section>
 
       <div className="catalog-content">
-        <div className="catalog-map-column">
+        <div
+          className="catalog-map-column"
+          // Первое нажатие по узкой полосе только раскрывает карту.
+          onClickCapture={isPhone && viewMode === 'map' && !mapExpanded ? (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            changeViewMode('map')
+          } : undefined}
+        >
           <Suspense fallback={<div className="catalog-map-fallback">Загружаем карту…</div>}>
             <CatalogMap
               key={viewMode}
@@ -1549,6 +1563,16 @@ export default function Catalog() {
           </Suspense>
         </div>
         <section className={`catalog-results${catalogError && isServiceUnavailableError(catalogError) ? ' catalog-results--service-unavailable' : ''}`}>
+        {isPhone && viewMode === 'map' && (
+          <button
+            type="button"
+            className="catalog-sheet-handle"
+            aria-expanded={!mapExpanded}
+            onClick={() => changeViewMode(mapExpanded ? 'list' : 'map')}
+          >
+            {mapExpanded ? 'Развернуть список' : 'Свернуть список'}
+          </button>
+        )}
         {isInitialLoading && <div className="catalog-state">Загружаем рестораны…</div>}
         {!isInitialLoading && !catalogError && (
           <div className="catalog-results__summary" role="status" aria-live="polite">
@@ -1794,29 +1818,6 @@ export default function Catalog() {
         </section>
       </div>
 
-      {!cityHasNoPoints && (
-        <button
-          type="button"
-          className={`catalog-mobile-view-toggle${openFilter ? ' is-hidden' : ''}`}
-          onClick={() => changeViewMode(viewMode === 'map' ? 'list' : 'map')}
-          aria-label={viewMode === 'map' ? 'Показать список ресторанов' : 'Показать карту ресторанов'}
-        >
-          {viewMode === 'map' ? (
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M8 6h12M8 12h12M8 18h12" />
-              <circle cx="4" cy="6" r="1" />
-              <circle cx="4" cy="12" r="1" />
-              <circle cx="4" cy="18" r="1" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m3 6 5-2 8 3 5-2v13l-5 2-8-3-5 2V6Z" />
-              <path d="M8 4v13M16 7v13" />
-            </svg>
-          )}
-          {viewMode === 'map' ? 'Список' : 'Карта'}
-        </button>
-      )}
     </div>
   )
 }
