@@ -82,284 +82,59 @@
 
     <style>
       #rs-splash {
-        --rs-splash-bg: #F6F2EC;
-        --rs-splash-ink: #2e2621;
-        --rs-splash-green: #fe6258;
-        --rs-splash-orange: #fe6258;
-        --rs-splash-sand: #fe6258;
-        --rs-splash-logo: 120px;
-        --rs-splash-outer-ring: 152px;
-        --rs-splash-inner-ring: 170px;
-        --rs-splash-wordmark: 32px;
-        --rs-splash-subtitle: 12px;
-        --rs-splash-loader: 160px;
-        --rs-splash-gap: 32px;
         position: fixed;
         inset: 0;
         z-index: 9999;
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
-        background:
-          radial-gradient(ellipse 90% 60% at 8% 0%, rgba(254, 98, 88, 0.10) 0%, transparent 55%),
-          radial-gradient(ellipse 70% 55% at 92% 5%, rgba(254, 98, 88, 0.12) 0%, transparent 50%),
-          radial-gradient(ellipse 60% 40% at 50% 100%, rgba(254, 98, 88, 0.09) 0%, transparent 50%),
-          var(--rs-splash-bg);
-        color: var(--rs-splash-ink);
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        transition: opacity 0.5s ease, transform 0.5s ease;
+        background: #f6f2ec;
+        transition: opacity 0.3s ease;
       }
 
       #rs-splash.rs-splash--hide {
         opacity: 0;
-        transform: scale(1.04);
-        pointer-events: none;
-      }
-
-      .rs-splash__decor {
-        position: absolute;
-        inset: 0;
         pointer-events: none;
       }
 
       .rs-splash__content {
-        position: relative;
-        z-index: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: var(--rs-splash-gap);
       }
 
-      .rs-splash__logo-wrap {
-        position: relative;
-        display: grid;
-        width: calc(var(--rs-splash-inner-ring) + 20px);
-        height: calc(var(--rs-splash-inner-ring) + 20px);
-        place-items: center;
+      .rs-splash__pin {
+        width: 76px;
+        height: 76px;
+        transform-origin: 50% 95%;
+        animation: rsSplashHop 1.5s ease-in-out infinite;
       }
 
-      .rs-splash__logo {
-        position: relative;
-        z-index: 2;
-        display: block;
-        width: var(--rs-splash-logo);
-        height: var(--rs-splash-logo);
-        border-radius: 24%;
-        filter:
-          drop-shadow(0 12px 32px rgba(254, 98, 88, 0.3))
-          drop-shadow(0 4px 12px rgba(43, 29, 24, 0.15));
-      }
-
-      .rs-splash__ring {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        border-radius: 999px;
-        pointer-events: none;
-      }
-
-      .rs-splash__ring--outer {
-        width: var(--rs-splash-outer-ring);
-        height: var(--rs-splash-outer-ring);
-        border: 1.5px solid transparent;
-        border-top-color: var(--rs-splash-orange);
-        border-right-color: rgba(254, 98, 88, 0.25);
-        animation: rsSplashSpinCw 3s linear infinite;
-      }
-
-      .rs-splash__ring--outer::before {
-        content: "";
-        position: absolute;
-        top: -3px;
-        left: 50%;
-        width: 6px;
+      .rs-splash__shadow {
+        width: 40px;
         height: 6px;
-        border-radius: 999px;
-        background: var(--rs-splash-orange);
-        box-shadow: 0 0 6px rgba(254, 98, 88, 0.6);
-        transform: translateX(-50%);
+        margin: 2px 0 22px;
+        border-radius: 50%;
+        background: #2e2621;
+        opacity: 0.14;
+        animation: rsSplashShadow 1.5s ease-in-out infinite;
       }
 
-      .rs-splash__ring--inner {
-        width: var(--rs-splash-inner-ring);
-        height: var(--rs-splash-inner-ring);
-        border: 1px solid transparent;
-        border-bottom-color: rgba(254, 98, 88, 0.5);
-        border-left-color: rgba(254, 98, 88, 0.2);
-        animation: rsSplashSpinCcw 4.5s linear infinite;
+      .rs-splash__word { width: 138px; height: auto; }
+
+      @keyframes rsSplashHop {
+        0%, 100% { transform: translateY(0) scale(1.04, 0.96); }
+        12%, 88% { transform: translateY(-2px) scale(1); }
+        50% { transform: translateY(-14px); }
       }
 
-      .rs-splash__wordmark {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        text-align: center;
-      }
-
-      .rs-splash__word { width: calc(var(--rs-splash-wordmark) * 4.6); height: auto; }
-
-      .rs-splash__title {
-        margin: 0;
-        color: var(--rs-splash-ink);
-        font-family: "DM Serif Display", Georgia, serif;
-        font-size: var(--rs-splash-wordmark);
-        font-weight: 400;
-        letter-spacing: 0;
-        line-height: 1;
-        white-space: nowrap;
-      }
-
-      .rs-splash__title em {
-        color: var(--rs-splash-green);
-        font-style: italic;
-      }
-
-      .rs-splash__subtitle {
-        margin: 0;
-        color: rgba(43, 29, 24, 0.42);
-        font-size: var(--rs-splash-subtitle);
-        font-weight: 500;
-        letter-spacing: 2px;
-        line-height: 1.2;
-        text-transform: uppercase;
-        white-space: nowrap;
-      }
-
-      .rs-splash__loader {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .rs-splash__track {
-        position: relative;
-        width: var(--rs-splash-loader);
-        height: 3px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: rgba(254, 98, 88, 0.15);
-      }
-
-      .rs-splash__fill {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 60%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, var(--rs-splash-green), var(--rs-splash-orange));
-        animation: rsSplashLoadSlide 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-      }
-
-      .rs-splash__dots {
-        display: flex;
-        gap: 5px;
-      }
-
-      .rs-splash__dot {
-        width: 5px;
-        height: 5px;
-        border-radius: 999px;
-        background: var(--rs-splash-ink);
-        opacity: 0.3;
-        animation: rsSplashDotPop 1.4s ease-in-out infinite;
-      }
-
-      .rs-splash__dot:nth-child(2) {
-        animation-delay: 0.18s;
-      }
-
-      .rs-splash__dot:nth-child(3) {
-        animation-delay: 0.36s;
-      }
-
-      .rs-splash__float-a {
-        animation: rsSplashFloatA 7s ease-in-out infinite;
-      }
-
-      .rs-splash__float-b {
-        animation: rsSplashFloatB 9s ease-in-out infinite;
-      }
-
-      .rs-splash__float-c {
-        animation: rsSplashFloatC 8s ease-in-out infinite;
-      }
-
-      @keyframes rsSplashSpinCw {
-        from { transform: translate(-50%, -50%) rotate(0deg); }
-        to { transform: translate(-50%, -50%) rotate(360deg); }
-      }
-
-      @keyframes rsSplashSpinCcw {
-        from { transform: translate(-50%, -50%) rotate(0deg); }
-        to { transform: translate(-50%, -50%) rotate(-360deg); }
-      }
-
-      @keyframes rsSplashLoadSlide {
-        0% { left: -60%; width: 60%; }
-        50% { left: 60%; width: 60%; }
-        100% { left: 120%; width: 60%; }
-      }
-
-      @keyframes rsSplashDotPop {
-        0%, 80%, 100% { opacity: 0.2; transform: scale(0.85); }
-        40% { opacity: 0.65; transform: scale(1.2); }
-      }
-
-      @keyframes rsSplashFloatA {
-        0%, 100% { transform: translateY(0) rotate(0deg); }
-        50% { transform: translateY(-10px) rotate(2deg); }
-      }
-
-      @keyframes rsSplashFloatB {
-        0%, 100% { transform: translateY(0) rotate(0deg); }
-        50% { transform: translateY(8px) rotate(-2deg); }
-      }
-
-      @keyframes rsSplashFloatC {
-        0%, 100% { transform: translateY(0) rotate(0deg); }
-        50% { transform: translateY(-6px) rotate(1.5deg); }
-      }
-
-      @media (max-width: 640px) {
-        #rs-splash {
-          --rs-splash-logo: 96px;
-          --rs-splash-outer-ring: 128px;
-          --rs-splash-inner-ring: 146px;
-          --rs-splash-wordmark: 26px;
-          --rs-splash-subtitle: 10px;
-          --rs-splash-loader: 130px;
-          --rs-splash-gap: 22px;
-        }
-
-        .rs-splash__track {
-          height: 2.5px;
-        }
-
-        .rs-splash__dot {
-          width: 4px;
-          height: 4px;
-        }
+      @keyframes rsSplashShadow {
+        0%, 100% { transform: scale(1); opacity: 0.16; }
+        50% { transform: scale(0.6); opacity: 0.07; }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .rs-splash__ring,
-        .rs-splash__fill,
-        .rs-splash__dot,
-        .rs-splash__float-a,
-        .rs-splash__float-b,
-        .rs-splash__float-c {
-          animation: none;
-        }
-
-        .rs-splash__fill {
-          left: 20%;
-          width: 60%;
-        }
+        .rs-splash__pin, .rs-splash__shadow { animation: none; }
       }
     </style>
 
@@ -403,63 +178,11 @@
     <!-- No noscript pixel here: it can't be gated by stored consent (consent itself
          requires JS), and we'd rather under-count no-JS visitors than track without consent. -->
     <div id="rs-splash" role="status" aria-live="polite" aria-label="AnyEat загружается">
-      <svg class="rs-splash__decor" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse cx="600" cy="-80" rx="620" ry="500" fill="none" stroke="rgba(95,110,73,0.07)" stroke-width="2" />
-        <ellipse cx="600" cy="-80" rx="480" ry="380" fill="none" stroke="rgba(95,110,73,0.06)" stroke-width="1.5" />
-
-        <g class="rs-splash__float-b" opacity="0.82">
-          <line x1="78" y1="48" x2="82" y2="292" stroke="rgba(95,110,73,0.26)" stroke-width="2.5" stroke-linecap="round" />
-          <ellipse cx="104" cy="90" rx="22" ry="9" fill="rgba(95,110,73,0.12)" transform="rotate(25 104 90)" />
-          <ellipse cx="52" cy="122" rx="22" ry="9" fill="rgba(95,110,73,0.13)" transform="rotate(-25 52 122)" />
-          <ellipse cx="106" cy="154" rx="22" ry="9" fill="rgba(95,110,73,0.14)" transform="rotate(25 106 154)" />
-          <ellipse cx="50" cy="186" rx="22" ry="9" fill="rgba(95,110,73,0.15)" transform="rotate(-25 50 186)" />
-          <ellipse cx="106" cy="218" rx="22" ry="9" fill="rgba(95,110,73,0.16)" transform="rotate(25 106 218)" />
-        </g>
-
-        <g class="rs-splash__float-c" opacity="0.76">
-          <circle cx="1070" cy="150" r="92" fill="rgba(95,110,73,0.05)" />
-          <circle cx="1070" cy="150" r="70" fill="rgba(95,110,73,0.09)" />
-          <circle cx="1070" cy="150" r="36" fill="rgba(95,110,73,0.06)" />
-          <line x1="1070" y1="110" x2="1070" y2="190" stroke="rgba(95,110,73,0.16)" stroke-width="1.2" />
-          <line x1="1030" y1="150" x2="1110" y2="150" stroke="rgba(95,110,73,0.16)" stroke-width="1.2" />
-          <line x1="1042" y1="122" x2="1098" y2="178" stroke="rgba(95,110,73,0.14)" stroke-width="1.2" />
-          <line x1="1098" y1="122" x2="1042" y2="178" stroke="rgba(95,110,73,0.14)" stroke-width="1.2" />
-        </g>
-
-        <g class="rs-splash__float-a" opacity="0.65">
-          <line x1="55" y1="790" x2="60" y2="650" stroke="rgba(95,110,73,0.20)" stroke-width="2" stroke-linecap="round" />
-          <ellipse cx="74" cy="760" rx="16" ry="7" fill="rgba(95,110,73,0.12)" transform="rotate(22 74 760)" />
-          <ellipse cx="38" cy="730" rx="16" ry="7" fill="rgba(95,110,73,0.12)" transform="rotate(-22 38 730)" />
-          <ellipse cx="74" cy="700" rx="16" ry="7" fill="rgba(95,110,73,0.12)" transform="rotate(22 74 700)" />
-          <ellipse cx="38" cy="670" rx="16" ry="7" fill="rgba(95,110,73,0.12)" transform="rotate(-22 38 670)" />
-        </g>
-
-        <g class="rs-splash__float-b" opacity="0.62">
-          <line x1="1138" y1="790" x2="1144" y2="610" stroke="rgba(95,110,73,0.22)" stroke-width="2" stroke-linecap="round" />
-          <ellipse cx="1156" cy="754" rx="14" ry="6" fill="rgba(95,110,73,0.14)" transform="rotate(-35 1156 754)" />
-          <ellipse cx="1124" cy="724" rx="14" ry="6" fill="rgba(95,110,73,0.15)" transform="rotate(35 1124 724)" />
-          <ellipse cx="1156" cy="694" rx="14" ry="6" fill="rgba(95,110,73,0.16)" transform="rotate(-35 1156 694)" />
-          <ellipse cx="1124" cy="664" rx="14" ry="6" fill="rgba(95,110,73,0.17)" transform="rotate(35 1124 664)" />
-          <ellipse cx="1156" cy="634" rx="14" ry="6" fill="rgba(95,110,73,0.18)" transform="rotate(-35 1156 634)" />
-        </g>
-
-        <circle cx="14%" cy="52%" r="5" fill="rgba(95,110,73,0.20)" />
-        <circle cx="86%" cy="44%" r="4" fill="rgba(95,110,73,0.18)" />
-        <circle cx="30%" cy="88%" r="5" fill="rgba(95,110,73,0.20)" />
-        <circle cx="70%" cy="82%" r="4" fill="rgba(95,110,73,0.16)" />
-        <circle cx="50%" cy="10%" r="3.5" fill="rgba(95,110,73,0.16)" />
-        <circle cx="20%" cy="34%" r="3" fill="rgba(95,110,73,0.14)" />
-        <circle cx="80%" cy="32%" r="3.5" fill="rgba(95,110,73,0.16)" />
-      </svg>
       <div class="rs-splash__content">
-        <div class="rs-splash__logo-wrap">
-          <div class="rs-splash__ring rs-splash__ring--outer"></div>
-          <div class="rs-splash__ring rs-splash__ring--inner"></div>
-          <img class="rs-splash__logo" src="/assets/logo.png" width="120" height="120" alt="" />
-        </div>
-        <div class="rs-splash__wordmark">
-          <svg class="rs-splash__word" viewBox="0 0 312.292 108" role="img" aria-label="AnyEat">
-      <g id="Any" fill="#2A2438" transform="translate(2.000 87.000) scale(0.092000 -0.092000)">
+        <svg class="rs-splash__pin" viewBox="0 0 1032 1020" aria-hidden="true"><path fill="#FE6258" d="M496.214 39.9022C545.857 37.0417 602.34 48.2747 648.337 66.3726C727.16 97.5175 793.91 153.128 838.775 225.028C880.524 291.063 901.621 375.207 897.805 452.934C888.614 640.178 751.538 799.535 621.356 920.967C602.737 938.574 583.482 955.498 563.63 971.703C559.66 974.991 549.702 985.419 544.912 984.277C544.428 981.589 544.881 971.277 544.864 967.725L544.68 923.021C544.346 865.612 544.372 808.202 544.759 750.794L544.67 694.797C544.649 682.155 544.422 672.458 545.384 659.884C547.974 626.03 571.24 622.012 593.892 603.328C614.026 586.084 630.314 561.735 637.917 536.351C645.573 510.789 644.129 485.41 643.848 459.323C643.384 424.237 642.557 389.156 641.367 354.087C640.808 337.938 640.58 321.778 640.685 305.62C640.702 292.644 641.07 279.838 639.917 267.026C638.348 247.123 613.579 236.653 598.482 250.199C591.674 256.308 591.027 263.009 591.088 271.615C591.215 280.984 591.245 290.262 590.939 299.63C589.245 351.361 589.16 403.156 588.032 454.9C587.708 469.713 570.735 481.899 556.593 480.246C545.551 478.866 536.158 471.537 532.133 461.163C528.675 451.992 530.042 425.167 529.916 413.517L527.912 315.919L527.178 279.792C527.032 273.379 527.081 266.335 526.289 259.988C525.99 257.596 523.888 255.131 522.396 253.155C517.005 247.912 511.967 243.316 503.817 244.229C497.113 244.98 486.794 249.403 484.763 256.418C481.976 266.044 483.647 277.519 482.694 287.568C481.041 330.953 480.822 374.757 479.482 418.054C479.21 425.581 479.08 433.113 479.092 440.645C479.172 452.146 481.034 459.117 473.084 468.705C462.113 481.567 447.278 484.595 433.843 472.889C421.321 461.978 423.411 452.893 423.41 437.766L423.392 407.953C423.35 381.971 422.17 356.43 422.075 330.627L421.787 291.769C421.747 282.809 421.877 273.909 421.27 265.027C420.318 251.086 408.299 242.869 394.821 244.737C382.339 246.468 375.638 255.678 374.728 267.629C373.822 279.524 374.483 291.316 373.845 303.203C371.441 349.521 369.927 395.882 369.303 442.259C369.044 455.78 368.943 469.304 369.001 482.827C368.953 502.775 368.476 512.355 374.207 531.854C381.936 560.538 398.718 587.265 421.759 606.249C438.381 619.944 463.212 627.655 466.519 652.623C467.966 663.547 467.535 674.799 467.539 685.849L467.563 733.949L467.466 913.314C467.632 934.013 466.813 954.625 468.268 975.303C468.358 976.579 468.11 977.743 467.34 978.767C461.397 979.269 441.57 960.702 435.859 955.915C356.67 889.531 283.961 814.782 225.089 729.582C201.652 695.665 178.909 657.862 162.402 620.091C144.191 579.306 131.939 536.116 126.022 491.845C99.8251 299.611 211.243 114.655 399.528 56.6762C430.786 47.0505 463.411 40.9883 496.214 39.9022Z"/></svg>
+        <div class="rs-splash__shadow" aria-hidden="true"></div>
+        <svg class="rs-splash__word" viewBox="0 0 312.292 108" role="img" aria-label="AnyEat">
+      <g id="Any" fill="#2e2621" transform="translate(2.000 87.000) scale(0.092000 -0.092000)">
       <path transform="translate(0.000 0)" d="M300 708H409L714 0H570L504 162H197L133 0H-8ZM460 270 351 558 240 270Z"/>
       <path transform="translate(716.000 0)" d="M72 480H186V403H188Q204 439 243.5 466.5Q283 494 337 494Q384 494 417.5 477.5Q451 461 472.5 434.0Q494 407 504.0 372.0Q514 337 514 300V0H394V266Q394 287 391.0 310.0Q388 333 378.0 351.5Q368 370 350.5 382.0Q333 394 304 394Q275 394 254.0 382.5Q233 371 219.5 353.0Q206 335 199.0 311.5Q192 288 192 264V0H72Z"/>
       <path transform="translate(1308.000 0)" d="M0 480H133L267 131H269L388 480H513L286 -103Q273 -136 258.0 -161.5Q243 -187 222.0 -204.5Q201 -222 172.5 -231.0Q144 -240 104 -240Q89 -240 73.5 -238.5Q58 -237 42 -233L52 -129Q64 -133 75.5 -134.5Q87 -136 97 -136Q116 -136 129.0 -131.5Q142 -127 151.0 -117.5Q160 -108 167.0 -94.0Q174 -80 182 -61L206 0Z"/>
@@ -470,18 +193,6 @@
       <path transform="translate(3011.000 0)" d="M3 384V480H87V619H205V480H325V384H205V161Q205 129 216.5 108.0Q228 87 268 87Q280 87 294.0 89.5Q308 92 319 97L323 3Q307 -3 285.0 -6.5Q263 -10 243 -10Q195 -10 165.0 3.5Q135 17 117.5 40.5Q100 64 93.5 94.5Q87 125 87 160V384Z"/>
       </g>
       </svg>
-          <p class="rs-splash__subtitle">Меню ресторанов с КБЖУ</p>
-        </div>
-        <div class="rs-splash__loader" aria-hidden="true">
-          <div class="rs-splash__track">
-            <div class="rs-splash__fill"></div>
-          </div>
-          <div class="rs-splash__dots">
-            <span class="rs-splash__dot"></span>
-            <span class="rs-splash__dot"></span>
-            <span class="rs-splash__dot"></span>
-          </div>
-        </div>
       </div>
     </div>
     <div id="root"></div>

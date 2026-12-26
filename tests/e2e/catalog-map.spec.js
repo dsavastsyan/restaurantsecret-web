@@ -120,7 +120,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('opens on the map, shows a restaurant card and persists mobile list view in the URL', async ({ page }) => {
+test('opens on the map, shows a restaurant card and keeps the mobile list open and persists the collapsed state in the URL', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const mapRuntimeErrors = []
   page.on('console', (message) => {
@@ -143,6 +143,8 @@ test('opens on the map, shows a restaurant card and persists mobile list view in
   await expect(page.locator('.catalog-map-panel .rs-metro-marker')).toHaveCount(3, { timeout: 15_000 })
   await expect(page.locator('.catalog-map-pin-wrapper')).toHaveCount(1)
 
+  await page.getByRole('button', { name: 'Свернуть список' }).click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('map')
   await page.locator('.catalog-map-pin-wrapper').click()
   const mapCard = page.locator('.catalog-map-card')
   await expect(mapCard.getByRole('heading', { name: restaurant.name })).toBeVisible()
@@ -156,13 +158,13 @@ test('opens on the map, shows a restaurant card and persists mobile list view in
     'https://www.instagram.com/coffee-test/',
   )
 
-  await page.getByRole('button', { name: 'Показать список ресторанов' }).click()
-  await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('list')
+  await page.getByRole('button', { name: 'Развернуть список' }).click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe(null)
   await expect(page.locator('.catalog-card')).toHaveCount(1)
   await expect(page.locator('.catalog-card__metro')).toHaveCount(0)
 
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Показать карту ресторанов' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Свернуть список' })).toBeVisible()
   await expect(page.locator('.catalog-grid')).toBeVisible()
 })
 
