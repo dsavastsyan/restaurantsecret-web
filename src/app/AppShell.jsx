@@ -351,7 +351,7 @@ export default function AppShell() {
       {isAnyEatBannerEligible && <Suspense fallback={null}><PriceDeadlineStrip /></Suspense>}
       <Suspense fallback={null}><AnyEatLaunchModal /></Suspense>
       <Suspense fallback={null}>
-        {!isMarketingPage && !isImmersivePage && <NavBar forceGuest={isFeedbackPage} />}
+        {!isMarketingPage && !isAccountPage && <NavBar forceGuest={isFeedbackPage} />}
         {/* The landing hero search opens dish cards too — without the modal mounted
             there the click only flips the store and the card pops up later, over
             whatever page the user navigates to next. */}

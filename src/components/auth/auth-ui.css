@@ -241,6 +241,19 @@
   align-items: flex-end;
 }
 
+/* Под общей шапкой сайта: она 76px, на телефоне в две строки - 126px */
+.rsa-page--nav {
+  min-height: calc(100vh - 76px);
+  min-height: calc(100dvh - 76px);
+}
+
+@media (max-width: 768px) {
+  .rsa-page--nav {
+    min-height: calc(100vh - 126px);
+    min-height: calc(100dvh - 126px);
+  }
+}
+
 @media (min-width: 720px) {
   .rsa-page--enter {
     align-items: center;
