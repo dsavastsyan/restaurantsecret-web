@@ -619,10 +619,10 @@ function SearchScreenIcon() {
   return (
     <svg viewBox="0 0 200 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       {/* Строка поиска */}
-      <rect x="16" y="20" width="168" height="36" rx="10" fill="rgba(46, 38, 33,.12)" stroke="var(--warm-warm)" strokeWidth="1.5" />
+      <rect x="16" y="20" width="168" height="36" rx="10" fill="rgba(95,110,73,.12)" stroke="var(--warm-warm)" strokeWidth="1.5" />
       <circle cx="38" cy="38" r="8" stroke="var(--warm-warm)" strokeWidth="1.5" />
       <line x1="44" y1="44" x2="48" y2="48" stroke="var(--warm-warm)" strokeWidth="1.5" strokeLinecap="round" />
-      <rect x="56" y="32" width="80" height="10" rx="5" fill="rgba(46, 38, 33,.3)" />
+      <rect x="56" y="32" width="80" height="10" rx="5" fill="rgba(95,110,73,.3)" />
       {/* Популярное */}
       <text x="16" y="76" fill="rgba(251,243,225,.4)" fontSize="10" fontFamily="'Golos Text',sans-serif">Популярные рестораны</text>
       {/* Карточки */}
@@ -630,8 +630,8 @@ function SearchScreenIcon() {
         <g key={i}>
           <rect x="16" y={88 + i * 58} width="168" height="46" rx="10" fill="rgba(255,255,255,.06)" />
           <rect x="28" y={98 + i * 58} width="60" height="8" rx="4" fill="rgba(251,243,225,.5)" />
-          <rect x="28" y={112 + i * 58} width="40" height="6" rx="3" fill="rgba(46, 38, 33,.4)" />
-          <rect x="140" y={100 + i * 58} width="32" height="20" rx="6" fill="rgba(46, 38, 33,.2)" />
+          <rect x="28" y={112 + i * 58} width="40" height="6" rx="3" fill="rgba(95,110,73,.4)" />
+          <rect x="140" y={100 + i * 58} width="32" height="20" rx="6" fill="rgba(95,110,73,.2)" />
           <text x="148" y={114 + i * 58} fill="var(--warm-warm)" fontSize="9" fontFamily="'Golos Text',sans-serif" fontWeight="600">{['247', '512', '318', '680'][i]} кк</text>
         </g>
       ))}
@@ -647,20 +647,20 @@ function KbzhuScreenIcon() {
       <rect x="16" y="36" width="80" height="7" rx="3.5" fill="rgba(251,243,225,.3)" />
       {/* Пончик КБЖУ */}
       <circle cx="100" cy="120" r="52" stroke="rgba(255,255,255,.08)" strokeWidth="14" />
-      <circle cx="100" cy="120" r="52" stroke="#2e2621" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#5f6e49" strokeWidth="14"
         strokeDasharray="100 228" strokeDashoffset="0"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
-      <circle cx="100" cy="120" r="52" stroke="#2e2621" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#5f6e49" strokeWidth="14"
         strokeDasharray="70 228" strokeDashoffset="-100"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
-      <circle cx="100" cy="120" r="52" stroke="#2e2621" strokeWidth="14"
+      <circle cx="100" cy="120" r="52" stroke="#5f6e49" strokeWidth="14"
         strokeDasharray="58 228" strokeDashoffset="-170"
         transform="rotate(-90 100 120)" strokeLinecap="round" />
       <text x="100" y="115" textAnchor="middle" fill="rgba(251,243,225,.9)" fontSize="22" fontFamily="'Golos Text',sans-serif" fontWeight="700">412</text>
       <text x="100" y="130" textAnchor="middle" fill="rgba(251,243,225,.4)" fontSize="9" fontFamily="'Golos Text',sans-serif">ККАЛ</text>
       {/* Легенда */}
       <g transform="translate(16, 196)">
-        {[['Б','#2e2621','28г'], ['Ж','#2e2621','18г'], ['У','#2e2621','42г']].map(([l, c, v], i) => (
+        {[['Б','#5f6e49','28г'], ['Ж','#5f6e49','18г'], ['У','#5f6e49','42г']].map(([l, c, v], i) => (
           <g key={l} transform={`translate(${i * 58}, 0)`}>
             <circle cx="8" cy="8" r="5" fill={c} />
             <text x="16" y="12" fill="rgba(251,243,225,.7)" fontSize="11" fontFamily="'Golos Text',sans-serif">{l} {v}</text>
@@ -698,12 +698,12 @@ function FilterScreenIcon() {
       ].map(([name, rest, kcal, fit], i) => (
         <g key={name}>
           <rect x="16" y={80 + i * 74} width="168" height="62" rx="12"
-            fill={fit ? 'rgba(46, 38, 33,.12)' : 'rgba(255,255,255,.05)'}
-            stroke={fit ? 'rgba(46, 38, 33,.3)' : 'none'} strokeWidth="1" />
-          {fit && <text x="152" y={95 + i * 74} fill="#2e2621" fontSize="9" fontFamily="'Golos Text',sans-serif">✓ цель</text>}
+            fill={fit ? 'rgba(95,110,73,.12)' : 'rgba(255,255,255,.05)'}
+            stroke={fit ? 'rgba(95,110,73,.3)' : 'none'} strokeWidth="1" />
+          {fit && <text x="152" y={95 + i * 74} fill="#5f6e49" fontSize="9" fontFamily="'Golos Text',sans-serif">✓ цель</text>}
           <rect x="28" y={92 + i * 74} width="70" height="8" rx="4" fill="rgba(251,243,225,.55)" />
           <rect x="28" y={106 + i * 74} width="48" height="6" rx="3" fill="rgba(251,243,225,.25)" />
-          <rect x="28" y={120 + i * 74} width="34" height="14" rx="6" fill="rgba(46, 38, 33,.2)" />
+          <rect x="28" y={120 + i * 74} width="34" height="14" rx="6" fill="rgba(95,110,73,.2)" />
           <text x="45" y={131 + i * 74} textAnchor="middle" fill="var(--warm-warm)" fontSize="9" fontFamily="'Golos Text',sans-serif" fontWeight="600">{kcal}</text>
         </g>
       ))}
@@ -719,7 +719,7 @@ function VerdictIcon({ verdict }) {
   if (verdict === 'good') {
     return (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" fill="#2e2621" />
+        <circle cx="12" cy="12" r="10" fill="#5f6e49" />
         <path d="M7 12 L10.5 15.5 L17 8.5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     )
