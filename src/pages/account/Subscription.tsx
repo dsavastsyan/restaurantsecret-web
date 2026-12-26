@@ -1246,7 +1246,7 @@ export default function AccountSubscription() {
                   <ul className="cab-year__list">
                     {SUBSCRIPTION_BENEFITS.map((benefit) => <li key={benefit}>{benefit}</li>)}
                   </ul>
-                  <button className="rs-sub-btn rs-sub-btn--primary cab-year__cta" type="button" onClick={handleAnnualUpgrade} disabled={Boolean(paymentPlan)}>
+                  <button className="cab-year__cta" type="button" onClick={handleAnnualUpgrade} disabled={Boolean(paymentPlan)}>
                     {paymentPlan === "year" ? "Переходим..." : `Оформить год за ${formatRub(ANNUAL_PRICE_RUB)}`}
                   </button>
                   <p className="cab-year__hint">Автопродление можно отключить позже</p>
