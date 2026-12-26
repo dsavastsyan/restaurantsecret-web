@@ -115,7 +115,10 @@ export default function SubscriptionPlans({
         if (isFreeAccessNoCard) return "Активировать доступ";
         if (loading) return "Загрузка...";
         if (!selectedPlan) return "Выберите тариф";
-        if (showTrialPricing && !promoQuote) return trialFreeLabel(prices, "Бесплатный пробный период");
+        if (showTrialPricing && !promoQuote) {
+            // Глагол в подписи: «3 дня бесплатно» без него читается как заголовок, а не как кнопка
+            return prices?.trialDays ? `Попробовать ${trialFreeLabel(prices)}` : "Попробовать бесплатно";
+        }
 
         if (isFreeDaysTrial && selectedPlan) {
             const priceObj = selectedPlan === 'month' ? monthPrice : yearPrice;
