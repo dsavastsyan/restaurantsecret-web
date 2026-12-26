@@ -11,6 +11,7 @@ import {
   useSubscriptionStore,
 } from "@/store/subscription";
 import SubscriptionPlans from "@/components/subscription/SubscriptionPlans";
+import { SUBSCRIPTION_BENEFITS } from "@/components/subscription/benefits";
 import { analytics } from "@/services/analytics";
 import { showSubscriptionError, showSubscriptionPending, showSubscriptionSuccess, showTrialDeclined } from "@/lib/subscriptionFeedback";
 import { openTrialStarted } from "@/lib/trialStarted";
@@ -23,7 +24,7 @@ import {
   rememberSubscriptionReturnTo,
 } from "@/lib/subscriptionCta";
 
-import { LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
+import { FALLBACK_ANNUAL_PRICE_RUB as ANNUAL_PRICE_RUB, LEGACY_MONTHLY_PRICE_RUB, formatRub } from "@/lib/subscriptionPrices";
 import { STORE_STATUS_LABEL, STORE_SUBSCRIPTIONS, paymentConditions, retryOffer, storeSubscriptionSource, trialReturnOutcome, withRetryPrice } from "@/lib/subscribeFlow.js";
 import { useGiftSales } from "@/lib/gifts";
 
@@ -525,6 +526,9 @@ export default function AccountSubscription() {
       : "Мы попробуем списать оплату ещё раз. Вы можете отменить повторное списание ниже."
     : `Ваша подписка на ${planTitle} закончилась ${expiresLabel ?? ""}`.trim();
   const isAnnualPlan = currentPlanKey === "annual";
+  const yearSaving = Math.max(0, currentMonthlyPriceRub * 12 - ANNUAL_PRICE_RUB);
+  const yearSavingPct = Math.round((yearSaving / (currentMonthlyPriceRub * 12)) * 100);
+  const yearPerMonth = Math.round(ANNUAL_PRICE_RUB / 12);
   const canShowAnnualOffer = isActive && currentPlanKey === "monthly" && !statusData?.gift_term_months;
   // Подарок: ни тарифа с ценой, ни списаний, ни промодоступа.
   const isGift = Boolean(statusData?.gift_term_months);
@@ -1129,15 +1133,16 @@ export default function AccountSubscription() {
 
     return (
       <div className="rs-sub__actions">
+        {canOfferAnnual && (
+          <button className="rs-sub-btn rs-sub-btn--primary" type="button" onClick={handleOpenAnnualOffer} disabled={Boolean(paymentPlan)}>
+            Перейти на годовой тариф
+            {yearSavingPct > 0 && <span className="cab-discount">−{yearSavingPct}%</span>}
+          </button>
+        )}
         {!isCancellationScheduled && (
           <Link className="rs-sub-btn rs-sub-btn--ghost" to="/account/payment-methods">
             Сменить карту
           </Link>
-        )}
-        {canOfferAnnual && (
-          <button className="rs-sub-btn rs-sub-btn--ghost" type="button" onClick={handleOpenAnnualOffer} disabled={Boolean(paymentPlan)}>
-            Перейти на годовой тариф
-          </button>
         )}
         {isCancellationScheduled ? (
           <button className="rs-sub-btn rs-sub-btn--primary" type="button" onClick={handleResume} disabled={resuming}>
@@ -1150,7 +1155,7 @@ export default function AccountSubscription() {
         )}
       </div>
     );
-  }, [canceling, handleOpenAnnualOffer, handleOpenCancelReason, handleResume, isAnnualPlan, isCancellationScheduled, isNonRenewingPromoAccess, isTrialAutopay, paymentPlan, resuming, statusData?.can_cancel]);
+  }, [canceling, handleOpenAnnualOffer, handleOpenCancelReason, handleResume, isAnnualPlan, isCancellationScheduled, isNonRenewingPromoAccess, isTrialAutopay, paymentPlan, resuming, statusData?.can_cancel, yearSavingPct]);
 
   // Подписка куплена в App Store или Google Play: только статус и подсказка, без оплаты и управления.
   const storeSource = loading ? null : storeSubscriptionSource(statusData);
@@ -1219,32 +1224,38 @@ export default function AccountSubscription() {
       {!loading && (
         <div className="account-subscription-v2">
           {showAnnualOffer && (
-            <section className="rs-sub" aria-label="Переход на годовой тариф">
-              <div className="rs-sub__band">Самый выгодный</div>
-              <div className="rs-sub__head">
-                <h3 className="rs-sub__plan">Год</h3>
-                <p className="rs-sub__price"><b>1 490 ₽</b><em>/год</em></p>
-              </div>
-              <div className="rs-sub__next">
-                <div>
-                  <span className="rs-sub__label">Выходит в месяц</span>
-                  <strong className="rs-sub__date">124 ₽</strong>
+            <>
+              <section className="cab-year" aria-label="Переход на годовой тариф">
+                <div className="cab-year__band">
+                  <span>★ Самый выгодный</span>
+                  {yearSaving > 0 && <span className="cab-year__save">−{formatRub(yearSaving)} в год</span>}
                 </div>
-                <div className="rs-sub__meta">
-                  <span>Помесячно за год: {formatRub(currentMonthlyPriceRub * 12)}</span>
-                  <span>Экономия {formatRub(Math.max(0, currentMonthlyPriceRub * 12 - 1490))} в год</span>
+                <div className="cab-year__body">
+                  <div>
+                    <p className="cab-year__price"><b>{formatRub(yearPerMonth)}</b> в месяц</p>
+                    <p className="cab-year__total">
+                      {formatRub(ANNUAL_PRICE_RUB)} за год{yearSaving > 0 && <> вместо <s>{formatRub(currentMonthlyPriceRub * 12)}</s></>}
+                    </p>
+                  </div>
+                  {yearSaving > 0 && (
+                    <div className="cab-year__bars">
+                      <div><span>Помесячно</span><i><em /></i><span>{formatRub(currentMonthlyPriceRub * 12)}</span></div>
+                      <div className="is-year"><span>За год</span><i><em style={{ width: `${Math.round((ANNUAL_PRICE_RUB / (currentMonthlyPriceRub * 12)) * 100)}%` }} /></i><span>{formatRub(ANNUAL_PRICE_RUB)}</span></div>
+                    </div>
+                  )}
+                  <ul className="cab-year__list">
+                    {SUBSCRIPTION_BENEFITS.map((benefit) => <li key={benefit}>{benefit}</li>)}
+                  </ul>
+                  <button className="rs-sub-btn rs-sub-btn--primary cab-year__cta" type="button" onClick={handleAnnualUpgrade} disabled={Boolean(paymentPlan)}>
+                    {paymentPlan === "year" ? "Переходим..." : `Оформить год за ${formatRub(ANNUAL_PRICE_RUB)}`}
+                  </button>
+                  <p className="cab-year__hint">Автопродление можно отключить позже</p>
                 </div>
-              </div>
-              <p className="rs-sub__hint">Автопродление можно отключить позже</p>
-              <div className="rs-sub__actions">
-                <button className="rs-sub-btn rs-sub-btn--primary" type="button" onClick={handleAnnualUpgrade} disabled={Boolean(paymentPlan)}>
-                  {paymentPlan === "year" ? "Переходим..." : "Перейти на годовой за 1 490 ₽"}
-                </button>
-                <button className="rs-sub-btn rs-sub-btn--ghost" type="button" onClick={() => setAnnualOfferOpen(false)} disabled={Boolean(paymentPlan)}>
-                  Оставить месячный тариф
-                </button>
-              </div>
-            </section>
+              </section>
+              <button className="account-subscription-v2__btn-history" type="button" onClick={() => setAnnualOfferOpen(false)} disabled={Boolean(paymentPlan)}>
+                Оставить месячный тариф
+              </button>
+            </>
           )}
 
           {!showAnnualOffer && (
@@ -1255,7 +1266,7 @@ export default function AccountSubscription() {
                 {isActive ? (
                   <>
                     <section className="rs-sub" aria-label="Текущая подписка">
-                      <div className={`rs-sub__band${isCancellationScheduled ? " is-muted" : ""}`}>
+                      <div className={`rs-sub__band${isCancellationScheduled ? " is-muted" : " is-on"}`}>
                         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                           <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.7a1 1 0 0 0-1.4-1.4L9 10.2 7.7 8.9a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4Z" clipRule="evenodd" />
                         </svg>
@@ -1298,7 +1309,13 @@ export default function AccountSubscription() {
                   isPaymentRetryScheduled ? (
                     <>
                       <section className="rs-sub" aria-label="Платёж не прошёл">
-                        <div className="rs-sub__band is-warn">Платёж не прошёл</div>
+                        <div className="rs-sub__band is-warn">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 3 2 20h20L12 3z" />
+                            <path d="M12 10v4M12 17.2v.1" />
+                          </svg>
+                          Платёж не прошёл
+                        </div>
                         <h3 className="rs-sub__plan">{isCardUpdateRequired ? "Обновите данные карты" : "Не удалось продлить подписку"}</h3>
                         {isCardUpdateRequired ? (
                           <p className="rs-sub__hint">
