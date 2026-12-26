@@ -18,6 +18,7 @@ import { readIsReturningUser, useAuth } from '@/store/auth'
 import { useSubscriptionStore } from '@/store/subscription'
 import { analytics } from '@/services/analytics'
 import { useMeta } from '@/lib/useMeta'
+import { HOME_BLOCK_TEXT, HOME_BLOCK_TITLE, HOME_CHAIN_LINKS, HOME_CITY_LINKS, HOME_DESCRIPTION, HOME_TITLE } from '@/lib/homeSeo'
 import { getSubscriptionCheckoutLink } from '@/lib/subscriptionCta'
 import { api } from '@/api/client'
 import { persistCityPreference, saveCatalogCity } from '@/lib/cityPreference'
@@ -116,8 +117,8 @@ function formatDishesLabel(value) {
 export default function Landing() {
   const trialPrices = useSubscriptionPrices()
   useMeta({
-    title: 'Меню ресторанов с КБЖУ',
-    description: 'Меню ресторанов Москвы с удобными фильтрами по составу и КБЖУ блюд',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     canonical: 'https://restaurantsecret.ru/',
   })
 
@@ -775,6 +776,28 @@ export default function Landing() {
             </aside>
           </div>
         </section>
+
+        <details
+          className="landing-warm__kbju"
+          onToggle={(event) => {
+            if (event.currentTarget.open) analytics.track('home_kbju_block_open')
+          }}
+        >
+          <summary>
+            <h2>{HOME_BLOCK_TITLE}</h2>
+          </summary>
+          <p>{HOME_BLOCK_TEXT}</p>
+          {[['Сети', HOME_CHAIN_LINKS], ['Города', HOME_CITY_LINKS]].map(([groupTitle, links]) => (
+            <nav key={groupTitle} aria-label={groupTitle}>
+              <h3>{groupTitle}</h3>
+              {links.map((item) => (
+                <Link key={item.href} to={item.href} onClick={() => analytics.track('home_kbju_link_click', { href: item.href })}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          ))}
+        </details>
 
         {showTrialAction && (
           <section className="landing-warm__cta">
