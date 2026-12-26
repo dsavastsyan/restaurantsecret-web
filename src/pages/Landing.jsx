@@ -30,7 +30,7 @@ const FEATURED_RESTAURANTS_LIMIT = 12
 const FEATURED_RESTAURANTS_FETCH_LIMIT = 48
 const RestaurantMap = lazy(() => import('@/components/RestaurantMap'))
 
-const HINT_WORDS = ['бургер', 'боул с лососем', 'салат цезарь', 'стейк']
+const HINT_WORDS = ['бургер', 'Шоколадница', 'боул с лососем', 'IL Патио', 'салат цезарь', 'ABC coffee roasters', 'стейк', 'Bruno']
 const CITY_SLUGS = {
   'Москва': 'moskva',
   'Санкт-Петербург': 'sankt-peterburg',
