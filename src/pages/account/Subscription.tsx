@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { APP_SCREENS, appUrlForDevice } from "./appScreens";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ApiError, apiGet, apiPost, quotePromo, redeemPromo, isUnauthorizedError, PromoQuote, attachPaymentMethod, syncTrialPayment } from "@/lib/api";
+import { ApiError, apiGet, apiPost, redeemBonusCode, quotePromo, redeemPromo, isUnauthorizedError, PromoQuote, attachPaymentMethod, syncTrialPayment } from "@/lib/api";
 import { paymentAttribution } from "@/lib/paymentAttribution";
 import { useAuth } from "@/store/auth";
 import {
@@ -78,6 +78,8 @@ const PLAN_PRICE_BADGES: Record<string, string> = {
 };
 
 const INTRO_TRIAL_PROMO_CODE = "RS7FREE";
+// Личные коды вида ANY-XXXXXX-XXXXXX добавляют разборы еды, а не подписку.
+const BONUS_CODE_RE = /^ANY[-\s]?[A-Z0-9]{6}[-\s]?[A-Z0-9]{6}$/i;
 const PENDING_TRIAL_PAYMENT_KEY = "rs_pending_intro_trial_payment_id";
 const RESUME_AFTER_CARD_BIND_KEY = "rs_resume_after_card_bind";
 
@@ -165,6 +167,8 @@ function CancellationReasonIcon({ reason }: { reason: CancellationReason }) {
 
 const ERROR_LABELS: Record<string, string> = {
   invalid_code: "Промокод не найден",
+  code_used: "Этот промокод уже использован",
+  bonus_already_received: "Вы уже получили дополнительные разборы",
   not_found: "Промокод не найден",
   expired_code: "Срок действия промокода истёк",
   expired: "Срок действия промокода истёк",
@@ -244,6 +248,7 @@ export default function AccountSubscription() {
   const [paymentPlan, setPaymentPlan] = useState<UiPlan | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<UiPlan | null>('year');
   const [promoError, setPromoError] = useState<string | null>(null);
+  const [bonusMessage, setBonusMessage] = useState<string | null>(null);
 
 
   const [promoLoading, setPromoLoading] = useState(false);
@@ -768,8 +773,14 @@ export default function AccountSubscription() {
     setPromoLoading(true);
     setPromoError(null);
     setPromoQuote(null);
+    setBonusMessage(null);
 
     try {
+      if (BONUS_CODE_RE.test(trimmedCode)) {
+        const bonus = await redeemBonusCode(trimmedCode, accessToken);
+        setBonusMessage(`Добавили ${bonus.data.bonus} бесплатных разборов еды по фото и фразе. Откройте AnyEat с той же почтой`);
+        return;
+      }
       const res = await quotePromo(trimmedCode, accessToken);
       if (res?.valid) {
         setPromoQuote(res);
@@ -1408,6 +1419,7 @@ export default function AccountSubscription() {
                 loading={promoLoading || Boolean(paymentPlan)}
                 promoError={promoErrorLabel}
                 promoQuote={promoQuote}
+                bonusMessage={bonusMessage}
                 showTrialPricing
               />
             </div>
@@ -1425,6 +1437,7 @@ export default function AccountSubscription() {
                 loading={promoLoading || Boolean(paymentPlan)}
                 promoError={promoErrorLabel}
                 promoQuote={promoQuote}
+                bonusMessage={bonusMessage}
               />
             </div>
           )}
