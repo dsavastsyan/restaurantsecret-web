@@ -451,6 +451,11 @@ export async function redeemPromo(code: string, token: string, plan?: string) {
   return apiPost<PromoRedeemResponse>("/api/promo/redeem", { code, plan }, token);
 }
 
+// Личный код из Instagram на дополнительные бесплатные разборы еды в приложении.
+export async function redeemBonusCode(code: string, token: string) {
+  return apiPost<{ ok: boolean; data: { bonus: number; already: boolean } }>("/api/v1/phrase-bonus", { code }, token);
+}
+
 export async function attachPaymentMethod(token: string, data: { promo_code?: string; plan?: string; return_url?: string }) {
   return apiPost<{ confirmation_url: string; payment_id?: string }>("/api/payment-methods/attach", { ...data, attribution: paymentAttribution() }, token);
 }
