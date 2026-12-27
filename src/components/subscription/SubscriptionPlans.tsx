@@ -16,6 +16,7 @@ type SubscriptionPlansProps = {
     onResetPromo?: () => void;
     loading?: boolean;
     promoError?: string | null;
+    bonusMessage?: string | null;
     promoQuote?: PromoQuote | null;
     disabledPlan?: "month" | "year" | null;
     disabledPlanHint?: string | null;
@@ -32,6 +33,7 @@ export default function SubscriptionPlans({
     onResetPromo,
     loading = false,
     promoError,
+    bonusMessage,
     promoQuote,
     disabledPlan = null,
     disabledPlanHint,
@@ -195,7 +197,11 @@ export default function SubscriptionPlans({
 
             {isPromoOpen && (
                 <div className="rsPromoBody">
-                    {!promoQuote ? (
+                    {bonusMessage ? (
+                        <div className="rsPromoResult">
+                            <div className="rsPromoDesc">{bonusMessage}</div>
+                        </div>
+                    ) : !promoQuote ? (
                         <div className="rsPromoRow">
                             <input
                                 className="rsPromoInput"
