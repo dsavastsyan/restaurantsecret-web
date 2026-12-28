@@ -83,14 +83,14 @@ def render(source, destination, font, bold_font):
     def footer(canvas, document):
         canvas.setFont("Consent", 8)
         canvas.setFillColor(colors.HexColor("#58636F"))
-        canvas.drawString(18 * mm, 12 * mm, f"RestaurantSecret / AnyEat | {edition_date}")
+        canvas.drawString(18 * mm, 12 * mm, f"AnyEat | {edition_date}")
         canvas.drawRightString(192 * mm, 12 * mm, str(document.page))
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     document = SimpleDocTemplate(
         str(destination), pagesize=A4, rightMargin=18 * mm, leftMargin=18 * mm,
         topMargin=17 * mm, bottomMargin=20 * mm,
-        title=f"Согласие на обработку персональных данных RestaurantSecret и AnyEat - {edition_date}",
+        title=f"Согласие на обработку персональных данных AnyEat - {edition_date}",
         author="Савастьян Дарья", subject=f"Редакция от {edition_date}",
     )
     document.build(story, onFirstPage=footer, onLaterPages=footer)
