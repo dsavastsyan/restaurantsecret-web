@@ -1979,4 +1979,4 @@
 .catalog-city-about h3 { width: 100%; margin: 0; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
 .catalog-city-about p { max-width: 680px; margin: 0 0 14px; font-size: 15px; line-height: 1.55; }
 .catalog-city-about nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 18px; font-size: 15px; }
-.catalog-city-about a { text-decoration: underline; text-underline-offset: 3px; }
+.catalog-city-about a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(46, 38, 33, 0.3); }
