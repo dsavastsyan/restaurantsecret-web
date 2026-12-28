@@ -1965,3 +1965,18 @@
   .catalog-page--map .catalog-map-column { z-index: 0; isolation: isolate; }
   .catalog-page--map .catalog-results { z-index: 1; }
 }
+
+.catalog-city-about {
+  width: min(100% - 40px, 1100px);
+  margin: 24px auto;
+  border-block: 1px solid rgba(46, 38, 33, 0.14);
+}
+.catalog-city-about summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; cursor: pointer; list-style: none; }
+.catalog-city-about summary::-webkit-details-marker { display: none; }
+.catalog-city-about summary::after { content: '+'; font-size: 24px; }
+.catalog-city-about[open] summary::after { content: '−'; }
+.catalog-city-about h2 { margin: 0; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.catalog-city-about h3 { width: 100%; margin: 0; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
+.catalog-city-about p { max-width: 680px; margin: 0 0 14px; font-size: 15px; line-height: 1.55; }
+.catalog-city-about nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 18px; font-size: 15px; }
+.catalog-city-about a { text-decoration: underline; text-underline-offset: 3px; }

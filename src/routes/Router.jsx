@@ -14,6 +14,7 @@ const Landing = lazy(loadLanding)
 const QrMenuAccess = lazy(() => import('../pages/QrMenuAccess.jsx'))
 const Catalog = lazy(loadCatalog)
 const HighProteinMoscow = lazy(() => import('../pages/HighProteinMoscow.jsx'))
+const PpMoscow = lazy(() => import('../pages/PpMoscow.jsx'))
 const Menu = lazy(loadMenu)
 const ChainHub = lazy(loadChainHub)
 const Search = lazy(loadSearch)
@@ -145,6 +146,7 @@ function AppRoutes({ onReady }) {
           <Route path="catalog" element={<Catalog />} />
           <Route path="catalog/:city" element={<Catalog />} />
           <Route path="collections/high-protein-moscow" element={<HighProteinMoscow />} />
+          <Route path="collections/pp-restaurants-moscow" element={<PpMoscow />} />
           <Route path="restaurants" element={<Catalog />} />
           <Route path="search" element={<Search />} />
           <Route path="restaurants/:slug" element={<ChainHub />} />
