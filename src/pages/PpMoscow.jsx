@@ -1,12 +1,32 @@
 import React, { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useMeta } from '@/lib/useMeta'
-import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '@/lib/ppMoscow'
-import './high-protein-moscow.css'
+import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_LEAD, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '@/lib/ppMoscow'
+import './pp-moscow.css'
 
-const formatDate = (date) => new Intl.DateTimeFormat('ru-RU', {
-  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-}).format(new Date(`${date}T00:00:00Z`))
+const MACROS = [['proteins', 'Б', 4], ['fats', 'Ж', 9], ['carbs', 'У', 4]]
+
+function Dish({ dish }) {
+  const total = MACROS.reduce((sum, [key, , factor]) => sum + dish[key] * factor, 0) || 1
+  const protein = (dish.proteins * 4 * 100) / total
+  const fat = protein + (dish.fats * 9 * 100) / total
+
+  return (
+    <li className="pp-dish">
+      <span className="pp-dish__ring" style={{ '--p': `${protein}%`, '--f': `${fat}%` }}>
+        <span>{dish.kcal}</span>
+      </span>
+      <div>
+        <p className="pp-dish__name">{dish.name}</p>
+        <p className="pp-dish__macros">
+          {MACROS.map(([key, label]) => (
+            <span className={`pp-dish__macro pp-dish__macro--${key}`} key={key}>{label} {dish[key]} г</span>
+          ))}
+        </p>
+      </div>
+    </li>
+  )
+}
 
 export default function PpMoscow() {
   useMeta({
@@ -25,63 +45,34 @@ export default function PpMoscow() {
     return () => schema.remove()
   }, [])
 
-  const { restaurants, snapshotDate } = ppMoscow
-
   return (
-    <main className="protein-collection">
-      <nav className="protein-collection__breadcrumbs" aria-label="Хлебные крошки">
+    <main className="pp-moscow">
+      <nav className="pp-moscow__breadcrumbs" aria-label="Хлебные крошки">
         <Link to="/catalog/">Каталог</Link><span aria-hidden="true">/</span>
-        <Link to="/catalog/moskva/">Москва</Link><span aria-hidden="true">/</span>
-        <span aria-current="page">ПП-рестораны</span>
+        <Link to="/catalog/moskva/">Москва</Link>
       </nav>
 
-      <header className="protein-collection__hero">
-        <p className="protein-collection__eyebrow">Подборка по меню ресторанов</p>
-        <h1>{PP_MOSCOW_TITLE}</h1>
-        <p className="protein-collection__lead">
-          {restaurants.length} ресторанов Москвы, в меню которых есть не менее 15 блюд
-          на 150-500 ккал с белком от 20 г на порцию.
-        </p>
-        <p className="protein-collection__date">Срез базы: {formatDate(snapshotDate)}</p>
+      <header className="pp-moscow__hero">
+        <h1>ПП-рестораны Москвы</h1>
+        <p>{PP_MOSCOW_LEAD}</p>
       </header>
 
-      <section className="protein-collection__method" aria-labelledby="pp-method-title">
-        <h2 id="pp-method-title">Как отобрали рестораны</h2>
-        <p>
-          Учитывали только данные КБЖУ на порцию из меню, которые заведение само опубликовало
-          или прислало и которые мы сверили за последние 90 дней. Учитывали блюда, но не напитки.
-          Выше в списке рестораны с большей долей подходящих блюд в меню с такими данными.
-          Значения, где белок, жиры и углеводы не сходятся с калориями или весом порции, не учитывали,
-          а заведения, где таких значений много, в подборку не взяли. Фастфуд тоже не включали. Это отбор по калориям и белку, а не медицинская
-          рекомендация: перед заказом проверьте актуальное меню.
-        </p>
-      </section>
+      <ol className="pp-moscow__list">
+        {ppMoscow.restaurants.map((item) => (
+          <li className="pp-card" key={item.slug}>
+            <h2>{item.restaurant}</h2>
+            <p className="pp-card__note">{item.note}</p>
+            <ul className="pp-card__dishes">
+              {item.dishes.map((dish) => <Dish dish={dish} key={dish.name} />)}
+            </ul>
+            <Link className="pp-card__menu" to={`/restaurants/${item.slug}/menu/`}>
+              <span>Всё меню, подходящих блюд: {item.lean}</span><span aria-hidden="true">→</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
 
-      <section aria-labelledby="pp-list-title">
-        <h2 id="pp-list-title">Рестораны в подборке</h2>
-        <ol className="protein-collection__list">
-          {restaurants.map((item, index) => (
-            <li className="protein-collection__card" key={item.slug}>
-              <span className="protein-collection__number">{String(index + 1).padStart(2, '0')}</span>
-              <div>
-                <h3>{item.restaurant}</h3>
-                <p className="protein-collection__restaurant">
-                  Подходящих блюд: {item.lean} из {item.total}
-                </p>
-                <p className="protein-collection__checked">
-                  Например: {item.examples.join(' · ')}
-                </p>
-                <p className="protein-collection__checked">Меню сверено {formatDate(item.capturedAt)}</p>
-                <div className="protein-collection__links">
-                  <Link to={`/restaurants/${item.slug}/menu/`}>Открыть меню</Link>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <p className="protein-collection__byline">Автор: Редакция AnyEat</p>
+      <p className="pp-moscow__source">КБЖУ от самих ресторанов, обновлено в декабре 2026</p>
     </main>
   )
 }
