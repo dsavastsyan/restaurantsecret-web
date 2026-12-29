@@ -1,0 +1,77 @@
+.pp-moscow {
+  width: min(100% - 24px, 920px);
+  margin: 0 auto;
+  padding: 20px 0 56px;
+  color: #2c2521;
+  font-family: 'Golos Text', ui-sans-serif, system-ui, sans-serif;
+}
+
+.pp-moscow a { color: #2c2521; text-decoration: none; }
+.pp-moscow a:hover { color: #626e4e; }
+.pp-moscow__breadcrumbs { display: flex; gap: 8px; padding: 0 8px; font-size: 13px; }
+.pp-moscow .pp-moscow__breadcrumbs a,
+.pp-moscow__breadcrumbs span { color: #6f655d; }
+.pp-moscow__hero { max-width: 640px; padding: 24px 8px 22px; }
+.pp-moscow__hero h1 { margin: 0; font-family: inherit; font-size: clamp(30px, 5vw, 44px); font-weight: 700; line-height: 1.15; }
+.pp-moscow__hero p { margin: 14px 0 0; font-size: 17px; line-height: 1.55; }
+
+.pp-moscow__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.pp-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #e3ddd3;
+  border-radius: 18px;
+  background: #fbf9f5;
+}
+
+.pp-card h2 { margin: 0; font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1.25; }
+.pp-card__note { flex: 1; margin: 8px 0 6px; font-size: 15px; line-height: 1.5; }
+.pp-card__dishes { margin: 0; padding: 0; list-style: none; }
+.pp-dish { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 0; border-top: 1px solid #e3ddd3; }
+
+.pp-dish__ring {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: conic-gradient(#626e4e 0 var(--p), #c99a43 var(--p) var(--f), #9c6149 var(--f) 100%);
+}
+
+.pp-dish__ring span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fbf9f5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pp-dish__name { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.pp-dish__macros { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; color: #6f655d; font-size: 12px; }
+.pp-dish__macro::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #626e4e; }
+.pp-dish__macro--fats::before { background: #c99a43; }
+.pp-dish__macro--carbs::before { background: #9c6149; }
+
+.pp-moscow .pp-card__menu {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 2px;
+  border-top: 1px solid #e3ddd3;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pp-moscow__source { margin: 0; padding: 20px 8px 0; color: #6f655d; font-size: 12px; }
+
+@media (max-width: 700px) {
+  .pp-moscow__list { grid-template-columns: 1fr; }
+}

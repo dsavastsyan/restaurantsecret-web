@@ -2,7 +2,8 @@ import data from '../data/ppMoscow.js'
 
 export const PP_MOSCOW_PATH = '/collections/pp-restaurants-moscow/'
 export const PP_MOSCOW_TITLE = 'ПП-рестораны Москвы: где выбрать блюда до 500 ккал с белком от 20 г'
-export const PP_MOSCOW_DESCRIPTION = `${data.restaurants.length} ресторанов Москвы, в меню которых есть не менее 15 блюд на 150-500 ккал с белком от 20 г на порцию. Критерий отбора и дата проверки данных.`
+export const PP_MOSCOW_DESCRIPTION = `${data.restaurants.length} ресторанов Москвы с блюдами до 500 ккал и белком от 20 г: что заказать в каждом, калории и БЖУ из меню самих ресторанов.`
+export const PP_MOSCOW_LEAD = 'Обед вне дома не обязательно сводится к салату без заправки. В этих московских ресторанах можно сытно поесть, получить белок и уложиться в 500\u00a0ккал: от сырников и ухи до стейка из тунца и раков.'
 export const ppMoscow = data
 
 export function ppMoscowSchema(baseUrl = 'https://restaurantsecret.ru') {

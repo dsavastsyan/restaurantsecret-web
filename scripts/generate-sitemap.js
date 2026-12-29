@@ -16,7 +16,7 @@ import {
   highProteinMoscow,
   highProteinMoscowSchema,
 } from '../src/lib/highProteinMoscow.js'
-import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '../src/lib/ppMoscow.js'
+import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_LEAD, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '../src/lib/ppMoscow.js'
 import { MOSCOW_BLOCK_TEXT, MOSCOW_BLOCK_TITLE, MOSCOW_CHAIN_LINKS, MOSCOW_COLLECTION_LINKS } from '../src/lib/moscowCity.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 import { pingIndexNow } from './indexnow-ping.mjs'
@@ -530,14 +530,13 @@ function moscowAboutFallback() {
 }
 
 function ppMoscowFallback() {
-  const links = ppMoscow.restaurants.map((item) => `<li><a href="/restaurants/${escapeHtml(item.slug)}/menu/">${escapeHtml(item.restaurant)}</a>: подходящих блюд ${item.lean} из ${item.total}, например ${escapeHtml(item.examples.join(', '))}; меню сверено ${escapeHtml(item.capturedAt)}</li>`).join('')
+  const links = ppMoscow.restaurants.map((item) => `<li><h2><a href="/restaurants/${escapeHtml(item.slug)}/menu/">${escapeHtml(item.restaurant)}</a></h2><p>${escapeHtml(item.note)}</p><ul>${item.dishes.map((dish) => `<li>${escapeHtml(dish.name)}: ${dish.kcal} ккал, Б ${dish.proteins} г, Ж ${dish.fats} г, У ${dish.carbs} г</li>`).join('')}</ul></li>`).join('')
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:800px;margin:0 auto;padding:48px 20px;line-height:1.5">
     <nav><a href="/catalog/">Каталог</a> / <a href="/catalog/moskva/">Москва</a></nav>
-    <h1>${escapeHtml(PP_MOSCOW_TITLE)}</h1>
-    <p>${escapeHtml(PP_MOSCOW_DESCRIPTION)}</p>
-    <p>Только КБЖУ от самих заведений, на порцию. Срез базы: ${escapeHtml(ppMoscow.snapshotDate)}.</p>
+    <h1>ПП-рестораны Москвы</h1>
+    <p>${escapeHtml(PP_MOSCOW_LEAD)}</p>
     <ol>${links}</ol>
-    <p>Автор: Редакция AnyEat</p>
+    <p>КБЖУ от самих ресторанов, обновлено в декабре 2026</p>
   </main>`
 }
 
