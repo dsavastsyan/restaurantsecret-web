@@ -18,7 +18,7 @@ import {
 } from '../src/lib/highProteinMoscow.js'
 import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_LEAD, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '../src/lib/ppMoscow.js'
 import { MOSCOW_BLOCK_TEXT, MOSCOW_BLOCK_TITLE, MOSCOW_CHAIN_LINKS, MOSCOW_COLLECTION_LINKS } from '../src/lib/moscowCity.js'
-import { ARTICLE_LINKS, ARTICLES_DESCRIPTION, ARTICLES_PATH, ARTICLES_TITLE, articlePath, articleRecipes, articles, articlesDate, articleSchema, parseArticle } from '../src/lib/articles.js'
+import { appPromo, ARTICLE_LINKS, articleBlocks, ARTICLES_DESCRIPTION, ARTICLES_PATH, ARTICLES_TITLE, articlePath, articleRecipes, articles, articlesDate, articleSchema } from '../src/lib/articles.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 import { pingIndexNow } from './indexnow-ping.mjs'
 import { dayNumber, isFreshEntry, loadMenuCache, menuCacheKey, saveMenuCache } from './menu-cache.js'
@@ -551,6 +551,7 @@ function articleLinkList(links) {
 
 function articleBlockHtml(block) {
   const items = (list) => list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')
+  if (block.type === 'promo') return `<p>${escapeHtml(block.text)} <a href="https://apps.apple.com/ru/app/id6799767816">${escapeHtml(appPromo.cta)}</a></p>`
   if (block.type === 'ul') return `<ul>${items(block.items)}</ul>`
   if (block.type === 'table') {
     const row = (cells, tag) => `<tr>${cells.map((cell) => `<${tag}>${escapeHtml(cell)}</${tag}>`).join('')}</tr>`
@@ -579,7 +580,7 @@ function articleRoutes() {
       description: article.description,
       canonical: `${BASE_URL}${articlePath(article.slug)}`,
       schema: articleSchema(article, BASE_URL),
-      fallbackHtml: articleShell(`<nav><a href="${ARTICLES_PATH}">Статьи</a></nav><h1>${escapeHtml(article.h1)}</h1><p>Редакция AnyEat, ${articlesDate}</p>${parseArticle(article.body).map(articleBlockHtml).join('')}<h2>Читайте также</h2>${articleLinkList([...(ARTICLE_LINKS[article.slug] ?? []), ...list.filter((link) => link.href !== articlePath(article.slug))])}`),
+      fallbackHtml: articleShell(`<nav><a href="${ARTICLES_PATH}">Статьи</a></nav><h1>${escapeHtml(article.h1)}</h1><p>Редакция AnyEat, ${articlesDate}</p>${articleBlocks(article).map(articleBlockHtml).join('')}<h2>Читайте также</h2>${articleLinkList([...(ARTICLE_LINKS[article.slug] ?? []), ...list.filter((link) => link.href !== articlePath(article.slug))])}`),
     })),
   ]
 }

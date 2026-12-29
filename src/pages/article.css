@@ -1,27 +1,65 @@
-.article { width: min(100% - 32px, 720px); margin: 0 auto; padding: 24px 0 64px; color: #0f172a; font-family: 'Golos Text', ui-sans-serif, system-ui, sans-serif; line-height: 1.65; }
-.article h1, .article h2 { font-weight: 600; line-height: 1.2; }
-.article h1 { margin: 12px 0; font-size: clamp(28px, 5vw, 40px); }
-.article h2 { margin: 40px 0 12px; font-size: clamp(22px, 3.5vw, 28px); }
-.article h3 { margin: 24px 0 8px; font-size: 18px; line-height: 1.35; }
-.article a { color: #6f8055; text-underline-offset: 3px; }
-.article__meta { color: #64748b; font-size: 14px; }
+.article { width: min(100% - 32px, 760px); margin: 0 auto; padding: 24px 0 64px; color: #1f2419; font-family: 'Golos Text', ui-sans-serif, system-ui, sans-serif; font-size: 17px; line-height: 1.7; }
+.article h1, .article h2, .article h3 { font-weight: 600; line-height: 1.2; }
+.article h1 { margin: 10px 0; font-size: clamp(30px, 5.5vw, 46px); letter-spacing: -.02em; }
+.article h2 { margin: 48px 0 14px; font-size: clamp(23px, 3.5vw, 30px); letter-spacing: -.01em; }
+.article h3 { margin: 28px 0 8px; font-size: 19px; }
+.article a { color: #56683f; text-underline-offset: 3px; }
+.article li::marker { color: #8a9a70; }
+.article__meta { color: #6d7263; font-size: 14px; }
 .article__strong { font-weight: 700; }
-.article__table { overflow-x: auto; margin: 16px 0; }
-.article table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.article th, .article td { padding: 8px 10px; border-bottom: 1px solid #e7e3d9; text-align: left; vertical-align: top; }
-.article th { background: #fafbf8; font-weight: 600; }
-.article__recipe { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; margin: 16px 0 28px; padding: 16px; border: 1px solid #e7e3d9; border-radius: 16px; background: #fff; }
-.article__recipe img { width: 100%; height: auto; border-radius: 12px; }
-.article__recipe h3 { margin: 0 0 6px; }
-.article__recipe p { margin: 0 0 8px; }
-.article__recipe summary { cursor: pointer; color: #6f8055; font-size: 14px; }
-.article__app { margin: 40px 0; padding: 20px; border: 1px solid #e7e3d9; border-radius: 16px; background: #fafbf8; }
-.article__app p { margin: 0 0 12px; }
-.article__app a { display: inline-block; margin-right: 20px; font-weight: 600; }
-.article__list { padding: 0; list-style: none; }
-.article__list li { margin-bottom: 20px; }
-.article__list a { font-size: 18px; font-weight: 600; }
-.article__list p { margin: 4px 0 0; color: #64748b; }
-@media (max-width: 520px) {
+
+.article__cover { margin: 20px 0 28px; }
+.article__cover--photos { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; height: clamp(220px, 48vw, 420px); overflow: hidden; border-radius: 22px; }
+.article__cover--photos img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.article__cover--photos img:first-child { grid-row: span 2; }
+.article__cover--stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.article__cover--stats p { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 22px 14px; border-radius: 18px; background: #e8ecdc; font-size: 13px; line-height: 1.35; }
+.article__cover--stats p:nth-child(2) { background: #f6e9cc; }
+.article__cover--stats p:nth-child(3) { background: #f1e0d3; }
+.article__cover--stats b { font-size: clamp(30px, 7vw, 48px); line-height: 1; }
+.article__cover--stats span { margin-bottom: 10px; color: #6d7263; }
+
+.article__table { overflow-x: auto; margin: 18px 0; border: 1px solid #e4e0d4; border-radius: 16px; background: #fff; }
+.article table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.article th, .article td { padding: 10px 14px; border-bottom: 1px solid #eeebe1; text-align: left; vertical-align: top; }
+.article tbody tr:last-child td { border-bottom: 0; }
+.article th { background: #eef0e6; font-weight: 600; }
+
+.article__recipe { display: grid; grid-template-columns: 220px minmax(0, 1fr); margin: 14px 0 32px; overflow: hidden; border: 1px solid #e4e0d4; border-radius: 20px; background: #fff; }
+.article__recipe > img { width: 100%; height: 100%; min-height: 200px; object-fit: cover; }
+.article__recipe-body { padding: 18px 20px; }
+.article__recipe h3 { margin: 0 0 12px; }
+.article .article__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.article__chips li { padding: 3px 10px; border-radius: 999px; background: #f2f1ea; font-size: 13px; }
+.article__recipe summary { cursor: pointer; color: #56683f; font-size: 15px; font-weight: 600; }
+.article__recipe details { font-size: 15px; }
+
+.article__promo { margin: 24px 0 8px; padding: 16px 20px; border-left: 4px solid #8a9a70; border-radius: 0 14px 14px 0; background: #e8ecdc; font-size: 16px; }
+.article__promo p { margin: 0 0 6px; }
+.article__promo a { font-weight: 700; }
+
+.article__app { display: flex; gap: 24px; align-items: center; justify-content: space-between; margin: 48px 0; padding: 32px; border-radius: 24px; background: #2f3827; color: #f7f5ee; }
+.article__app h2 { margin: 0 0 8px; font-size: 26px; }
+.article__app p { margin: 0 0 20px; color: #d9ddcd; font-size: 15px; }
+.article__stores { display: flex; flex-wrap: wrap; gap: 10px; }
+.article .article__stores a { display: flex; gap: 10px; align-items: center; min-width: 160px; padding: 9px 18px; border-radius: 12px; background: #fff; color: #1f2419; font-size: 18px; font-weight: 600; line-height: 1.15; text-decoration: none; }
+.article__stores small { display: block; font-size: 11px; font-weight: 400; }
+.article__qr { flex: none; border-radius: 12px; background: #fff; }
+
+.article .article__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; padding: 0; list-style: none; }
+.article .article__list a { display: block; color: #1f2419; text-decoration: none; }
+.article__list .article__cover { height: 200px; margin: 0 0 10px; }
+.article__list .article__cover--stats p { padding: 10px; font-size: 11px; }
+.article__list .article__cover--stats b { font-size: 28px; }
+.article__list strong { font-size: 18px; line-height: 1.35; }
+.article__list li > p { margin: 6px 0 0; color: #6d7263; font-size: 14px; line-height: 1.5; }
+
+@media (max-width: 620px) {
+  .article { font-size: 16px; }
   .article__recipe { grid-template-columns: 1fr; }
+  .article__recipe > img { height: 220px; }
+  .article th, .article td { padding: 8px 7px; font-size: 13px; }
+  .article__app { padding: 24px 20px; }
+  .article__qr { display: none; }
+  .article .article__list { grid-template-columns: 1fr; }
 }
