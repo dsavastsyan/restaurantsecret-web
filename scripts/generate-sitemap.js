@@ -16,6 +16,8 @@ import {
   highProteinMoscow,
   highProteinMoscowSchema,
 } from '../src/lib/highProteinMoscow.js'
+import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_LEAD, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '../src/lib/ppMoscow.js'
+import { MOSCOW_BLOCK_TEXT, MOSCOW_BLOCK_TITLE, MOSCOW_CHAIN_LINKS, MOSCOW_COLLECTION_LINKS } from '../src/lib/moscowCity.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 import { pingIndexNow } from './indexnow-ping.mjs'
 import { dayNumber, isFreshEntry, loadMenuCache, menuCacheKey, saveMenuCache } from './menu-cache.js'
@@ -509,17 +511,33 @@ function cityCatalogFallback(cityName, cityRestaurants) {
   const description = cityCatalogDescription(cityName, cityDescriptionCount(cityName, cityRestaurants))
   const links = restaurantCatalogLinks(cityRestaurants)
   const linkHtml = links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')
-  const collectionLink = cityName === 'Москва'
-    ? `<p><a href="${HIGH_PROTEIN_MOSCOW_PATH}">${escapeHtml(HIGH_PROTEIN_MOSCOW_TITLE)}</a></p>`
-    : ''
+  const cityAbout = cityName === 'Москва' ? moscowAboutFallback() : ''
 
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:48px 20px;line-height:1.5">
   <h1>КБЖУ ресторанов ${escapeHtml(cityGenitive(cityName))}</h1>
   <p>${escapeHtml(description)}</p>
-  ${collectionLink}
+  ${cityAbout}
   <nav><ul>${linkHtml}</ul></nav>
   <p><a href="/catalog/">Все города</a></p>
 </main>`
+}
+
+function moscowAboutFallback() {
+  const list = (links) => links.map((item) => `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`).join('')
+  return `<h2>${escapeHtml(MOSCOW_BLOCK_TITLE)}</h2>
+  <p>${escapeHtml(MOSCOW_BLOCK_TEXT)}</p>
+  <ul>${list(MOSCOW_COLLECTION_LINKS)}${list(MOSCOW_CHAIN_LINKS)}</ul>`
+}
+
+function ppMoscowFallback() {
+  const links = ppMoscow.restaurants.map((item) => `<li><h2><a href="/restaurants/${escapeHtml(item.slug)}/menu/">${escapeHtml(item.restaurant)}</a></h2><p>${escapeHtml(item.note)}</p><ul>${item.dishes.map((dish) => `<li>${escapeHtml(dish.name)}: ${dish.kcal} ккал, Б ${dish.proteins} г, Ж ${dish.fats} г, У ${dish.carbs} г</li>`).join('')}</ul></li>`).join('')
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:800px;margin:0 auto;padding:48px 20px;line-height:1.5">
+    <nav><a href="/catalog/">Каталог</a> / <a href="/catalog/moskva/">Москва</a></nav>
+    <h1>ПП-рестораны Москвы</h1>
+    <p>${escapeHtml(PP_MOSCOW_LEAD)}</p>
+    <ol>${links}</ol>
+    <p>КБЖУ от самих ресторанов, обновлено в декабре 2026</p>
+  </main>`
 }
 
 function highProteinMoscowFallback() {
@@ -715,6 +733,14 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       canonical: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`,
       schema: highProteinMoscowSchema(BASE_URL),
       fallbackHtml: highProteinMoscowFallback(),
+    },
+    {
+      path: PP_MOSCOW_PATH,
+      title: `${PP_MOSCOW_TITLE} — AnyEat`,
+      description: PP_MOSCOW_DESCRIPTION,
+      canonical: `${BASE_URL}${PP_MOSCOW_PATH}`,
+      schema: ppMoscowSchema(BASE_URL),
+      fallbackHtml: ppMoscowFallback(),
     },
     {
       path: '/',
@@ -1432,6 +1458,7 @@ function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, pr
     { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly' },
     { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly' },
     { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly' },
+    { loc: `${BASE_URL}${PP_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: ppMoscow.snapshotDate },
     { loc: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: highProteinMoscow.snapshotDate },
   ]
 

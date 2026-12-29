@@ -22,6 +22,7 @@ import { saveCatalogCity } from '@/lib/cityPreference'
 import { wholeRegions } from '@/lib/cityTree'
 import CityOptions from '@/components/CityOptions'
 import { citySlug, cityFromSlug, cityGenitive, cityCatalogTitle, cityCatalogDescription } from '@/lib/cityCatalog'
+import { MOSCOW_BLOCK_TEXT, MOSCOW_BLOCK_TITLE, MOSCOW_CHAIN_LINKS, MOSCOW_COLLECTION_LINKS } from '@/lib/moscowCity'
 import { getMetroSelectionPoints } from '@/lib/metroSelection'
 import {
   enrichCatalogItemsWithMapMetros,
@@ -1177,8 +1178,9 @@ export default function Catalog() {
 
       {selectedCityId === 'Москва' && (
         <p className="catalog-collection-link">
-          <a href="/collections/high-protein-moscow/">Блюда с высоким содержанием белка до 400 ккал в Москве</a>
-          {' · Подборка из меню ресторанов с датой данных и источниками'}
+          Подборки: {MOSCOW_COLLECTION_LINKS.map((item, index) => (
+            <React.Fragment key={item.href}>{index > 0 && ' · '}<a href={item.href}>{item.label}</a></React.Fragment>
+          ))}
         </p>
       )}
 
@@ -1818,6 +1820,27 @@ export default function Catalog() {
         </section>
       </div>
 
+      {selectedCityId === 'Москва' && (
+        <details
+          className="catalog-city-about"
+          onToggle={(event) => {
+            if (event.currentTarget.open) analytics.track('city_kbju_block_open', { selected_city: selectedCityId })
+          }}
+        >
+          <summary><h2>{MOSCOW_BLOCK_TITLE}</h2></summary>
+          <p>{MOSCOW_BLOCK_TEXT}</p>
+          {[['Подборки', MOSCOW_COLLECTION_LINKS], ['Сети', MOSCOW_CHAIN_LINKS]].map(([groupTitle, links]) => (
+            <nav key={groupTitle} aria-label={groupTitle}>
+              <h3>{groupTitle}</h3>
+              {links.map((item) => (
+                <a key={item.href} href={item.href} onClick={() => analytics.track('city_kbju_link_click', { href: item.href })}>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          ))}
+        </details>
+      )}
     </div>
   )
 }
