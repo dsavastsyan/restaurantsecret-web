@@ -44,6 +44,21 @@ export function parseArticle(body) {
   return blocks
 }
 
+export const appPromo = data.app
+
+// Блоки статьи со вставкой про приложение в конце каждого раздела.
+export function articleBlocks(article) {
+  const out = []
+  let section = -1
+  const close = () => { if (article.promo?.[section]) out.push({ type: 'promo', text: article.promo[section] }) }
+  parseArticle(article.body).forEach((block) => {
+    if (block.type === 'h2') { close(); section += 1 }
+    out.push(block)
+  })
+  close()
+  return out
+}
+
 export function articleSchema(article, baseUrl = 'https://restaurantsecret.ru') {
   const url = `${baseUrl}${articlePath(article.slug)}`
   return [
