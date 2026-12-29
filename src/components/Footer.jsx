@@ -23,6 +23,9 @@ export default function Footer() {
             <Link to="/how-it-works" className="site-footer__link">
               Как работает
             </Link>
+            <Link to="/articles/" className="site-footer__link">
+              Статьи
+            </Link>
             <Link to="/tariffs" className="site-footer__link">
               Тарифы
             </Link>

@@ -18,6 +18,7 @@ import {
 } from '../src/lib/highProteinMoscow.js'
 import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_LEAD, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '../src/lib/ppMoscow.js'
 import { MOSCOW_BLOCK_TEXT, MOSCOW_BLOCK_TITLE, MOSCOW_CHAIN_LINKS, MOSCOW_COLLECTION_LINKS } from '../src/lib/moscowCity.js'
+import { appPromo, ARTICLE_LINKS, articleBlocks, ARTICLES_DESCRIPTION, ARTICLES_PATH, ARTICLES_TITLE, articlePath, articleRecipes, articles, articlesDate, articleSchema } from '../src/lib/articles.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 import { pingIndexNow } from './indexnow-ping.mjs'
 import { dayNumber, isFreshEntry, loadMenuCache, menuCacheKey, saveMenuCache } from './menu-cache.js'
@@ -540,6 +541,50 @@ function ppMoscowFallback() {
   </main>`
 }
 
+function articleShell(inner) {
+  return `<main style="font-family:Inter,system-ui,sans-serif;max-width:720px;margin:0 auto;padding:48px 20px;line-height:1.6">${inner}</main>`
+}
+
+function articleLinkList(links) {
+  return `<ul>${links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')}</ul>`
+}
+
+function articleBlockHtml(block) {
+  const items = (list) => list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')
+  if (block.type === 'promo') return `<p>${escapeHtml(block.text)} <a href="https://apps.apple.com/ru/app/id6799767816">${escapeHtml(appPromo.cta)}</a></p>`
+  if (block.type === 'ul') return `<ul>${items(block.items)}</ul>`
+  if (block.type === 'table') {
+    const row = (cells, tag) => `<tr>${cells.map((cell) => `<${tag}>${escapeHtml(cell)}</${tag}>`).join('')}</tr>`
+    return `<table>${row(block.head, 'th')}${block.rows.map((cells) => row(cells, 'td')).join('')}</table>`
+  }
+  if (block.type === 'recipe') {
+    const r = articleRecipes[block.id]
+    return `<h3>${escapeHtml(r.title)}</h3><p>${r.time} мин, порция ${r.kcal} ккал, белки ${r.protein} г, жиры ${r.fat} г, углеводы ${r.carbs} г. Порций: ${r.servings}</p><ul>${items(r.ingredients.map(([name, grams]) => `${name}: ${grams} г`))}</ul><ol>${items(r.steps)}</ol>`
+  }
+  return `<${block.type}>${escapeHtml(block.text)}</${block.type}>`
+}
+
+function articleRoutes() {
+  const list = articles.map((item) => ({ label: item.h1, href: articlePath(item.slug) }))
+  return [
+    {
+      path: ARTICLES_PATH,
+      title: `${ARTICLES_TITLE} — AnyEat`,
+      description: ARTICLES_DESCRIPTION,
+      canonical: `${BASE_URL}${ARTICLES_PATH}`,
+      fallbackHtml: articleShell(`<h1>${escapeHtml(ARTICLES_TITLE)}</h1><p>${escapeHtml(ARTICLES_DESCRIPTION)}</p>${articleLinkList(list)}`),
+    },
+    ...articles.map((article) => ({
+      path: articlePath(article.slug),
+      title: `${article.title} — AnyEat`,
+      description: article.description,
+      canonical: `${BASE_URL}${articlePath(article.slug)}`,
+      schema: articleSchema(article, BASE_URL),
+      fallbackHtml: articleShell(`<nav><a href="${ARTICLES_PATH}">Статьи</a></nav><h1>${escapeHtml(article.h1)}</h1><p>Редакция AnyEat, ${articlesDate}</p>${articleBlocks(article).map(articleBlockHtml).join('')}<h2>Читайте также</h2>${articleLinkList([...(ARTICLE_LINKS[article.slug] ?? []), ...list.filter((link) => link.href !== articlePath(article.slug))])}`),
+    })),
+  ]
+}
+
 function highProteinMoscowFallback() {
   const links = highProteinMoscow.dishes.map((item) => `<li>${escapeHtml(item.dish)} — ${escapeHtml(item.restaurant)}: <a href="/restaurants/${escapeHtml(item.slug)}/menu/">меню</a>, <a href="${escapeHtml(item.source)}">источник</a>; меню сверено ${escapeHtml(item.capturedAt)}</li>`).join('')
   return `<main style="font-family:Inter,system-ui,sans-serif;max-width:800px;margin:0 auto;padding:48px 20px;line-height:1.5">
@@ -734,6 +779,7 @@ function generateStaticRoutes(restaurants, menuBySlug, hubBySlug = new Map()) {
       schema: highProteinMoscowSchema(BASE_URL),
       fallbackHtml: highProteinMoscowFallback(),
     },
+    ...articleRoutes(),
     {
       path: PP_MOSCOW_PATH,
       title: `${PP_MOSCOW_TITLE} — AnyEat`,
@@ -1458,6 +1504,7 @@ function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, pr
     { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly' },
     { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly' },
     { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly' },
+    ...[ARTICLES_PATH, ...articles.map((item) => articlePath(item.slug))].map((path) => ({ loc: `${BASE_URL}${path}`, priority: '0.7', changefreq: 'monthly', lastmod: articlesDate })),
     { loc: `${BASE_URL}${PP_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: ppMoscow.snapshotDate },
     { loc: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: highProteinMoscow.snapshotDate },
   ]
