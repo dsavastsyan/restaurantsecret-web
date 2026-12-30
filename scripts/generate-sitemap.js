@@ -552,6 +552,7 @@ function articleLinkList(links) {
 function articleBlockHtml(block) {
   const items = (list) => list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')
   if (block.type === 'promo') return `<p>${escapeHtml(block.text)} <a href="https://apps.apple.com/ru/app/id6799767816">${escapeHtml(appPromo.cta)}</a></p>`
+  if (block.type === 'app') return '<p><a href="https://apps.apple.com/ru/app/id6799767816">AnyEat в App Store</a> · <a href="https://anyeat.ru/downloads/AnyEat.apk">AnyEat для Android</a></p>'
   if (block.type === 'ul') return `<ul>${items(block.items)}</ul>`
   if (block.type === 'table') {
     const row = (cells, tag) => `<tr>${cells.map((cell) => `<${tag}>${escapeHtml(cell)}</${tag}>`).join('')}</tr>`

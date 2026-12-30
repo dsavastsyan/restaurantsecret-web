@@ -39,6 +39,7 @@
 .article__promo a { font-weight: 700; }
 
 .article__app { display: flex; gap: 24px; align-items: center; justify-content: space-between; margin: 48px 0; padding: 32px; border-radius: 24px; background: #2f3827; color: #f7f5ee; }
+.article__app--compact { margin: 24px 0; padding: 18px 20px; }
 .article__app h2 { margin: 0 0 8px; font-size: 26px; }
 .article__app p { margin: 0 0 20px; color: #d9ddcd; font-size: 15px; }
 .article__stores { display: flex; flex-wrap: wrap; gap: 10px; }
