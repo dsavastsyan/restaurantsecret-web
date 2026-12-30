@@ -3,19 +3,19 @@ import QRCode from 'qrcode'
 import { Link, useParams } from 'react-router-dom'
 import { useMeta } from '@/lib/useMeta'
 import { taggedStoreUrl } from '@/lib/appLinks.js'
+import { PD_API_BASE } from '@/config/api.js'
 import { APP_STORE_URL, RUSTORE_URL, trackAnyEatStoreClick } from '@/components/AnyEatLaunchModal'
 import {
   ARTICLE_LINKS, ARTICLES_DESCRIPTION, ARTICLES_PATH, ARTICLES_TITLE, articlePath, articleRecipes,
-  appPromo, articleBlocks, articles, articlesDate, articleSchema, findArticle,
+  appPromo, articleBlocks, articleDate, articles, articleSchema, articleTag, findArticle,
 } from '@/lib/articles'
 import './article.css'
 
 const BASE = 'https://restaurantsecret.ru'
-const date = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-  .format(new Date(`${articlesDate}T00:00:00Z`))
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-const storeUrl = (store) => taggedStoreUrl({ directUrl: store === 'ios' ? APP_STORE_URL : RUSTORE_URL, store, tag: 'site-article' })
-const track = (event) => () => trackAnyEatStoreClick(event, 'site-article')
+const storeUrl = (store, tag) => taggedStoreUrl({ directUrl: store === 'ios' ? APP_STORE_URL : RUSTORE_URL, store, tag })
+const track = (event, tag) => () => trackAnyEatStoreClick(event, tag)
 
 function Recipe({ recipe }) {
   return (
@@ -41,11 +41,11 @@ function Recipe({ recipe }) {
   )
 }
 
-function Promo({ text }) {
+function Promo({ text, tag }) {
   return (
     <aside className="article__promo">
       <p>{text}</p>
-      <a href={storeUrl('ios')} target="_blank" rel="noopener noreferrer" onClick={track('appstore')}>{appPromo.cta} →</a>
+      <a href={storeUrl('ios', tag)} target="_blank" rel="noopener noreferrer" onClick={track('appstore', tag)}>{appPromo.cta} →</a>
     </aside>
   )
 }
@@ -65,11 +65,11 @@ function Cover({ cover, title }) {
   )
 }
 
-function Block({ block }) {
+function Block({ block, tag }) {
   if (block.type === 'h2') return <h2>{block.text}</h2>
   if (block.type === 'h3') return <h3>{block.text}</h3>
   if (block.type === 'ul') return <ul>{block.items.map((item) => <li key={item}>{item}</li>)}</ul>
-  if (block.type === 'promo') return <Promo text={block.text} />
+  if (block.type === 'promo') return <Promo text={block.text} tag={tag} />
   if (block.type === 'recipe') return <Recipe recipe={articleRecipes[block.id]} />
   if (block.type === 'table') {
     return (
@@ -84,28 +84,28 @@ function Block({ block }) {
   return <p className={block.strong ? 'article__strong' : undefined}>{block.text}</p>
 }
 
-function AppBlock() {
+function AppBlock({ tag }) {
   const [qr, setQr] = useState('')
   useEffect(() => {
-    QRCode.toDataURL(storeUrl('ios'), { margin: 1, width: 240 }).then(setQr).catch(() => setQr(''))
-  }, [])
+    QRCode.toDataURL(`${PD_API_BASE}/go/${tag}`, { margin: 1, width: 240 }).then(setQr).catch(() => setQr(''))
+  }, [tag])
   return (
     <aside className="article__app">
       <div>
         <h2>{appPromo.title}</h2>
         <p>{appPromo.text}</p>
         <div className="article__stores">
-          <a href={storeUrl('ios')} target="_blank" rel="noopener noreferrer" onClick={track('appstore')}>
+          <a href={storeUrl('ios', tag)} target="_blank" rel="noopener noreferrer" onClick={track('appstore', tag)}>
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7c1.3 0 2.1-1.1 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.6-1-2.6-3.7zM14.1 5.8c.6-.8 1.1-1.9.9-3-1 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.5 2.9-1.3z" /></svg>
             <span><small>Загрузить в</small>App Store</span>
           </a>
-          <a href={storeUrl('android')} target="_blank" rel="noopener noreferrer" onClick={track('rustore')}>
+          <a href={storeUrl('android', tag)} target="_blank" rel="noopener noreferrer" onClick={track('rustore', tag)}>
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></svg>
             <span><small>Скачать APK</small>Android</span>
           </a>
         </div>
       </div>
-      {qr && <img className="article__qr" src={qr} alt="QR-код на AnyEat в App Store" width="120" height="120" />}
+      {qr && <img className="article__qr" src={qr} alt="QR-код для установки AnyEat" width="120" height="120" />}
     </aside>
   )
 }
@@ -159,10 +159,10 @@ export default function Article() {
     <main className="article">
       <nav className="article__meta" aria-label="Хлебные крошки"><Link to={ARTICLES_PATH}>Статьи</Link></nav>
       <h1>{article.h1}</h1>
-      <p className="article__meta">Редакция AnyEat · {date}</p>
+      <p className="article__meta">Редакция AnyEat · {dateFormat.format(new Date(`${articleDate(article)}T00:00:00Z`))}</p>
       <Cover cover={article.cover} title={article.h1} />
-      {articleBlocks(article).map((block, i) => <Block key={i} block={block} />)}
-      <AppBlock />
+      {articleBlocks(article).map((block, i) => <Block key={i} block={block} tag={articleTag(article)} />)}
+      <AppBlock tag={articleTag(article)} />
       <h2>Читайте также</h2>
       <ul>{links.map((link) => <li key={link.href}><Link to={link.href}>{link.label}</Link></li>)}</ul>
     </main>

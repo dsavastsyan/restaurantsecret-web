@@ -18,7 +18,7 @@ import {
 } from '../src/lib/highProteinMoscow.js'
 import { PP_MOSCOW_DESCRIPTION, PP_MOSCOW_LEAD, PP_MOSCOW_PATH, PP_MOSCOW_TITLE, ppMoscow, ppMoscowSchema } from '../src/lib/ppMoscow.js'
 import { MOSCOW_BLOCK_TEXT, MOSCOW_BLOCK_TITLE, MOSCOW_CHAIN_LINKS, MOSCOW_COLLECTION_LINKS } from '../src/lib/moscowCity.js'
-import { appPromo, ARTICLE_LINKS, articleBlocks, ARTICLES_DESCRIPTION, ARTICLES_PATH, ARTICLES_TITLE, articlePath, articleRecipes, articles, articlesDate, articleSchema } from '../src/lib/articles.js'
+import { appPromo, ARTICLE_LINKS, articleBlocks, ARTICLES_DESCRIPTION, ARTICLES_PATH, ARTICLES_TITLE, articleDate, articlePath, articleRecipes, articles, articlesDate, articleSchema } from '../src/lib/articles.js'
 import { hubCanonicalChainSlug } from '../src/lib/sitemapCanonical.js'
 import { pingIndexNow } from './indexnow-ping.mjs'
 import { dayNumber, isFreshEntry, loadMenuCache, menuCacheKey, saveMenuCache } from './menu-cache.js'
@@ -580,7 +580,7 @@ function articleRoutes() {
       description: article.description,
       canonical: `${BASE_URL}${articlePath(article.slug)}`,
       schema: articleSchema(article, BASE_URL),
-      fallbackHtml: articleShell(`<nav><a href="${ARTICLES_PATH}">Статьи</a></nav><h1>${escapeHtml(article.h1)}</h1><p>Редакция AnyEat, ${articlesDate}</p>${articleBlocks(article).map(articleBlockHtml).join('')}<h2>Читайте также</h2>${articleLinkList([...(ARTICLE_LINKS[article.slug] ?? []), ...list.filter((link) => link.href !== articlePath(article.slug))])}`),
+      fallbackHtml: articleShell(`<nav><a href="${ARTICLES_PATH}">Статьи</a></nav><h1>${escapeHtml(article.h1)}</h1><p>Редакция AnyEat, ${articleDate(article)}</p>${articleBlocks(article).map(articleBlockHtml).join('')}<h2>Читайте также</h2>${articleLinkList([...(ARTICLE_LINKS[article.slug] ?? []), ...list.filter((link) => link.href !== articlePath(article.slug))])}`),
     })),
   ]
 }
@@ -1504,7 +1504,8 @@ function planSitemap({ restaurants, menuBySlug, chains, resolvableChainSlugs, pr
     { loc: `${BASE_URL}/tariffs/`,      priority: '0.6', changefreq: 'monthly' },
     { loc: `${BASE_URL}/suggest-kbju/`, priority: '0.4', changefreq: 'monthly' },
     { loc: `${BASE_URL}/support/`,      priority: '0.4', changefreq: 'monthly' },
-    ...[ARTICLES_PATH, ...articles.map((item) => articlePath(item.slug))].map((path) => ({ loc: `${BASE_URL}${path}`, priority: '0.7', changefreq: 'monthly', lastmod: articlesDate })),
+    ...[{ path: ARTICLES_PATH, lastmod: articles.map(articleDate).sort().at(-1) ?? articlesDate }, ...articles.map((item) => ({ path: articlePath(item.slug), lastmod: articleDate(item) }))]
+      .map(({ path, lastmod }) => ({ loc: `${BASE_URL}${path}`, priority: '0.7', changefreq: 'monthly', lastmod })),
     { loc: `${BASE_URL}${PP_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: ppMoscow.snapshotDate },
     { loc: `${BASE_URL}${HIGH_PROTEIN_MOSCOW_PATH}`, priority: '0.7', changefreq: 'monthly', lastmod: highProteinMoscow.snapshotDate },
   ]
