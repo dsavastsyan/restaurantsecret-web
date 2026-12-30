@@ -139,9 +139,18 @@ html .auto-updated-badge, html .rsm2-hero .rsm2-hero__auto-updated { color: #5c7
   .rsm2-modal .rsm2-modal__actions > .rsm2-modal__meta { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (max-width: 760px) { .rsm2-section__title { font-size: 19px !important; line-height: 1.2; } }
+/* Главная на компьютере (30.12.2026): заголовок и цифры Playfair, меню обычными буквами.
+   Телефон не меняется. */
 @media (min-width: 761px) {
-  .landing-warm__typed { display: none; }
-  .landing-warm .landing-warm__search .search-input__control::placeholder { color: #7b7069; }
+  .landing-warm .landing-warm__hero-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(52px, 6vw, 68px); font-weight: 400; line-height: 1.12; letter-spacing: -.005em; }
+  .landing-warm .landing-warm__nav-center a,
+  .landing-warm .landing-warm__nav-center button,
+  .landing-warm .landing-warm__login-link,
+  .landing-warm .landing-warm__nav-cta { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .landing-warm .landing-warm__stats .landing-warm__stat p { font-family: 'Playfair Display', Georgia, serif !important; font-size: 36px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }
+  .landing-warm .landing-warm__stats .landing-warm__stat span { font-size: 13px; letter-spacing: 0; text-transform: none; }
+  /* Набирающаяся подсказка стоит там же, где начинается текст в поле: отступ формы 22 + значок 18 + зазор 12 */
+  .landing-warm .landing-warm__search .landing-warm__typed { left: 52px; top: 50%; transform: translateY(-50%); font-size: 16px; }
 }
 
 /* Значки блока «не предавая цели»: тонкие, приглушённые, на мягком круге вместо чёрных (26.12). */
