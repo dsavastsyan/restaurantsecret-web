@@ -22,7 +22,17 @@ export const ARTICLE_LINKS = {
 const cells = (line) => line.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
 
 // Поддерживается ровно то, что есть в статьях: h2, h3, абзацы, списки, таблицы и карточки рецептов.
-// Строка {{app}} ставит кнопки скачивания посреди статьи.
+// Для разборов с картинками: «* » - плитки-оглавление, «## 1. » - раздел с номером, «> » - задание «проверьте»,
+// «= » - как это в AnyEat, «+ » - шаги по порядку, {{shot:имя}} - экран приложения.
+export const ARTICLE_SHOTS = {
+  label: { width: 660, height: 782, alt: 'AnyEat: калории и БЖУ продукта, заполненные по фото этикетки' },
+  photo_result: { width: 660, height: 876, alt: 'AnyEat: омлет по фото разложен на продукты с весом' },
+  diary: { width: 660, height: 728, alt: 'AnyEat: дневник с остатком калорий, БЖУ и водой' },
+  menu: { width: 660, height: 778, alt: 'AnyEat: меню кафе с КБЖУ блюд' },
+}
+export const shotPath = (id) => `/articles/shots/${id}.webp`
+
+const PREFIXED_LISTS = { '- ': 'ul', '* ': 'checklist', '+ ': 'steps' }
 export function parseArticle(body) {
   const blocks = []
   const lines = body.split('\n').map((line) => line.trim())
@@ -30,15 +40,22 @@ export function parseArticle(body) {
     const line = lines[i]
     if (!line) continue
     const recipe = line.match(/^\{\{recipe:([^}]+)\}\}$/)
-    if (line === '{{app}}') blocks.push({ type: 'app' })
+    const shot = line.match(/^\{\{shot:([a-z_]+)\}\}$/)
+    const numbered = line.match(/^## (\d+)\. (.+)$/)
+    const list = PREFIXED_LISTS[line.slice(0, 2)]
+    if (shot) blocks.push({ type: 'shot', id: shot[1] })
     else if (recipe) blocks.push({ type: 'recipe', id: recipe[1] })
     else if (line.startsWith('### ')) blocks.push({ type: 'h3', text: line.slice(4) })
+    else if (numbered) blocks.push({ type: 'h2', text: numbered[2], num: Number(numbered[1]) })
     else if (line.startsWith('## ')) blocks.push({ type: 'h2', text: line.slice(3) })
-    else if (line.startsWith('- ')) {
+    else if (line.startsWith('> ')) blocks.push({ type: 'check', text: line.slice(2) })
+    else if (line.startsWith('= ')) blocks.push({ type: 'us', text: line.slice(2) })
+    else if (list) {
+      const prefix = line.slice(0, 2)
       const items = []
-      for (; i < lines.length && lines[i].startsWith('- '); i += 1) items.push(lines[i].slice(2))
+      for (; i < lines.length && lines[i].startsWith(prefix); i += 1) items.push(lines[i].slice(2))
       i -= 1
-      blocks.push({ type: 'ul', items })
+      blocks.push({ type: list, items })
     } else if (line.startsWith('|')) {
       const rows = []
       for (; i < lines.length && lines[i].startsWith('|'); i += 1) rows.push(cells(lines[i]))
