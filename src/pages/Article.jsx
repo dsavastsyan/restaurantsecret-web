@@ -66,6 +66,7 @@ function Cover({ cover, title }) {
 }
 
 function Block({ block, tag }) {
+  if (block.type === 'app') return <AppBlock tag={tag} compact />
   if (block.type === 'h2') return <h2>{block.text}</h2>
   if (block.type === 'h3') return <h3>{block.text}</h3>
   if (block.type === 'ul') return <ul>{block.items.map((item) => <li key={item}>{item}</li>)}</ul>
@@ -84,16 +85,17 @@ function Block({ block, tag }) {
   return <p className={block.strong ? 'article__strong' : undefined}>{block.text}</p>
 }
 
-function AppBlock({ tag }) {
+// compact: только кнопки, без заголовка и подписи - они уже есть в большом блоке внизу.
+function AppBlock({ tag, compact = false }) {
   const [qr, setQr] = useState('')
   useEffect(() => {
     QRCode.toDataURL(`${PD_API_BASE}/go/${tag}`, { margin: 1, width: 240 }).then(setQr).catch(() => setQr(''))
   }, [tag])
   return (
-    <aside className="article__app">
+    <aside className={compact ? 'article__app article__app--compact' : 'article__app'}>
       <div>
-        <h2>{appPromo.title}</h2>
-        <p>{appPromo.text}</p>
+        {!compact && <h2>{appPromo.title}</h2>}
+        {!compact && <p>{appPromo.text}</p>}
         <div className="article__stores">
           <a href={storeUrl('ios', tag)} target="_blank" rel="noopener noreferrer" onClick={track('appstore', tag)}>
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7c1.3 0 2.1-1.1 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.6-1-2.6-3.7zM14.1 5.8c.6-.8 1.1-1.9.9-3-1 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.5 2.9-1.3z" /></svg>
