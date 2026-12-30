@@ -7,6 +7,9 @@ export const ARTICLES_DESCRIPTION = 'Завтраки, перекусы, сла�
 export const articles = data.articles
 export const articleRecipes = data.recipes
 export const articlesDate = data.date
+// У статьи может быть своя дата выхода и своя метка ссылок в магазин.
+export const articleDate = (article) => article.date ?? data.date
+export const articleTag = (article) => article?.tag ?? 'site-article'
 export const articlePath = (slug) => `${ARTICLES_PATH}${slug}/`
 export const findArticle = (slug) => articles.find((item) => item.slug === slug)
 
@@ -75,8 +78,8 @@ export function articleSchema(article, baseUrl = 'https://restaurantsecret.ru') 
       '@type': 'Article',
       headline: article.h1,
       description: article.description,
-      datePublished: data.date,
-      dateModified: data.date,
+      datePublished: articleDate(article),
+      dateModified: articleDate(article),
       author: { '@type': 'Organization', name: 'Редакция AnyEat' },
       mainEntityOfPage: url,
     },
