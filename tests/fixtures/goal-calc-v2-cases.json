@@ -466,7 +466,7 @@
       }
     },
     {
-      "name": "target_bmi_below_18_5",
+      "name": "target_bmi_below_17",
       "input": {
         "gender": "female",
         "age": 30,
@@ -474,7 +474,7 @@
         "height": 170,
         "activityLevel": "medium",
         "goal": "lose_weight",
-        "targetWeight": 52
+        "targetWeight": 48
       },
       "expected": {
         "bmr": 1352,
@@ -515,7 +515,7 @@
       }
     },
     {
-      "name": "bmi_below_18_5_gain_allowed",
+      "name": "bmi_below_17_gain_allowed",
       "input": {
         "gender": "female",
         "age": 25,
