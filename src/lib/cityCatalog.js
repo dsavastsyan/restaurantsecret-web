@@ -191,6 +191,12 @@ export const CITY_SLUGS = {
   'Ромашково': 'romashkovo',
   'Томилино': 'tomilino',
   'Щёлково': 'shchelkovo',
+  'Архангельское': 'arkhangelskoe',
+  'Булатниково': 'bulatnikovo',
+  'Всеволожск': 'vsevolozhsk',
+  'Остров': 'ostrov',
+  'Отрадное': 'otradnoe',
+  'Энколово': 'enkolovo',
 }
 
 function decodeSlug(value) {
@@ -403,6 +409,12 @@ export const CITY_GENITIVE = {
   'Ромашково': 'Ромашково',
   'Томилино': 'Томилино',
   'Щёлково': 'Щёлково',
+  'Архангельское': 'Архангельского',
+  'Булатниково': 'Булатниково',
+  'Всеволожск': 'Всеволожска',
+  'Остров': 'Острова',
+  'Отрадное': 'Отрадного',
+  'Энколово': 'Энколово',
 }
 
 const normalizeCityName = (cityName) => String(cityName || '').trim().toLowerCase()
@@ -594,6 +606,12 @@ export const CITY_PREPOSITIONAL = {
   'Ромашково': 'Ромашково',
   'Томилино': 'Томилино',
   'Щёлково': 'Щёлково',
+  'Архангельское': 'Архангельском',
+  'Булатниково': 'Булатниково',
+  'Всеволожск': 'Всеволожске',
+  'Остров': 'Острове',
+  'Отрадное': 'Отрадном',
+  'Энколово': 'Энколово',
 }
 
 const CITY_PREPOSITIONAL_BY_LOWER = new Map(Object.entries(CITY_PREPOSITIONAL).map(([name, form]) => [normalizeCityName(name), form]))
