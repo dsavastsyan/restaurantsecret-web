@@ -68,7 +68,7 @@ export function calculateGoal(input) {
     floor = Math.max(floor, 1500)
     maxDeficit = Math.min(maxDeficit, 300.0)
   }
-  if (bmi < 18.5 || (targetWeight != null && targetWeight / (heightMeters * heightMeters) < 18.5)) {
+  if (bmi < 17 || (targetWeight != null && targetWeight / (heightMeters * heightMeters) < 17)) {
     tighten('no_deficit')
   }
   if (safety.has('eating_disorder')) tighten('no_deficit')
