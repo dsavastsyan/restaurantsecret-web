@@ -8,6 +8,7 @@ import HomeIcon from '@/components/HomeIcon'
 import GuestEntryButton from '@/components/GuestEntryButton'
 import PublicAccountLink from '@/components/PublicAccountLink'
 import TelegramFooterLink from '@/components/TelegramFooterLink'
+import ExistingRestaurantHint from '@/components/kbju/ExistingRestaurantHint'
 import { postSuggest } from '@/lib/api'
 import { analytics } from '@/services/analytics'
 import { toast } from '@/lib/toast'
@@ -520,6 +521,7 @@ export default function HowItWorks() {
                   className={validationError ? 'is-invalid' : ''}
                 />
               </label>
+              <ExistingRestaurantHint name={restaurant} city={city} source="how_it_works" />
 
               <label className="suggest-popover__field">
                 <span>Блюдо</span>

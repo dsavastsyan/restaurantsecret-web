@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import copy from '@/components/kbju/copy.ru.json'
+import ExistingRestaurantHint from '@/components/kbju/ExistingRestaurantHint'
 import KbjuDone from '@/components/kbju/KbjuDone'
 import MenuSubmissionForm from '@/components/kbju/MenuSubmissionForm'
 import PdnConsent, { usePdnConsent } from '@/components/kbju/PdnConsent'
@@ -100,6 +101,7 @@ function RequestForm({ onDone }) {
       }}
     >
       <Field label={copy.field_restaurant} value={name} onChange={setName} minLength={2} maxLength={200} required />
+      <ExistingRestaurantHint name={name} city={city} source="suggest_page" />
       <Field label={copy.field_city} value={city} onChange={setCity} minLength={2} maxLength={100} autoComplete="address-level2" />
       <Field label={copy.field_email_optional} value={email} onChange={setEmail} type="email" maxLength={255} autoComplete="email" />
       <PdnConsent consent={consent} />
