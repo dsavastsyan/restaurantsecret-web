@@ -10,6 +10,7 @@ import TelegramFooterLink from '@/components/TelegramFooterLink'
 import CityList from '@/components/CityList'
 import { cityLabel } from '@/lib/cityTree'
 import { citySlug } from '@/lib/cityCatalog'
+import ExistingRestaurantHint from '@/components/kbju/ExistingRestaurantHint'
 import { getLandingStats, getRestaurants, postSuggest } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { useSubscriptionPrices } from '@/hooks/useSubscriptionPrices'
@@ -707,6 +708,7 @@ export default function Landing() {
                       className={validationError ? 'is-invalid' : ''}
                     />
                   </label>
+                  <ExistingRestaurantHint name={restaurant} city={city} source="landing" />
 
                   <label className="suggest-popover__field">
                     <span>Блюдо</span>

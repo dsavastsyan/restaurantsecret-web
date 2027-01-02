@@ -346,3 +346,15 @@
 .kbju-card__body .kbju-form {
   margin-top: 0;
 }
+
+.kbju-existing {
+  margin: -6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kbju-existing a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
